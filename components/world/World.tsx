@@ -1,0 +1,95 @@
+// components/world/World.tsx
+// The painted homepage: a map of sections drawn as a small transit system,
+// with a shiba who rides a norry between them. React renders the frame;
+// start.js draws the world and fills the frame in.
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { Station } from "@/lib/stations";
+import "@/styles/world.css";
+
+const QUARTERS = [
+  { id: "morning", label: "Morning", icon: "M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M5 9l2 2M19 9l-2 2" },
+  {
+    id: "afternoon",
+    label: "Afternoon",
+    icon: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5",
+  },
+  { id: "night", label: "Night", icon: "M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5z" },
+  { id: "evening", label: "Evening", icon: "M3 15h18M7 15a5 5 0 0 1 10 0M6 19h12" },
+];
+
+export default function World({ stations }: { stations: Station[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    // Links from version 2 (/#work, /#work-design) now live on the list page.
+    if (window.location.hash.startsWith("#work")) {
+      window.location.replace(`/work${window.location.hash}`);
+      return;
+    }
+    const stop = new AbortController();
+    import("./start")
+      .then(({ start }) => start(root.current!, { stations, signal: stop.signal }))
+      .catch((error) => {
+        if (stop.signal.aborted) return;
+        console.error("The painted map could not start.", error);
+        setFailed(true);
+      });
+    return () => stop.abort();
+  }, [stations]);
+
+  return (
+    <div className="world" ref={root}>
+      <canvas
+        id="world-gl"
+        role="img"
+        aria-label="A painted countryside with small wooden stations joined by colored lines, and a shiba in glasses riding a bamboo cart between them"
+      />
+      <header>
+        <h1>Chanrattnak Mong</h1>
+        <p>Software engineer from Battambang, now in Boston</p>
+      </header>
+      <nav id="world-nav" aria-label="Sections" />
+      <div id="world-stops" />
+      <div id="world-books" />
+      <div id="world-lines" role="group" aria-label="Lines" />
+      <div id="world-clock" role="group" aria-label="Time of day">
+        <div id="world-dial">
+          {QUARTERS.map((q) => (
+            <button key={q.id} type="button" data-q={q.id} aria-label={q.label}>
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d={q.icon} />
+              </svg>
+            </button>
+          ))}
+        </div>
+        <i id="world-hand" />
+        <p id="world-hour" aria-live="polite" />
+      </div>
+      <div id="world-veil" aria-hidden>
+        <p id="world-title" />
+      </div>
+      <div id="world-cloud" aria-live="polite">
+        <svg aria-hidden />
+        <p />
+        <div />
+      </div>
+      <div id="world-peek" className="print" hidden />
+      <article id="world-page" hidden tabIndex={-1} aria-label="Project" />
+      <div id="world-wait">
+        <p>Mixing the paints</p>
+        <noscript>
+          <a href="/work">See the list of work</a>
+        </noscript>
+      </div>
+      {failed && (
+        <div id="world-failed" role="alert">
+          <p>This browser could not paint the map.</p>
+          <Link href="/work">See everything as a list</Link>
+        </div>
+      )}
+    </div>
+  );
+}
