@@ -53,7 +53,7 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-wrap gap-4" style={{ marginBottom: "1.25rem" }}>
-            <Link href="/#work" className="btn btn-primary group">
+            <Link href="/work" className="btn btn-primary group">
               View work
               <svg className="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />

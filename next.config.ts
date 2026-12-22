@@ -42,9 +42,9 @@ const nextConfig: NextConfig = {
     // sources only: detail routes (/projects/[id], /open-source/[slug],
     // /achievements/[id]) keep resolving as before.
     return [
-      { source: "/projects", destination: "/#work", permanent: true },
-      { source: "/open-source", destination: "/#work", permanent: true },
-      { source: "/achievements", destination: "/#work", permanent: true },
+      { source: "/projects", destination: "/work", permanent: true },
+      { source: "/open-source", destination: "/work", permanent: true },
+      { source: "/achievements", destination: "/work", permanent: true },
       // About and Contact merged into one page; old bookmarks/search
       // results for /contact land on the merged section instead of 404.
       { source: "/contact", destination: "/about#contact", permanent: true },

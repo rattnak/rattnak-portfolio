@@ -112,7 +112,7 @@ export default function OpenSourceProjectDetailClient({ group, repoInfo }: Props
           <Breadcrumb
             condensed={condensed}
             trail={[
-              { label: "Work", href: "/#work" },
+              { label: "Work", href: "/work" },
               WORK_CATEGORY_META.opensource,
               { label: group.projectName },
             ]}

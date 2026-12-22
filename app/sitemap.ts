@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // listing it here would advertise a redirect instead of a real page.
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
+    "/work",
     "/about",
     "/blog",
     "/colophon",

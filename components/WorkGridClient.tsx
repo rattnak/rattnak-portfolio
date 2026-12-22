@@ -22,7 +22,7 @@ const TABS: { key: Filter; label: string }[] = [
 
 const CATEGORY_KEYS = Object.keys(WORK_CATEGORY_META) as WorkCategory[];
 
-// Detail pages' breadcrumbs link back to /#work-<category>, so arriving
+// Detail pages' breadcrumbs link back to /work#work-<category>, so arriving
 // with that hash should land on the grid with that filter applied.
 // #work-all is included so the unfiltered view is just as linkable as
 // the others; anything else yields null and leaves the filter untouched.
@@ -69,8 +69,8 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
   return (
     <>
       {/* Scroll targets for the breadcrumb's category links. Empty and
-          zero-height: they exist only so /#work-develop lands in the
-          same place /#work does, while the hash tells the grid above
+          zero-height: they exist only so /work#work-develop lands in
+          the same place /work does, while the hash tells the grid above
           which chip to select. */}
       {CATEGORY_KEYS.map((key) => (
         <span key={key} id={`work-${key}`} className="work-anchor" aria-hidden="true" />

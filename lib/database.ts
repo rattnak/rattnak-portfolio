@@ -626,13 +626,13 @@ export type WorkCategory = 'develop' | 'design' | 'opensource' | 'leadership';
 // One place naming each work category, shared by the filter rail and by
 // the breadcrumb trail on detail pages so the two cannot drift. Shaped
 // as a Crumb ({ label, href }) so a breadcrumb can spread it directly.
-// The href deep-links into the filter: /#work-develop selects the
+// The href deep-links into the filter: /work#work-develop selects the
 // development chip (see WorkGridClient's hash sync).
 export const WORK_CATEGORY_META: Record<WorkCategory, { label: string; href: string }> = {
-  develop: { label: "Development", href: "/#work-develop" },
-  design: { label: "Design", href: "/#work-design" },
-  opensource: { label: "Open Source", href: "/#work-opensource" },
-  leadership: { label: "Leadership", href: "/#work-leadership" },
+  develop: { label: "Development", href: "/work#work-develop" },
+  design: { label: "Design", href: "/work#work-design" },
+  opensource: { label: "Open Source", href: "/work#work-opensource" },
+  leadership: { label: "Leadership", href: "/work#work-leadership" },
 };
 
 // Project.type stores the DB enum; the grid filters on WorkCategory. This

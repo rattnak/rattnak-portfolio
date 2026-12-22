@@ -1,7 +1,7 @@
 // components/Breadcrumb.tsx
 // The detail pages' top layer: a Back control plus a trail naming where
 // you are. Replaces the old "Back to work" link, which did two jobs
-// badly: it never said where you were, and it always went to /#work
+// badly: it never said where you were, and it always went to /work
 // regardless of how you arrived.
 "use client";
 import { useEffect, useState } from "react";
@@ -20,7 +20,7 @@ type Props = {
   condensed?: boolean;
 };
 
-export default function Breadcrumb({ trail, fallbackHref = "/#work", condensed = false }: Props) {
+export default function Breadcrumb({ trail, fallbackHref = "/work", condensed = false }: Props) {
   const router = useRouter();
   // Whether router.back() will land somewhere inside this site. Starts
   // false so the server render and the first client render agree (the

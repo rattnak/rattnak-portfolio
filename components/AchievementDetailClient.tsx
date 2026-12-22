@@ -103,7 +103,7 @@ export default function AchievementDetailClient({ achievement }: Props) {
           <Breadcrumb
             condensed={condensed}
             trail={[
-              { label: "Work", href: "/#work" },
+              { label: "Work", href: "/work" },
               WORK_CATEGORY_META.leadership,
               { label: achievement.name },
             ]}

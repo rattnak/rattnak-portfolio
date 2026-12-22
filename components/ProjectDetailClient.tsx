@@ -206,7 +206,7 @@ export default function ProjectDetailClient({ project }: Props) {
           <Breadcrumb
             condensed={condensed}
             trail={[
-              { label: "Work", href: "/#work" },
+              { label: "Work", href: "/work" },
               WORK_CATEGORY_META[categories[0]],
               { label: project.name },
             ]}
