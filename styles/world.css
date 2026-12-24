@@ -88,6 +88,11 @@
     font-size: clamp(16px, 1.35vw, 20px);
     margin-top: 6px;
   }
+  /* The site's bold text takes the theme's ink, which is pale in dark mode; the signs here are always paper. */
+  strong,
+  b {
+    color: inherit;
+  }
   nav {
     position: absolute;
     right: 4.2vw;
@@ -131,6 +136,33 @@
     white-space: nowrap;
     box-shadow: 0 3px 0 rgb(70 60 40/0.35);
     transition: opacity 0.3s;
+    text-decoration: none;
+  }
+  .stop::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: var(--booth-w);
+    height: var(--booth-h);
+    transform: translateX(-50%);
+  }
+  #world-post {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    width: 158px;
+    padding: 6px 10px 8px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.25;
+    border-radius: 4px;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(255 246 222 / 0.28), rgb(120 80 45 / 0.16)),
+      repeating-linear-gradient(2deg, #d9b98c 0 5px, #d2b083 5px 8px, #dcbf95 8px 13px);
+    border: 2px solid #6b5140;
   }
   .stop b {
     display: block;
@@ -164,6 +196,93 @@
     border: 2px solid #5e6f6a;
     padding: 0 16px;
   }
+  /* At a booth the lines become small wooden tags on strings, under the board the books stand on. */
+  &[data-view="station"] #world-lines {
+    left: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    width: max-content;
+    gap: 0 12px;
+    padding: 9px 0 0;
+    background: none;
+    border: 0;
+    button {
+      position: relative;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 4px;
+      background:
+        linear-gradient(rgb(255 246 222 / 0.28), rgb(120 80 45 / 0.16)),
+        repeating-linear-gradient(2deg, #d9b98c 0 5px, #d2b083 5px 8px, #dcbf95 8px 13px);
+      border: 2px solid #6b5140;
+    }
+    button::before,
+    button::after {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 14px;
+      width: 2px;
+      height: 10px;
+      background: #5a4636;
+    }
+    button::after {
+      left: auto;
+      right: 14px;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: #fff3d6;
+    }
+    button[aria-pressed="true"] {
+      border-color: #3a3530;
+      box-shadow: 0 0 0 2px #fffdf4;
+    }
+  }
+  #world-back {
+    position: absolute;
+    z-index: 3;
+    left: 4.2vw;
+    bottom: 20px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 4px;
+    background:
+      linear-gradient(rgb(255 246 222 / 0.28), rgb(120 80 45 / 0.16)),
+      repeating-linear-gradient(2deg, #d9b98c 0 5px, #d2b083 5px 8px, #dcbf95 8px 13px);
+    border: 2px solid #6b5140;
+    box-shadow: 0 3px 0 rgb(70 60 40/0.35);
+  }
+  #world-back:hover {
+    background: #fff3d6;
+  }
+  #world-prev,
+  #world-next {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f6edd4;
+    border: 2px solid #5e6f6a;
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #3a3530;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  #world-books {
+    touch-action: pan-y;
+  }
   #world-lines:empty {
     display: none;
   }
@@ -184,9 +303,6 @@
     width: 26px;
     height: 7px;
     border-radius: 4px;
-  }
-  #world-lines .back {
-    color: var(--red);
   }
   .rides {
     display: flex;
@@ -523,6 +639,16 @@
     #world-lines button {
       font-size: 15px;
     }
+    &[data-view="station"] #world-lines {
+      gap: 0 6px;
+      button {
+        font-size: 13px;
+        padding: 0 6px;
+      }
+    }
+    #world-back {
+      bottom: 8px;
+    }
     .stop span {
       display: none;
     }
@@ -546,6 +672,32 @@
     }
   }
   @media (max-width: 760px) {
+    /* the row of section links would cover the booth; the map is one tap away */
+    nav button {
+      display: none;
+    }
+    #world-back {
+      left: auto;
+      right: 14px;
+      bottom: 14px;
+      padding: 0 12px;
+      font-size: 15px;
+    }
+    #world-post {
+      width: 116px;
+      font-size: 14px;
+      padding: 4px 6px 6px;
+    }
+    &[data-view="station"] #world-lines {
+      gap: 0 5px;
+      button {
+        padding: 0 6px;
+        font-size: 13px;
+      }
+      i {
+        width: 11px;
+      }
+    }
     #world-clock {
       bottom: auto;
       top: 134px;
@@ -578,7 +730,7 @@
       font-size: 13.5px;
     }
     &[data-view="map"] #world-cloud {
-      width: 112px;
+      width: 124px;
       font-size: 15px;
     }
     header {
