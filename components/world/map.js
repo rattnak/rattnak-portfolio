@@ -5,26 +5,34 @@ import { HOURS, rnd, pick, cloudAt } from "./scenery.js";
 
 // Stations and tracks for a wide screen and for a tall one. Lines run side by side where they share stations.
 const G = 0.46;
-// The brown track winds like the river. A third number is how widely the track bends at that point.
+// The brown track flows like the river: one long curve from Projects down to the house, and another that
+// peels off to Work experience. A third number is how widely the track bends at that point.
 const back = (points) => [...points].reverse(),
-  SPINE = [
-    [5.3, 1.7, 9],
-    [3.5, 4.4, 9],
-    [4.4, 6.6, 9],
+  TO_HOUSE = [
+    [4.3, 3.4, 9],
+    [4.6, 7.4, 9],
+    [6.3, 9.4, 9],
   ],
-  LANE = [
-    [6.3, 9.7, 9],
-    [9, 10.4, 9],
+  TO_WORK = [
+    [4.3, 3.4, 9],
+    [3.5, 8.7, 9],
   ],
-  // the same two, turned for the tall map
-  TALL_SPINE = [
-    [-3.2, -4.8, 9],
-    [-1, -2.8, 9],
+  WORK_TO_HOUSE = [
+    [3.5, 8.7, 9],
+    [6.3, 9.4, 9],
   ],
-  TALL_LANE = [
-    [2.4, -6.2, 9],
-    [0.9, -9, 9],
-    [2, -11.3, 9],
+  // the same three, turned for the tall map
+  TALL_TO_HOUSE = [
+    [0.3, -3.9, 9],
+    [2.1, -6.8, 9],
+  ],
+  TALL_TO_WORK = [
+    [0.2, -3.9, 9],
+    [1.3, -2.6, 9],
+  ],
+  TALL_WORK_TO_HOUSE = [
+    [1.3, -3.6, 9],
+    [2.1, -6.8, 9],
   ];
 // The tall map is the wide one seen from its west side: north is on the left, so the open source booth is
 // at the top left and the house at the top right.
@@ -37,24 +45,22 @@ export const PLANS = {
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      home: [10.7, 8.7],
+      home: [9.1, 9.4],
       education: [-9.6, 8.7],
       internships: [-2.6, 8.7],
     },
-    // where the brown track splits: work on the left, the house on the right
-    forks: { fork: [4.4, 8.7] },
     // around the split: the book sign, the boards that filter, and the mailbox by the house
-    post: [1.6, 7.5],
-    boards: [6.6, 7],
-    mail: [8.3, 9],
+    post: [1.3, 8.2],
+    boards: [1.2, 5.9],
+    mail: [6.7, 8.5],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [[7.2, -1.4]],
-      "projects-fork": SPINE,
-      "fork-home": LANE,
-      "fork-internships": [],
+      "projects-home": TO_HOUSE,
+      "projects-internships": TO_WORK,
+      "internships-home": WORK_TO_HOUSE,
       "internships-education": [],
     },
     lines: {
@@ -71,18 +77,9 @@ export const PLANS = {
         [-9.6, -1.4 + G],
         [4.4, -1.4 + G],
       ],
-      story: [
-        [-9.6, 8.7],
-        [4.4, 8.7],
-        ...back(SPINE),
-        [4.4, -1.4 + G],
-      ],
-      house: [[10.7, 8.7], ...back(LANE), [4.4, 8.7], ...back(SPINE), [4.4, -1.4 + G]],
-      across: [
-        [2.4, 8.7],
-        [4.4, 8.7],
-        [5.35, 9.2],
-      ],
+      story: [[-9.6, 8.7], ...back(TO_WORK), [4.4, -1.4 + G]],
+      house: [[9.1, 9.4], ...back(TO_HOUSE), [4.4, -1.4 + G]],
+      across: [[-2.6, 8.7], ...WORK_TO_HOUSE, [9.1, 9.4]],
     },
   },
   tall: {
@@ -97,17 +94,16 @@ export const PLANS = {
       education: [1.3, 11.3],
       internships: [1.3, 3.7],
     },
-    forks: { fork: [1.3, -3.9] },
     post: [4.4, -3.3],
     mail: [-0.05, -8.1],
-    start: [[1.3, -0.5], { internships: [], fork: [] }],
+    start: [[1.3, -0.5], { internships: [], projects: back(TALL_TO_WORK), home: TALL_WORK_TO_HOUSE }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [],
-      "projects-fork": TALL_SPINE,
-      "fork-home": TALL_LANE,
-      "fork-internships": [],
+      "projects-home": TALL_TO_HOUSE,
+      "projects-internships": TALL_TO_WORK,
+      "internships-home": TALL_WORK_TO_HOUSE,
       "internships-education": [],
     },
     lines: {
@@ -125,13 +121,9 @@ export const PLANS = {
         [-5.5 + G, 11.3],
         [-5.5 + G, -3.9],
       ],
-      story: [[1.3, 11.3], [1.3, -3.9], ...back(TALL_SPINE), [-5.5 + G, -3.9]],
-      house: [[1.3, -13.2], ...back(TALL_LANE), [1.3, -3.9], ...back(TALL_SPINE), [-5.5 + G, -3.9]],
-      across: [
-        [1.3, -1.9],
-        [1.3, -3.9],
-        [1.85, -5.05],
-      ],
+      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-5.5 + G, -3.9]],
+      house: [[1.3, -13.2], ...back(TALL_TO_HOUSE), [-5.5 + G, -3.9]],
+      across: [[1.3, 3.7], ...TALL_WORK_TO_HOUSE, [1.3, -13.2]],
     },
   },
 };
@@ -184,26 +176,29 @@ function ribbon(points, width, y) {
   g.computeVertexNormals();
   return g;
 }
-// The way from one station to another. The tracks form a tree, so there is only ever one.
+// The way from one station to another with the fewest stops between.
 export function route(plan, from, to) {
   const next = {};
   for (const [k, via] of Object.entries(plan.roads)) {
     const [a, b] = k.split("-");
     (next[a] ??= []).push([b, via]);
-    (next[b] ??= []).push([a, [...via].reverse()]);
+    (next[b] ??= []).push([a, back(via)]);
   }
-  const walk = (at, prev) => {
-    if (at === to) return [];
-    for (const [n, via] of next[at] ?? [])
-      if (n !== prev) {
-        const rest = walk(n, at);
-        if (rest) return [...via, plan.at[n] ?? plan.forks[n], ...rest];
-      }
-    return null;
+  const walk = (start) => {
+    const seen = new Set([start]),
+      queue = [[start, []]];
+    for (const [at, path] of queue) {
+      if (at === to) return path;
+      for (const [n, via] of next[at] ?? [])
+        if (!seen.has(n)) {
+          seen.add(n);
+          queue.push([n, [...path, ...via, plan.at[n]]]);
+        }
+    }
   };
   if (from) return smooth([plan.at[from], ...walk(from)], 1.1);
   const ways = Object.entries(plan.start[1]).map(([id, via]) =>
-      smooth([plan.start[0], ...via, plan.at[id] ?? plan.forks[id], ...walk(id)], 1.1),
+      smooth([plan.start[0], ...via, plan.at[id], ...walk(id)], 1.1),
     ),
     long = (w) => w.reduce((n, p, i) => n + (i ? p.distanceTo(w[i - 1]) : 0), 0);
   return ways.sort((a, b) => long(a) - long(b))[0];
@@ -288,9 +283,10 @@ function paintLand(plan, w, h, W, H) {
             [-6, 1.7],
             [-1, 2.5],
             [3, 1.4],
-            [8, 2.3],
-            [11, 5.4],
-            [W / 2 + 2, 7.4],
+            [7, 1.3],
+            [10.5, 1.2],
+            [15, 1.9],
+            [W / 2 + 2, 2.6],
           ]
         : [
             [-0.4, H / 2 + 2],
@@ -393,7 +389,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   let i = 0;
   for (const [k, pts] of Object.entries(curves)) {
     const edge = add(
-        ribbon(pts, 0.5, 0.05 + i * 0.004),
+        ribbon(pts, 0.5, 0.03 + i * 0.002),
         new THREE.MeshBasicMaterial({ color: "#F6EDD4", side: THREE.DoubleSide }),
       ),
       m = new THREE.MeshBasicMaterial({ color: trackColor(k), side: THREE.DoubleSide }),
@@ -401,13 +397,6 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     edge.castShadow = band.castShadow = false;
     lines[k] = { m, edge: edge.material, base: new THREE.Color(trackColor(k)) };
     i++;
-  }
-  if (plan.forks) {
-    // fill the small gap in the middle, where the brown track splits
-    const [x, z] = plan.forks.fork,
-      o = add(new THREE.CircleGeometry(0.42, 24), lines.story.m, x - (tall ? 0.34 : 0), 0.11, z - (tall ? 0 : 0.34));
-    o.rotation.x = -Math.PI / 2;
-    o.castShadow = false;
   }
   // Little stations, each with its own roof
   const wood = wash("#B08C69", "#8A694C", { scale: 1.4 }),
