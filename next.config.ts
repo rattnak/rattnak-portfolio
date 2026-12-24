@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
     // every consumer (Footer, colophon) already handles.
     NEXT_PUBLIC_COMMIT_SHA: resolveCommitSha(),
     NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
+    // Hand-set release identifier, exposed as <meta name="bundle-code">
+    // by app/layout.tsx. Update it here for each release.
+    NEXT_PUBLIC_BUNDLE_CODE: "2026-12-22-portfolio-v3",
   },
   async redirects() {
     // The retired list pages 301 to the merged work grid. Exact-path
