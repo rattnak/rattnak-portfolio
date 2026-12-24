@@ -254,8 +254,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       if (b.date) {
         g.textAlign = "center";
         g.font = '400 25px "Klee One", cursive';
-        g.fillStyle = `#${new THREE.Color(title).lerp(c, light ? 0.025 : 0.1).getHexString()}`;
+        g.fillStyle = `#${new THREE.Color(title).lerp(c, light ? 0.012 : 0.08).getHexString()}`;
         g.fillText(b.date[0], w / 2, h - 16);
+        // thin strokes wash out when the spine is drawn small, dark ones most, so they get a little more ink
+        g.strokeStyle = g.fillStyle;
+        g.lineWidth = light ? 1.5 : 0.7;
+        g.lineJoin = "round";
+        g.strokeText(b.date[0], w / 2, h - 16);
         g.fillStyle = title;
       }
       g.save();
