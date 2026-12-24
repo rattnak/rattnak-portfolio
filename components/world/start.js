@@ -787,6 +787,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // The opened book: pictures taped on the left page, words on the right.
   // A phone shows one page at a time, words first, and a button turns the page.
   const PER_PAGE = 3;
+  const FLIGHT = 0.36; // seconds from the shelf to the paws; .opening in world.css waits as long
   const arrow = (d, label, onclick) => {
     const n = el("button", { type: "button", className: "turn", ariaLabel: label, onclick });
     n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -1337,7 +1338,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           k = still ? 1 : 1 - Math.exp(-dt * 11),
           dull = rides(b) ? 0 : 1;
         // The opened book goes from the shelf to the shiba's paws, and back when it is closed.
-        b.fly = still ? +(open === b) : Math.max(0, Math.min(1, b.fly + (open === b ? dt : -dt) * 1.7));
+        b.fly = still ? +(open === b) : Math.max(0, Math.min(1, b.fly + (open === b ? real : -real) / FLIGHT));
         if (b.fly > 0.97 && inPaws !== b) {
           inPaws = b;
           shiba.hold(b.color);
