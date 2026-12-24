@@ -25,6 +25,7 @@
   --ink: #3a3530;
   /* Where the name and the menu sit. Change these to move them. */
   --head-width: 1200px; /* smaller brings the name and the menu closer together */
+  --name-left: 48px; /* how far the name sits to the left of that column; the menu stays */
   --head-top: 12px; /* smaller moves them up */
   --menu-drop: 4px; /* how far the menu sits below the top of the name */
   --head-side: max(4.2vw, calc((100vw - var(--head-width)) / 2));
@@ -81,7 +82,7 @@
   }
   header {
     position: absolute;
-    left: var(--head-side);
+    left: max(4.2vw, calc(var(--head-side) - var(--name-left)));
     top: var(--head-top);
     z-index: 3;
   }
@@ -965,7 +966,7 @@
       }
     }
   }
-  /* The red telephone on its table, with a paper note */
+  /* The telephone booth, with a paper note */
   #world-desk {
     position: absolute;
     left: 0;
@@ -993,7 +994,7 @@
   &.moving #world-desk {
     pointer-events: none;
   }
-  /* The filters are wooden arrows, everywhere: on a pole beside the road on the map, in a row under the
+  /* The filters are wooden arrows in the colors of their tracks, everywhere: on a pole beside the road on the map, in a row under the
      books at a booth, and in a row at the bottom of a phone. */
   #world-lines {
     position: absolute;
@@ -1009,9 +1010,17 @@
     i {
       display: none;
     }
+    span {
+      position: relative;
+      display: flex;
+    }
+    span:has(.clear) {
+      z-index: 1;
+    }
     button {
       position: relative;
       isolation: isolate;
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1037,26 +1046,29 @@
       inset: 4px 3px 4px 2px;
       z-index: -1;
       background:
-        linear-gradient(rgb(255 246 222 / 0.22), rgb(120 80 45 / 0.12)),
+        linear-gradient(rgb(255 246 222 / 0.06), rgb(60 40 25 / 0.08)),
         repeating-linear-gradient(
           1.5deg,
           var(--paint) 0 6px,
-          color-mix(in srgb, var(--paint) 92%, #6b5140) 6px 9px,
+          color-mix(in srgb, var(--paint) 86%, #4a3428) 6px 9px,
           color-mix(in srgb, var(--paint) 94%, #fff) 9px 15px
         );
     }
     [data-line="develop"] {
-      --paint: #9dbcbf;
+      --paint: #2f6f86;
+      --ink: #fffaf0;
       rotate: -1.5deg;
     }
     [data-line="design"] {
-      --paint: #e8bd68;
+      --paint: #d9982f;
+      --ink: #2e2822;
       --tip: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
       padding: 0 12px 0 24px;
       rotate: 1deg;
     }
     [data-line="leadership"] {
-      --paint: #e8a898;
+      --paint: #b5483f;
+      --ink: #fffaf0;
       rotate: -0.6deg;
     }
     button:hover,
@@ -1070,22 +1082,30 @@
     &:has([aria-pressed="true"]) button[aria-pressed="false"] {
       filter: saturate(0.35);
     }
+    /* on the square corner of the chosen board, away from its point */
     button.clear {
-      flex: none;
+      position: absolute;
+      left: -12px;
+      top: -20px;
       width: 44px;
       padding: 0;
       rotate: none;
       svg {
-        width: 20px;
-        height: 20px;
+        width: 16px;
+        height: 16px;
         fill: none;
         stroke: var(--red);
         stroke-width: 3;
         stroke-linecap: round;
       }
     }
+    [data-line="design"] + .clear {
+      left: auto;
+      right: -12px;
+    }
     button.clear::before {
-      inset: 6px;
+      inset: 8px;
+      z-index: -1;
       border-radius: 50%;
       clip-path: none;
       background: #f6edd4;
@@ -1095,6 +1115,16 @@
       content: none;
     }
   }
+  &.boards #world-clock {
+    right: 16px;
+    bottom: 12px;
+  }
+  @media (max-width: 1200px) {
+    &.boards #world-clock {
+      transform: scale(0.72);
+      transform-origin: 100% 100%;
+    }
+  }
   &.boards #world-lines {
     z-index: 2;
     flex-direction: column;
@@ -1102,11 +1132,10 @@
     button:not(.clear) {
       width: 142px;
     }
-    button.clear {
-      position: absolute;
-      left: 50%;
-      top: 100%;
-      margin: 2px 0 0 -22px;
+  }
+  @media (max-height: 740px) {
+    &.boards #world-lines span + span {
+      margin-top: -4px;
     }
   }
   @media (max-width: 1000px), (max-height: 680px) {

@@ -14,25 +14,28 @@ export const PLANS = {
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      home: [-9.2, 8.7],
-      education: [-3.7, 8.7],
-      internships: [1.7, 8.7],
+      home: [10.2, 8.7],
+      education: [-9.6, 8.7],
+      internships: [-2.6, 8.7],
     },
-    // beside the road: the book sign, the boards that filter, and the table with the telephone
-    post: [6.35, 9.6],
-    boards: [10.9, 7.4],
-    desk: [5.9, 12.6],
+    // where the brown track splits: work on the left, the house on the right
+    forks: { fork: [4.4, 8.7] },
+    // around the split: the book sign, the boards that filter, and the telephone booth by the house
+    post: [1.9, 6.6],
+    boards: [6.8, 6.6],
+    desk: [6.9, 12.4],
+    // the words keep their size when the map gets small, so the signs move to where there is room
+    narrow: { post: [1.9, 6.6], boards: [3.4, 15.6] },
+    short: { post: [6.8, 6.6], boards: [1.4, 8.3], low: 0.55 },
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [[7.2, -1.4]],
-      "home-education": [],
-      "education-internships": [],
-      "internships-projects": [
-        [2.9, 8.7],
-        [4.4, 7],
-      ],
+      "projects-fork": [],
+      "fork-home": [],
+      "fork-internships": [],
+      "internships-education": [],
     },
     lines: {
       develop: [
@@ -49,10 +52,18 @@ export const PLANS = {
         [4.4, -1.4 + G],
       ],
       story: [
-        [-9.2, 8.7],
-        [2.9, 8.7],
-        [4.4, 7],
+        [-9.6, 8.7],
+        [4.4, 8.7],
         [4.4, -1.4 + G],
+      ],
+      house: [
+        [10.2, 8.7],
+        [4.4, 8.7],
+        [4.4, -1.4 + G],
+      ],
+      across: [
+        [2.9, 8.7],
+        [5.9, 8.7],
       ],
     },
   },
@@ -69,7 +80,7 @@ export const PLANS = {
       internships: [-5.5, 9.4],
     },
     post: [3.7, -12],
-    desk: [-1.4, 15],
+    desk: [-1.4, 15.9],
     start: [
       [1.3, 2.4],
       {
@@ -116,6 +127,7 @@ export const PLANS = {
   },
 };
 export const LINE_COLORS = { develop: "#2F6F86", design: "#D9982F", leadership: "#B5483F", story: "#6E5A48" };
+const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
 function smooth(points, r = 1.3) {
   // round the corners
@@ -176,7 +188,7 @@ export function route(plan, from, to) {
     for (const [n, via] of next[at] ?? [])
       if (n !== prev) {
         const rest = walk(n, at);
-        if (rest) return [...via, plan.at[n], ...rest];
+        if (rest) return [...via, plan.at[n] ?? plan.forks[n], ...rest];
       }
     return null;
   };
@@ -375,11 +387,18 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         ribbon(pts, 0.5, 0.05 + i * 0.004),
         new THREE.MeshBasicMaterial({ color: "#F6EDD4", side: THREE.DoubleSide }),
       ),
-      m = new THREE.MeshBasicMaterial({ color: LINE_COLORS[k], side: THREE.DoubleSide }),
+      m = new THREE.MeshBasicMaterial({ color: trackColor(k), side: THREE.DoubleSide }),
       band = add(ribbon(pts, 0.34, 0.08 + i * 0.004), m);
     edge.castShadow = band.castShadow = false;
-    lines[k] = { m, edge: edge.material, base: new THREE.Color(LINE_COLORS[k]) };
+    lines[k] = { m, edge: edge.material, base: new THREE.Color(trackColor(k)) };
     i++;
+  }
+  if (plan.forks) {
+    // fill the small gap in the middle, where the brown track splits
+    const [x, z] = plan.forks.fork,
+      o = add(new THREE.CircleGeometry(0.42, 24), lines.story.m, x, 0.11, z - 0.34);
+    o.rotation.x = -Math.PI / 2;
+    o.castShadow = false;
   }
   // Little stations, each with its own roof
   const wood = wash("#B08C69", "#8A694C", { scale: 1.4 }),
@@ -536,27 +555,40 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       s.visible = h.on > 0.05;
     });
   }
-  {
-    // The signpost; its words are real text laid over the board
-    const [x, z] = plan.post;
-    box(dark, 0.18, 2.4, 0.18, x, 1.2, z);
-    box(wood, 0.5, 0.12, 0.4, x, 0.06, z);
-  }
-  // The pole for the three boards, and the small table for the telephone
-  const boards = new THREE.Group(),
+  const post = new THREE.Group(),
+    boards = new THREE.Group(),
     desk = new THREE.Group();
-  scene.add(boards, desk);
+  scene.add(post, boards, desk);
+  {
+    // The signpost, moved into place by "stand"; its words are real text laid over the board
+    box(dark, 0.18, 2.4, 0.18, 0, 1.2, 0, post);
+    box(wood, 0.5, 0.12, 0.4, 0, 0.06, 0, post);
+  }
+  // The pole for the three boards, and the telephone booth
   if (plan.boards) {
-    const [x, z] = plan.boards;
-    box(dark, 0.2, 3.2, 0.2, x, 1.6, z, boards);
-    box(wood, 0.6, 0.14, 0.5, x, 0.07, z, boards);
+    box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
+    box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
   }
   {
     const [x, z] = plan.desk;
     desk.position.set(x, 0, z);
-    box(wood, 2, 0.14, 1.15, 0, 1.15, 0, desk);
-    box(dark, 1.8, 0.24, 0.95, 0, 0.98, 0, desk);
-    for (const a of [-0.85, 0.85]) for (const b of [-0.42, 0.42]) box(dark, 0.14, 1.1, 0.14, a, 0.55, b, desk);
+    desk.rotation.x = -0.45; // leaning back like the trees, so the telephone shows from above
+    desk.scale.setScalar(0.82);
+    const red = wash("#B5483F", "#90362F", { scale: 1.4 }),
+      deep = wash("#8E3229", "#742A24"),
+      pane = new THREE.MeshBasicMaterial({ color: "#DCEBE4", transparent: true, opacity: 0.35, depthWrite: false });
+    box(wood, 2.1, 0.16, 1.7, 0, 0.08, 0, desk);
+    box(red, 1.8, 0.16, 1.4, 0, 0.24, 0, desk);
+    box(dark, 1.6, 2.7, 0.08, 0, 1.6, -0.6, desk);
+    for (const a of [-0.82, 0.82]) {
+      for (const b of [-0.62, 0.62]) box(red, 0.15, 2.8, 0.15, a, 1.68, b, desk);
+      for (const y of [0.9, 1.7, 2.5]) box(red, 0.08, 0.07, 1.2, a, y, 0, desk);
+      box(pane, 0.03, 2.6, 1.1, a, 1.6, 0, desk).castShadow = false;
+    }
+    box(red, 1.9, 0.34, 1.5, 0, 3.17, 0, desk);
+    box(cream, 1.35, 0.2, 0.04, 0, 3.18, 0.77, desk).castShadow = false;
+    box(deep, 2.05, 0.12, 1.65, 0, 3.36, 0, desk);
+    box(red, 1.5, 0.16, 1.15, 0, 3.5, 0, desk);
   }
   // Trees, kept clear of the stations, the lines and the river
   const cut = (map, x, z, w, h) => {
@@ -582,7 +614,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       ...plan.riverPoints.map(([x, z]) => [x, z, 1.35]),
       [plan.post[0], plan.post[1] - 0.6, 2.6],
       [plan.post[0], plan.post[1] + 1.6, 2.2],
-      ...[plan.boards, plan.desk].filter(Boolean).flatMap(([x, z]) => [
+      ...[plan.boards, plan.desk, plan.narrow?.boards, plan.short?.boards, plan.short?.post].filter(Boolean).flatMap(([x, z]) => [
         [x, z - 1.2, 2.4],
         [x, z + 1.4, 2.2],
       ]),
@@ -646,6 +678,13 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     clouds,
     boards,
     desk,
+    signs: plan,
+    // which set of places the signs use: "narrow", "short" or the usual one
+    stand(size) {
+      this.signs = plan[size] ?? plan;
+      post.position.set(this.signs.post[0], 0, this.signs.post[1]);
+      if (this.signs.boards) boards.position.set(this.signs.boards[0], 0, this.signs.boards[1]);
+    },
     choose(id, now) {
       chosen = id;
       if (!now) return;
