@@ -3,7 +3,8 @@
 //
 // The database stays the source of truth for the work itself. This file holds
 // what the database does not know: which shelf a piece of work belongs on, a
-// title short enough for a book spine, and which pictures to show first.
+// title short enough for a book spine, and a fallback for when the database is
+// down. Pictures live in lib/pictures.ts.
 // Anything new in the database appears on its own, on a sensible shelf.
 import {
   getOpenSourceContributionsGroupedByProject,
@@ -11,6 +12,7 @@ import {
   type OpenSourceProjectGroup,
   type WorkItem,
 } from "@/lib/database";
+import { picturesFor, type Picture } from "@/lib/pictures";
 
 export type LineId = "develop" | "design" | "leadership";
 export type StationId = "education" | "internships" | "projects" | "competitions" | "programs" | "opensource";
@@ -18,12 +20,14 @@ export type StationId = "education" | "internships" | "projects" | "competitions
 export type Book = {
   id: string;
   title: string;
-  /** Year, month, then day and order when they are known. Null when undated. */
+  /** The date shown: year, month, then day and order when they are known. Null when undated. */
   date: number[] | null;
+  /** Still going, so the date is when it began. */
+  ongoing?: boolean;
   where?: string;
   text: string;
   url?: string;
-  images: string[];
+  images: Picture[];
   lines: LineId[];
 };
 
@@ -90,13 +94,10 @@ export const CURATED: Station[] = [
       {
         id: "passport",
         title: "AI Learning Passport",
-        date: [2026, 6],
+        date: [2026, 8],
         text: "Digital passport web app for an FHSU AI-in-education conference workshop with QR stamp collection.",
         url: "/projects/ibtss-26-ai-learning-passport",
-        images: [
-          "/projects/ibtss-26-ai-learning-passport/1.png",
-          "/projects/ibtss-26-ai-learning-passport/2.png",
-        ],
+        images: picturesFor("ibtss-26-ai-learning-passport"),
         lines: ["develop", "design"],
       },
       {
@@ -105,21 +106,16 @@ export const CURATED: Station[] = [
         date: [2026, 4],
         text: "Project coordination platform for FHSU student teams with Azure AD SSO and Microsoft Graph integration.",
         url: "/projects/syncia",
-        images: ["/projects/syncia/homepage-email-covered.jpg"],
+        images: picturesFor("syncia"),
         lines: ["develop", "design"],
       },
       {
         id: "quickpay",
         title: "QuickPay",
-        date: [2025, 8],
+        date: [2025, 12],
         text: "A mobile banking app that links real bank accounts, pays by QR code, and shows where the money actually went.",
         url: "/projects/quickpay-mobile-app",
-        images: [
-          "/projects/quickpay-mobile-app/1.png",
-          "/projects/quickpay-mobile-app/2.png",
-          "/projects/quickpay-mobile-app/3.png",
-          "/projects/quickpay-mobile-app/4.png",
-        ],
+        images: picturesFor("quickpay-mobile-app"),
         lines: ["develop", "design"],
       },
       {
@@ -128,7 +124,7 @@ export const CURATED: Station[] = [
         date: [2026, 5],
         text: "Python ETL pipeline syncing course catalog data between Ed2Go and Modern Campus for FHSU's PCE department.",
         url: "/projects/ed2go-modern-campus-etl",
-        images: ["/projects/ed2go-modern-campus-etl/ed2go.png"],
+        images: picturesFor("ed2go-modern-campus-etl"),
         lines: ["develop"],
       },
       {
@@ -146,16 +142,16 @@ export const CURATED: Station[] = [
         date: [2025, 9],
         text: "A Pomodoro timer that keeps working offline and syncs your sessions back up the moment you reconnect.",
         url: "/projects/lofi-focus-timer",
-        images: ["/projects/lofi-focus-timer/lofi.png"],
+        images: picturesFor("lofi-focus-timer"),
         lines: ["develop", "design"],
       },
       {
         id: "crypto",
         title: "RSA and AES",
-        date: [2025, 8],
+        date: [2025, 12],
         text: "RSA and AES cryptographic algorithms implemented from scratch in Python with a React frontend.",
         url: "/projects/modern-cryptography-rsa-aes",
-        images: ["/projects/modern-cryptography-rsa-aes/RSA.png"],
+        images: picturesFor("modern-cryptography-rsa-aes"),
         lines: ["develop"],
       },
       {
@@ -164,7 +160,7 @@ export const CURATED: Station[] = [
         date: [2025, 2],
         text: "Fifty SQL queries that turn Blackboard course data into answers about engagement, tool adoption, and due dates.",
         url: "/projects/fhsu-blackboard-data-queries",
-        images: ["/projects/fhsu-blackboard-data-queries/fhsu_illuminate.png"],
+        images: picturesFor("fhsu-blackboard-data-queries"),
         lines: ["develop"],
       },
       {
@@ -173,7 +169,7 @@ export const CURATED: Station[] = [
         date: [2024, 12],
         text: "A budget board where the categories are yours, drawn as a tree instead of another list of buckets.",
         url: "/projects/philipbank",
-        images: ["/projects/philipbank/cover.png"],
+        images: picturesFor("philipbank"),
         lines: ["design"],
       },
       {
@@ -182,7 +178,7 @@ export const CURATED: Station[] = [
         date: [2024, 9],
         text: "A chat bot that solves the last hundred metres of a high-rise delivery, with no app for rider or customer.",
         url: "/projects/foodpanda",
-        images: ["/projects/foodpanda/cover.png"],
+        images: picturesFor("foodpanda"),
         lines: ["design"],
       },
       {
@@ -191,7 +187,7 @@ export const CURATED: Station[] = [
         date: [2024, 3],
         text: "An app that logs drinks by scanning the bottle and shows the week back as a number, not a lecture.",
         url: "/projects/safesora",
-        images: ["/projects/safesora/cover.png"],
+        images: picturesFor("safesora"),
         lines: ["design"],
       },
       {
@@ -200,7 +196,7 @@ export const CURATED: Station[] = [
         date: [2024, 2],
         text: "Shake your phone three times to alert police and your trusted circle at once, built for late-night travel.",
         url: "/projects/safesangkum-app",
-        images: ["/projects/safesangkum-app/cover.png", "/projects/safesangkum-app/team-pic.jpg"],
+        images: picturesFor("safesangkum-app"),
         lines: ["develop", "design", "leadership"],
       },
       {
@@ -209,7 +205,7 @@ export const CURATED: Station[] = [
         date: [2023, 11],
         text: "A scannable medical ID that gives a bystander what saves a life and a clinician the rest, behind a code.",
         url: "/projects/medband",
-        images: ["/projects/medband/cover.png"],
+        images: picturesFor("medband"),
         lines: ["design"],
       },
     ],
@@ -227,7 +223,7 @@ export const CURATED: Station[] = [
         where: "1st place, FHSU Entrepreneurial Challenge",
         text: "First place at the FHSU Entrepreneurial Challenge: an app that audits household electricity use by camera.",
         url: "/projects/wattwise",
-        images: ["/projects/wattwise/cover.png"],
+        images: picturesFor("wattwise"),
         lines: ["design", "leadership"],
       },
       {
@@ -237,7 +233,7 @@ export const CURATED: Station[] = [
         where: "West Region, 1,450 points",
         text: "Represented FHSU in a regional CTF, scoring 1,450 points across exploitation, crypto, and OSINT.",
         url: "/achievements/ncae-cybergames-2025-west-region",
-        images: ["/achievements/ncae-cybergames-2025-west-region/scoreboard.jpeg"],
+        images: picturesFor("ncae-cybergames-2025-west-region"),
         lines: ["leadership"],
       },
       {
@@ -247,7 +243,7 @@ export const CURATED: Station[] = [
         where: "2nd place, Asia-Pacific",
         text: "Led 7 students to 2nd place in Asia-Pacific with a digital medical records app for Cambodia.",
         url: "/achievements/t4g-yourmedi",
-        images: ["/achievements/t4g-yourmedi/cover.png"],
+        images: picturesFor("t4g-yourmedi"),
         lines: ["develop", "design", "leadership"],
       },
       {
@@ -257,7 +253,7 @@ export const CURATED: Station[] = [
         where: "Top 3, Data Science Camp",
         text: "Top 3 of the 2024 UNESCO UNITWIN Data Science Camp, five days across the full pipeline.",
         url: "/achievements/handong-unesco-unitwin-top-3-participant",
-        images: ["/achievements/handong-unesco-unitwin-top-3-participant/top-3.jpg"],
+        images: picturesFor("handong-unesco-unitwin-top-3-participant"),
         lines: ["leadership"],
       },
     ],
@@ -275,7 +271,7 @@ export const CURATED: Station[] = [
         where: "Cambodian Seed Delegate",
         text: "Cambodia's delegate to COP28 in Dubai, representing the country at the UN climate conference.",
         url: "/achievements/cambodian-seed-delegate-cop28-uae",
-        images: ["/achievements/cambodian-seed-delegate-cop28-uae/cop28-venue.jpg"],
+        images: picturesFor("cambodian-seed-delegate-cop28-uae"),
         lines: ["leadership"],
       },
       {
@@ -285,10 +281,7 @@ export const CURATED: Station[] = [
         where: "Distinguished Tech Fellow",
         text: "Selected as a Tech Fellow for Harvard WECode 2026, a leading student-led women-in-tech conference.",
         url: "/achievements/harvard-wecode-2026-distinguished-tech-fellow",
-        images: [
-          "/achievements/harvard-wecode-2026-distinguished-tech-fellow/cover.jpg",
-          "/achievements/harvard-wecode-2026-distinguished-tech-fellow/distinguished-cert.jpg",
-        ],
+        images: picturesFor("harvard-wecode-2026-distinguished-tech-fellow"),
         lines: ["leadership"],
       },
       {
@@ -298,10 +291,7 @@ export const CURATED: Station[] = [
         where: "Techo Startup Center",
         text: "Founded a startup through the Techo Startup Center incubation track, from model to go-to-market.",
         url: "/achievements/founder-safesangkum",
-        images: [
-          "/achievements/founder-safesangkum/present.jpg",
-          "/achievements/founder-safesangkum/demo-day.jpg",
-        ],
+        images: picturesFor("founder-safesangkum"),
         lines: ["design", "leadership"],
       },
       {
@@ -311,7 +301,7 @@ export const CURATED: Station[] = [
         where: "Global Ambassador 2024",
         text: "One of 10 Global Ambassadors worldwide and Asia-Pacific's Top 1 Seed for the 2024 program.",
         url: "/achievements/huawei-seeds-for-the-future-global-ambassador-2024",
-        images: ["/achievements/huawei-seeds-for-the-future-global-ambassador-2024/seed-panelist.jpeg"],
+        images: picturesFor("huawei-seeds-for-the-future-global-ambassador-2024"),
         lines: ["leadership"],
       },
       {
@@ -321,7 +311,7 @@ export const CURATED: Station[] = [
         where: "Founding cohort",
         text: "Founding cohort of a 9-month full-stack bootcamp, shipping finance and delivery applications.",
         url: "/work",
-        images: ["/achievements/student-representative-speaker-dichi-academy-launch/techpreneur-speech.jpg"],
+        images: picturesFor("student-representative-speaker-dichi-academy-launch"),
         lines: ["develop", "design", "leadership"],
       },
       {
@@ -331,10 +321,7 @@ export const CURATED: Station[] = [
         where: "Cambodian Seed Delegate",
         text: "Cambodia's delegate to the 2023 program, representing the country on stage at the Shanghai summit.",
         url: "/achievements/cambodian-seed-delegate-huawei-seeds-for-the-future-2023",
-        images: [
-          "/achievements/cambodian-seed-delegate-huawei-seeds-for-the-future-2023/seed-speech.jpeg",
-          "/achievements/cambodian-seed-delegate-huawei-seeds-for-the-future-2023/first-china-digital-tour.jpg",
-        ],
+        images: picturesFor("cambodian-seed-delegate-huawei-seeds-for-the-future-2023"),
         lines: ["leadership"],
       },
     ],
@@ -352,7 +339,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #263, merged",
         text: "Improved the mobile layout of the editor drawer.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/263",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -362,7 +349,7 @@ export const CURATED: Station[] = [
         where: "Open Library pull request #13237, merged",
         text: "An import scraper that brings Bookdash titles into Open Library.",
         url: "https://github.com/internetarchive/openlibrary/pull/13237",
-        images: ["/open-source/openlibrary/homepage.png"],
+        images: picturesFor("openlibrary"),
         lines: [],
       },
       {
@@ -372,7 +359,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #187, merged",
         text: "Added search and social sharing tags to the site.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/187",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -382,7 +369,7 @@ export const CURATED: Station[] = [
         where: "OWASP Nest pull request #4409, merged",
         text: "Made the year guidance on the GSoC page fully dynamic.",
         url: "https://github.com/OWASP/Nest/pull/4409",
-        images: ["/open-source/owasp-nest/nest-email-covered.jpg"],
+        images: picturesFor("owasp-nest"),
         lines: [],
       },
       {
@@ -392,7 +379,7 @@ export const CURATED: Station[] = [
         where: "Open Library pull request #13497, merged",
         text: "Dropped an unusable URL template from the ITAN identifier.",
         url: "https://github.com/internetarchive/openlibrary/pull/13497",
-        images: ["/open-source/openlibrary/homepage.png"],
+        images: picturesFor("openlibrary"),
         lines: [],
       },
       {
@@ -402,7 +389,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #245, merged",
         text: "One search bar with synchronized editor and graph view navigation.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/245",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -412,7 +399,7 @@ export const CURATED: Station[] = [
         where: "OWASP Nest pull request #4395, merged",
         text: "Removed an unused routing dependency from the frontend.",
         url: "https://github.com/OWASP/Nest/pull/4395",
-        images: ["/open-source/owasp-nest/nest-email-covered.jpg"],
+        images: picturesFor("owasp-nest"),
         lines: [],
       },
       {
@@ -422,7 +409,7 @@ export const CURATED: Station[] = [
         where: "Open Library pull request #13413, merged",
         text: "An import script for the ITAN Global Publishing catalog.",
         url: "https://github.com/internetarchive/openlibrary/pull/13413",
-        images: ["/open-source/openlibrary/homepage.png"],
+        images: picturesFor("openlibrary"),
         lines: [],
       },
       {
@@ -432,7 +419,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #200, merged",
         text: "Fixed the node details popup breaking on small windows.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/200",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -442,7 +429,7 @@ export const CURATED: Station[] = [
         where: "OWASP Nest pull request #4410, merged",
         text: "Added smoke tests for the public mentorship programs page.",
         url: "https://github.com/OWASP/Nest/pull/4410",
-        images: ["/open-source/owasp-nest/nest-email-covered.jpg"],
+        images: picturesFor("owasp-nest"),
         lines: [],
       },
       {
@@ -452,7 +439,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #196, merged",
         text: "Showed a meaningful label for reference targets in graph view.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/196",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -462,7 +449,7 @@ export const CURATED: Station[] = [
         where: "Open Library pull request #12411, merged",
         text: "Removed an unused parameter from the welcome page.",
         url: "https://github.com/internetarchive/openlibrary/pull/12411",
-        images: ["/open-source/openlibrary/homepage.png"],
+        images: picturesFor("openlibrary"),
         lines: [],
       },
       {
@@ -472,7 +459,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #157, merged",
         text: "Moved keyword sets to module scope in schema type inference.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/157",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
       {
@@ -482,7 +469,7 @@ export const CURATED: Station[] = [
         where: "JSON Schema Studio pull request #209, merged",
         text: "Moved the format toggle into the editor panel.",
         url: "https://github.com/ioflux-org/studio-json-schema/pull/209",
-        images: ["/open-source/studio-json-schema/homepage.png"],
+        images: picturesFor("studio-json-schema"),
         lines: [],
       },
     ],
@@ -510,10 +497,11 @@ function fromWork(item: WorkItem, known?: Book): Book {
     id: known?.id ?? slug,
     title: known?.title ?? shorten(item.title),
     date: [year, month],
+    ongoing: item.ongoing,
     where: known?.where ?? item.outcome ?? undefined,
     text: item.pitch || known?.text || "",
     url: item.href ?? known?.url,
-    images: known?.images.length ? known.images : item.cover ? [item.cover] : [],
+    images: item.pictures,
     lines: LINE_IDS.filter((l) => item.categories.includes(l)),
   };
 }
@@ -555,7 +543,7 @@ function shelfPullRequests(groups: OpenSourceProjectGroup[]): Book[] {
           where: match?.where ?? `${g.projectName}${number ? ` pull request #${number}` : ""}, merged`,
           text: match?.text ?? c.description,
           url: c.prUrl ?? `/open-source/${g.slug}`,
-          images: match?.images ?? (g.imageUrl ? [g.imageUrl] : []),
+          images: picturesFor(g.slug, g.imageUrl, g.projectName),
           lines: [],
         };
       }),

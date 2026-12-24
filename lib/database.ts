@@ -1,5 +1,7 @@
 // lib/database.ts
 import { supabase } from './supabase';
+import { picturesFor, type Picture } from "./pictures";
+import { byDateShown, shownDate } from "./workDates";
 
 // A failed query must never be mistaken for "there is no content".
 //
@@ -671,29 +673,19 @@ export type WorkItem = {
   pitch: string;
   outcome: string | null; // Mono result line: a project delta, an achievement result, merged PR count
   categories: WorkCategory[];
-  cover: string | null;
+  pictures: Picture[]; // from lib/pictures.ts, cover first
   coverFallback: string; // typographic cover text when there is no image
   href: string | null;
   external: boolean;
   featured: boolean;
-  dateLabel: string; // rendered uppercase in mono: "Nov 2023", "Aug 2024 - Present"
+  dateLabel: string; // "Nov 2023", or "Since Apr 2026" for ongoing work
+  ongoing: boolean;
   // Skills shown as small chips next to the date, so the grid says what a
   // piece of work was built with without opening it. Capped at render time,
   // not here, so the detail page can use the same field in full.
   skills: string[];
-  sortDate: string;
+  sortDate: string; // the date shown
 };
-
-function formatMonthYear(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-}
-
-function formatDateRange(start: string, end: string | null): string {
-  const from = formatMonthYear(start);
-  if (!end) return `${from} - Present`;
-  const to = formatMonthYear(end);
-  return from === to ? from : `${from} - ${to}`;
-}
 
 // Cover fallback: a short result ("Top 3") works as a typographic cover;
 // anything longer falls back to the item's initials.
@@ -794,6 +786,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
     // from one that came from Achievement, and it still decides the URL
     // prefix. Both route families stay live until /work/[slug] replaces them.
     const isProject = w.legacy_project_id !== null;
+    const date = shownDate(w.slug, w.startDate, w.endDate);
     const externalUrl = w.links?.[0]?.url ?? null;
     const href = isProject
       ? `/projects/${w.slug}`
@@ -813,16 +806,15 @@ export async function getWorkItems(): Promise<WorkItem[]> {
         w.slug,
         ['develop']
       ),
-      cover: w.imageUrl ?? getFirstImageFromContent(w.content),
+      pictures: picturesFor(w.slug, w.imageUrl ?? getFirstImageFromContent(w.content), w.name),
       coverFallback: coverFallbackText(w.outcome, w.name),
       href,
       external: !isProject && !w.content && Boolean(externalUrl),
       featured: w.featured,
-      dateLabel: isProject
-        ? formatDateRange(w.startDate, w.endDate)
-        : formatMonthYear(w.startDate),
+      dateLabel: date.label,
+      ongoing: date.ongoing,
       skills: w.skills ?? [],
-      sortDate: w.startDate,
+      sortDate: date.iso,
     };
   });
 
@@ -839,20 +831,21 @@ export async function getWorkItems(): Promise<WorkItem[]> {
       pitch: shortenPitch(g.contributions[0]?.description ?? ''),
       outcome: g.mergedCount > 0 ? `${g.mergedCount} merged` : null,
       categories: ['opensource'],
-      cover: g.imageUrl,
+      pictures: picturesFor(g.slug, g.imageUrl, g.projectName),
       coverFallback:
         g.mergedCount > 0 ? `${g.mergedCount} merged` : coverFallbackText(null, g.projectName),
       href: `/open-source/${g.slug}`,
       external: false,
       featured: g.featured,
-      dateLabel: formatMonthYear(g.latestDate),
+      dateLabel: shownDate(g.slug, g.latestDate).label,
+      ongoing: false,
       skills: g.skills,
       sortDate: g.latestDate,
     }));
 
   return [...workItems, ...ossItems].sort((a, b) => {
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    return new Date(b.sortDate).getTime() - new Date(a.sortDate).getTime();
+    return byDateShown(a, b);
   });
 }
 

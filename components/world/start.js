@@ -29,9 +29,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     wait = (ms) => new Promise((r) => setTimeout(r, ms)),
     small = innerWidth < 760;
   const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),
-    when = (b) => (!b.date ? "" : `${MONTHS[b.date[1] - 1]} ${b.date[0]}`),
+    when = (b) => (!b.date ? "" : `${b.ongoing ? "Since " : ""}${MONTHS[b.date[1] - 1]} ${b.date[0]}`),
     age = (b) => (!b.date ? 0 : b.date[0] * 1e5 + b.date[1] * 1e3 + (b.date[2] ?? 0) * 10 + (b.date[3] ?? 0));
-  const newest = (a, b) => age(b) - age(a) || a.title.localeCompare(b.title),
+  const newest = (a, b) => !!b.ongoing - !!a.ongoing || age(b) - age(a) || a.title.localeCompare(b.title),
     az = (a, b) => a.title.localeCompare(b.title);
   const shuffle = (list, seed) => {
     const a = [...list];
@@ -43,21 +43,22 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     return a;
   };
   const SEEDS = { projects: 5, competitions: 1, programs: 8, opensource: 3 },
+    // Deep or pale enough that the title and the year pass 4.5:1 on every one, at night too.
     PAINTS = [
-      "#6F8F80",
-      "#B25B4A",
-      "#D3A65E",
-      "#5C7A90",
-      "#8B7190",
-      "#C28A66",
-      "#748B5C",
-      "#D9C08D",
-      "#4C6B71",
-      "#A66F5B",
-      "#93A7AE",
-      "#80614D",
-      "#BFA66C",
-      "#9C8A5A",
+      "#475E53",
+      "#8B4335",
+      "#D9AB61",
+      "#435B6D",
+      "#67526B",
+      "#D5A98D",
+      "#4E5F3D",
+      "#DCC18A",
+      "#415E64",
+      "#794E3E",
+      "#A3B5BB",
+      "#705340",
+      "#C8B078",
+      "#C0B28C",
     ];
 
   const renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true });
@@ -68,7 +69,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   await Promise.race([
     Promise.all(
-      ['600 40px "Klee One"', '40px "Moul"'].map((f) =>
+      ['600 40px "Klee One"', '400 24px "Klee One"', '40px "Moul"'].map((f) =>
         document.fonts.load(f, f.includes("Moul") ? "បាត់ដំបង" : "A"),
       ),
     ),
@@ -232,8 +233,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   rack.add(books);
   function spine(b, color) {
     const c = new THREE.Color(color),
-      light = c.getHSL({}, THREE.SRGBColorSpace).l > 0.6;
-    return canvasTexture(Math.max(76, Math.round((330 * b.w) / b.h)), 330, (g, w, h) => {
+      light = c.getHSL({}, THREE.SRGBColorSpace).l > 0.52;
+    // drawn at twice the size, so the small year stays sharp
+    return canvasTexture(Math.max(76, Math.round((330 * b.w) / b.h)) * 2, 660, (g, w, h) => {
+      g.scale(2, 2);
+      w /= 2;
+      h /= 2;
       g.fillStyle = color;
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 90; i++) {
@@ -242,13 +247,17 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         g.fillRect(Math.random() * w, Math.random() * h, 6, 90);
       }
       g.globalAlpha = 1;
-      g.fillStyle = light ? "#4A3B30" : "#F6EAD0";
+      const title = light ? "#2B1E16" : "#FFF6E2";
+      g.fillStyle = title;
       const side = Math.min(16, w * 0.12);
       g.fillRect(side, 26, w - side * 2, 4);
-      g.fillRect(side, h - 52, w - side * 2, 4);
-      g.textAlign = "center";
-      g.font = '600 24px "Klee One", cursive';
-      g.fillText(b.date ? b.date[0] : "", w / 2, h - 20);
+      if (b.date) {
+        g.textAlign = "center";
+        g.font = '400 25px "Klee One", cursive';
+        g.fillStyle = `#${new THREE.Color(title).lerp(c, light ? 0.025 : 0.1).getHexString()}`;
+        g.fillText(b.date[0], w / 2, h - 16);
+        g.fillStyle = title;
+      }
       g.save();
       g.translate(w / 2, 42);
       g.rotate(Math.PI / 2);
@@ -664,7 +673,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   }
   async function go(id) {
     if (moving || busy || (view === "station" && id === section.id)) return;
-    if (open) close();
+    if (open) close(true);
     peek(null);
     picked0 = id;
     if (id) choosing(id);
@@ -749,10 +758,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   );
 
   // ---------- Prints and pages ----------
-  const picture = (b, i, cls = "") =>
-    b.images[i]
-      ? el("img", { src: photo(b.images[i], 1080), alt: `${b.title}, picture ${i + 1}`, className: cls })
-      : el("div", { className: "none", textContent: "No picture yet" });
+  const drawing = () => el("img", { src: "/world/no-picture.svg", alt: "", className: "drawing" }),
+    picture = (b, i, width) => {
+      const img = el("img", { src: photo(b.images[i].src, width), alt: b.images[i].alt });
+      // a picture that cannot load leaves a drawing, never a hole
+      img.onerror = () => img.replaceWith(drawing());
+      return img;
+    };
   const px = (x, y, z) => {
     const v = new THREE.Vector3(x, y, z).project(camera);
     return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
@@ -763,88 +775,155 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     if (!peeked) return;
     const [x, y] = px(b.to[0], b.to[1] + b.h, -3.3),
       p = $("peek");
-    p.replaceChildren(picture(b, 0), el("p", { textContent: b.title }));
+    p.replaceChildren(b.images[0] ? picture(b, 0, 640) : drawing(), el("p", { textContent: b.title }));
     p.style.left = Math.max(10, Math.min(innerWidth - 290, x - 135)) + "px";
     p.style.top = Math.max(10, y - 235) + "px";
+  }
+  // The opened book: pictures taped on the left page, words on the right.
+  // A phone shows one page at a time, words first, and a button turns the page.
+  const PER_PAGE = 3;
+  const arrow = (d, label, onclick) => {
+    const n = el("button", { type: "button", className: "turn", ariaLabel: label, onclick });
+    n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    return n;
+  };
+  function leftPage(b) {
+    const leaf = el("div", { className: "leaf left" }),
+      total = b.images.length;
+    if (!total) {
+      leaf.append(drawing());
+      return leaf;
+    }
+    const prints = el("div", { className: "prints" }),
+      sheets = Math.ceil(total / PER_PAGE),
+      count = el("p", { className: "count", ariaLive: "polite" });
+    let at = 0;
+    const lay = (to) => {
+      at = (to + sheets) % sheets;
+      const from = at * PER_PAGE,
+        some = b.images.slice(from, from + PER_PAGE);
+      prints.style.setProperty("--n", some.length);
+      prints.replaceChildren(
+        ...some.map((_, i) => el("div", { className: "taped" }, picture(b, from + i, 1080))),
+      );
+      count.textContent =
+        some.length > 1 ? `${from + 1} to ${from + some.length} of ${total}` : `${from + 1} of ${total}`;
+    };
+    lay(0);
+    leaf.append(prints);
+    if (sheets > 1)
+      leaf.append(
+        el(
+          "div",
+          { className: "sheets" },
+          arrow("M15 5l-7 7 7 7", "Earlier pictures", () => lay(at - 1)),
+          count,
+          arrow("M9 5l7 7-7 7", "More pictures", () => lay(at + 1)),
+        ),
+      );
+    return leaf;
   }
   function show(b) {
     if (busy || moving) return;
     peek(null);
+    const fresh = !open;
     open = b;
-    const big = el("div"),
-      row = el(
+    const page = $("page"),
+      l = matches(),
+      turnTo = (side) => {
+        page.dataset.side = side;
+        flip.textContent =
+          side === "left" ? "Read the words" : b.images.length > 1 ? `See the ${b.images.length} pictures` : "See the picture";
+      },
+      flip = el("button", {
+        type: "button",
+        className: "flip",
+        hidden: !b.images.length,
+        onclick: () => turnTo(page.dataset.side === "left" ? "right" : "left"),
+      }),
+      shut = arrow("M6 6l12 12M18 6L6 18", "Close the book", () => close());
+    shut.className = "shut";
+    page.style.setProperty("--cover", b.color);
+    page.replaceChildren(
+      shut,
+      el(
         "div",
-        { className: "small" },
-        ...b.images.map((f, i) =>
+        { className: "leaves" },
+        leftPage(b),
+        el(
+          "div",
+          { className: "leaf right" },
+          el("h2", { id: "world-book-title", textContent: b.title }),
+          b.where ? el("p", { className: "where", textContent: b.where }) : null,
+          el("p", { className: "text", textContent: b.text }),
           el(
-            "button",
-            { type: "button", ariaLabel: `Picture ${i + 1}`, onclick: () => pick(i) },
-            el("img", { src: photo(f, 256), alt: "" }),
+            "p",
+            { className: "rides" },
+            ...b.lines.map((k) => {
+              const i = el("i");
+              i.style.background = LINE_COLORS[k];
+              return el("span", {}, i, LINES[k]);
+            }),
           ),
+          el(
+            "div",
+            { className: "links" },
+            b.url
+              ? el("a", {
+                  href: b.url,
+                  textContent: b.url.includes("github") ? "see the pull request" : "read more",
+                })
+              : null,
+            l.length > 1
+              ? el("button", {
+                  type: "button",
+                  textContent: "next book",
+                  onclick: () => show(l[(l.indexOf(b) + 1) % l.length]),
+                })
+              : null,
+          ),
+          b.date ? el("p", { className: "date", textContent: when(b) }) : null,
         ),
       ),
-      pick = (i) => {
-        big.replaceChildren(picture(b, i, "big"));
-        [...row.children].forEach((t, j) => t.setAttribute("aria-pressed", i === j));
-      };
-    pick(0);
-    $("page").replaceChildren(
-      big,
-      ...(b.images.length > 1 ? [row] : []),
-      el("h2", { textContent: b.title }),
-      el("p", { className: "when", textContent: [b.where, when(b)].filter(Boolean).join(", ") }),
-      el("p", { className: "text", textContent: b.text }),
-      el(
-        "p",
-        { className: "rides" },
-        ...b.lines.map((k) => {
-          const i = el("i");
-          i.style.background = LINE_COLORS[k];
-          return el("span", {}, i, LINES[k]);
-        }),
-      ),
-      el(
-        "div",
-        { className: "links" },
-        b.url
-          ? el("a", {
-              href: b.url,
-              textContent: b.url.includes("github") ? "see the pull request" : "read more",
-            })
-          : null,
-        el("button", {
-          type: "button",
-          textContent: "next book",
-          onclick: () => {
-            const l = matches();
-            show(l[(l.indexOf(b) + 1) % l.length]);
-          },
-        }),
-        el("button", { type: "button", textContent: "put it back", onclick: close }),
-      ),
+      flip,
     );
-    $("page").hidden = false;
-    $("page").scrollTop = 0;
-    $("page").focus({ preventScroll: true });
+    turnTo("right");
+    $("shade").hidden = page.hidden = false;
+    page.classList.toggle("opening", fresh);
+    page.focus({ preventScroll: true });
     $("cloud").classList.add("away");
   }
-  function close() {
+  function close(leaving) {
     const b = open;
     open = null;
-    if (b && !moving) {
+    if (b && !moving && !leaving) {
       const next = STATIONS.find((s) => !seen.has(s.id));
       say("Ready for another adventure?", next && [`to ${next.name}`, () => go(next.id)], [
         "stay here",
         greet,
       ]);
     }
-    $("page").hidden = true;
+    $("shade").hidden = $("page").hidden = true;
     $("cloud").classList.remove("away");
-    b?.btn.focus({ preventScroll: true });
+    if (b) {
+      reach(b);
+      b.btn.focus({ preventScroll: true });
+    }
     peek(null);
   }
+  $("shade").onclick = () => close();
   on("keydown", (e) => {
-    if (e.key === "Escape" && open) close();
+    if (!open) return;
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab") return;
+    // Tab stays inside the opened book: the shelf behind it is covered.
+    const page = $("page"),
+      stops = [...page.querySelectorAll("a, button")].filter((n) => n.getClientRects().length),
+      from = stops.indexOf(document.activeElement);
+    if (e.shiftKey ? from <= 0 : from === stops.length - 1 || !page.contains(document.activeElement)) {
+      e.preventDefault();
+      stops.at(e.shiftKey ? -1 : 0)?.focus();
+    }
   });
   $("nav").append(el("a", { href: "/about", textContent: "Home", onclick: toHome }));
   for (const s of STATIONS) {
