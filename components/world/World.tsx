@@ -52,7 +52,7 @@ export default function World({ stations }: { stations: Station[] }) {
       />
       <header>
         <h1>Chanrattnak Mong</h1>
-        <p>Software engineer from Battambang, now in Boston</p>
+        <p>Software engineer</p>
       </header>
       <nav id="world-nav" aria-label="Sections" />
       <div id="world-stops" />

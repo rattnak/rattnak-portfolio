@@ -130,10 +130,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       g.strokeRect(20, 20, w - 40, h - 40);
       g.fillStyle = "#3E4C4A";
       g.textAlign = "center";
-      g.font = '88px "Moul", "Noto Serif Khmer", serif';
-      g.fillText(s.khmer, w / 2, 148);
-      g.font = '600 66px "Klee One", cursive';
-      g.fillText(s.name, w / 2, 248);
+      g.font = '600 112px "Klee One", cursive';
+      g.fillText(s.name, w / 2, 152, w - 110);
+      g.fillStyle = "#56655F";
+      g.font = '50px "Moul", "Noto Serif Khmer", serif';
+      g.fillText(s.khmer, w / 2, 238);
     }));
   const phone = new THREE.Group();
   phone.position.set(0.45, 1.72, -1.72);
