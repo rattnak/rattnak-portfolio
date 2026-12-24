@@ -59,7 +59,7 @@ export default function World({ stations }: { stations: Station[] }) {
         </h1>
         <p>Software engineer</p>
       </header>
-      <nav id="world-nav" aria-label="Sections" />
+      <nav id="world-nav" aria-label="Main" />
       <div id="world-stops" />
       <p id="world-post">Each book is one piece of work</p>
       <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
@@ -96,7 +96,6 @@ export default function World({ stations }: { stations: Station[] }) {
         <p id="world-title" />
       </div>
       <div id="world-cloud" aria-live="polite">
-        <svg aria-hidden />
         <p />
         <div />
       </div>

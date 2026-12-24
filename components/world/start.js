@@ -98,9 +98,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   front.add(rack);
   shiba.dog.rotation.y = 0.16;
   let snug = false, // a narrow window: the shiba parks in front of the booth
+    strip = false, // a phone held upright: the line tags sit in a row above the subtitle
     slides = false, // a phone: the books slide along the shelf
     left = 0,
     right = 0,
+    wideNow = 0, // how much of the booth scene fits across, in its own units
     W = 0,
     H = 0,
     last = 0,
@@ -220,6 +222,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       cart.add(w);
     }
   }
+
+  const arrow = (d, label, onclick) => {
+    const n = el("button", { type: "button", className: "turn", ariaLabel: label, onclick });
+    n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    return n;
+  };
 
   // ---------- Books ----------
   let section = null,
@@ -397,32 +405,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     peeked = null,
     lifted = [];
 
-  // ---------- The thought cloud: one line at a time ----------
+  // ---------- What the shiba says: one line at a time, like a subtitle ----------
   const low = () => innerHeight < 480 && innerWidth > innerHeight; // a phone on its side
-  function shape() {
-    const box = $("cloud"),
-      w = box.offsetWidth,
-      h = box.offsetHeight,
-      nx = Math.round(w / 58),
-      ny = Math.max(1, Math.round(h / 52)),
-      dx = w / nx,
-      dy = h / ny;
-    let d = "M0 0";
-    const go = (n, x, y) => {
-      for (let i = 0; i < n; i++) {
-        const r = Math.abs(x || y) * (0.52 + 0.08 * Math.sin(i * 2.3 + n));
-        d += `a${r} ${r} 0 0 1 ${x} ${y}`;
-      }
-    };
-    go(nx, dx, 0);
-    go(ny, 0, dy);
-    go(nx, -dx, 0);
-    go(ny, 0, -dy);
-    box.firstElementChild.innerHTML = `<path d="${d}Z"/>${view === "map" && tall ? `<circle cx="-14" cy="${h * 0.62}" r="5"/>` : view === "map" ? `<circle cx="${w * 0.5}" cy="${h + 26}" r="6"/>` : low() ? `<circle cx="${w + 16}" cy="${h * 0.45}" r="5"/>` : snug ? `<circle cx="${w + 12}" cy="${h * 0.2}" r="7"/><circle cx="${w + 28}" cy="${h * 0.02}" r="4"/>` : `<circle cx="${w * 0.5}" cy="${h + 38}" r="8"/><circle cx="${w * 0.5 - 8}" cy="${h + 58}" r="4.5"/>`}`;
-  }
-  const cloudSize = new ResizeObserver(shape);
-  cloudSize.observe($("cloud"));
-  signal.addEventListener("abort", () => cloudSize.disconnect());
   // What it last said comes back after a hello.
   let said = [""],
     hello = false,
@@ -432,7 +416,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     speak(...line);
   };
   const speak = (text, ...links) => {
-    const [, p, box] = $("cloud").children;
+    const [p, box] = $("cloud").children;
     links = links.filter(Boolean);
     p.textContent = text;
     if (box.children.length === links.length && links.every(([t], i) => box.children[i].textContent === t))
@@ -575,17 +559,23 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         return i;
       },
       keys = Object.keys(LINES).filter((k) => {
-        if (k === "story") return view === "map";
+        if (k === "story") return false; // the track stays on the map, but it is not a filter
         if (view === "map") return true;
         const n = section.books.filter((b) => b.lines.includes(k)).length;
         return n > 0 && n < section.books.length;
       });
+    const clear = arrow("M6 6l12 12M18 6L6 18", "Clear the filter", () => {
+      choose(line);
+      $("lines").querySelector("button")?.focus({ preventScroll: true });
+    });
+    clear.className = "clear";
     $("lines").replaceChildren(
       ...keys.map((k) => {
         const n = el("button", { type: "button", onclick: () => choose(k) }, swatch(k), LINES[k]);
         n.setAttribute("aria-pressed", line === k);
         return n;
       }),
+      ...(line && keys.length ? [clear] : []),
     );
   }
 
@@ -620,8 +610,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     el(
       "a",
       { href: "/about", className: "stop", onclick: toHome },
-      el("b", { textContent: "Home" }),
-      el("span", { textContent: "About me" }),
+      el("b", { textContent: "About me" }),
+      el("span", { textContent: "and contact" }),
     ),
     "home",
   );
@@ -673,9 +663,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       $("prev").hidden = $("next").hidden = true;
     }
     legend();
-    [...$("nav").children].forEach((n) =>
-      n.setAttribute("aria-current", v === "station" && n.dataset.id === section?.id),
-    );
+    if (v === "map") $("nav").firstElementChild.setAttribute("aria-current", "page");
+    else $("nav").firstElementChild.removeAttribute("aria-current");
     painted = -1e9;
     resize();
   }
@@ -747,7 +736,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     at.dir = 0;
     zoomTo = 1;
     if (!hurry) await wait(420);
-    $("title").textContent = id === "home" ? "Home" : STATIONS.find((s) => s.id === id).name;
+    $("title").textContent = id === "home" ? "About me" : STATIONS.find((s) => s.id === id).name;
     await veil(true);
     if (id === "home") return visit("/about");
     enter(id);
@@ -814,11 +803,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // A phone shows one page at a time, words first, and a button turns the page.
   const PER_PAGE = 3;
   const FLIGHT = 0.36; // seconds from the shelf to the paws; .opening in world.css waits as long
-  const arrow = (d, label, onclick) => {
-    const n = el("button", { type: "button", className: "turn", ariaLabel: label, onclick });
-    n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    return n;
-  };
   function leftPage(b) {
     const leaf = el("div", { className: "leaf left" }),
       total = b.images.length;
@@ -945,6 +929,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   }
   $("shade").onclick = () => close();
   on("keydown", (e) => {
+    if (e.key === "Escape" && !open && line) return choose(line);
     if (!open) return;
     if (e.key === "Escape") return close();
     if (e.key !== "Tab") return;
@@ -957,23 +942,19 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       stops.at(e.shiftKey ? -1 : 0)?.focus();
     }
   });
-  $("nav").append(el("a", { href: "/about", textContent: "Home", onclick: toHome }));
-  for (const s of STATIONS) {
-    const n = el("button", { type: "button", textContent: s.name, onclick: () => go(s.id) });
-    n.dataset.id = s.id;
-    $("nav").append(n);
-  }
-  $("nav").append(
-    el("a", { href: "/work", textContent: "List" }),
-    el("a", { href: "/about#contact", textContent: "Contact" }),
-  );
-
-  $("back").onclick = () => go(null);
-  $("name").onclick = (e) => {
+  const toMap = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (view === "station") go(null);
   };
+  $("nav").append(
+    el("a", { href: "/", textContent: "Home", onclick: toMap }),
+    el("a", { href: "/work", textContent: "All Work" }),
+    el("a", { href: "/about", textContent: "About", onclick: toHome }),
+  );
+
+  $("back").onclick = () => go(null);
+  $("name").onclick = toMap;
   $("phone").onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
@@ -1220,6 +1201,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     root.classList.toggle("compact", low() || W < 700);
     root.classList.toggle("tiny", W < 760 && H < 700);
     const legend = $("lines").getBoundingClientRect(),
+      words = $("cloud").getBoundingClientRect(),
       header = Math.max(
         root.querySelector("header").getBoundingClientRect().bottom,
         $("nav").getBoundingClientRect().bottom,
@@ -1229,7 +1211,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         l: 12,
         r: beside ? legend.left - 10 : W - 12,
         t: header + (beside ? 6 : 18),
-        b: beside ? H - 8 : legend.top - 12,
+        // on small screens the subtitle sits in an empty corner, so the map keeps the full height
+        b: Math.min(beside ? H : legend.top, beside || (W < 760 && H < 700) ? H : words.top) - 10,
       };
     for (let i = 0; i < 16; i++) {
       camera.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
@@ -1269,11 +1252,15 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     // The booth is drawn at one size: as tall as the window allows, never more than a set height, and
     // never taller because the window got narrower. Narrower windows crop the scenery at the sides.
     const onPhone = W < 760 && !low();
-    scale = onPhone ? Math.min(74, H / 8.6) : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600));
+    // Narrower than the booth and the shiba together, the whole scene steps back a little, shiba and all.
+    scale = onPhone
+      ? Math.min(66, H / 11)
+      : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600), Math.max(W / 13.4, 66));
     far = H / scale / LENS;
-    const wide = W / scale;
-    slides = onPhone && wide < 7.4;
-    snug = !low() && wide < 12;
+    const wide = (wideNow = W / scale);
+    strip = onPhone;
+    slides = onPhone && wide < 8.9;
+    snug = !low() && wide < 11;
     // Center on the station and the norry, then keep the booth's right side in, then its front post.
     midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.2;
     left = midX - wide / 2;
@@ -1318,7 +1305,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const k = Math.min(1, sheet / Math.max(W, H));
     brush.resize(Math.round(W * k), Math.round(H * k));
     painted = -1e9;
-    shape();
   }
   on("resize", resize);
   // The lines can wrap or change after the first drawing, which changes the room the map has.
@@ -1350,7 +1336,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     clock += still ? 0 : dt;
     if (!still) drift.lerp(new THREE.Vector2(mouse.x / W - 0.5, mouse.y / H - 0.5), 0.02);
     let every = still ? 1e9 : 83;
-    const cloud = $("cloud").style;
     if (light.k < 1) {
       light.t = (light.t ?? 0) + real / 1.5;
       every = 0;
@@ -1409,10 +1394,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         const [a, b] = px(map.plan.post[0], 1.45, map.plan.post[1] + 0.1);
         $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-50%)`;
       }
-      const aside = tall,
-        [hx, hy] = aside ? px(4.5, 0, 5.2) : px(at.x, 2.6 * size * 1.25, at.z - 0.2);
-      cloud.left = Math.max(90, Math.min(W - (aside ? 72 : 90), hx)) + "px";
-      cloud.top = hy - (aside ? 14 : 30) + "px";
     } else {
       camera.position.set(midX + drift.x * 0.5, EYE - drift.y * 0.25, far);
       camera.lookAt(midX, AIM, 0);
@@ -1422,8 +1403,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         if (roll < 0.012) roll = 0;
         every = 0;
       }
-      const size = slides ? 0.6 : snug ? 0.68 : 1,
-        sx = (snug ? Math.min(right, 8.6) - 1.8 * size : Math.max(-2.75, left + 1.75)) - roll * 9;
+      const size = snug ? 0.72 : Math.min(1, wideNow / 12.6),
+        sx = (snug ? Math.min(right, 8.6) - 1.8 * size : Math.max(-2.75, left + 1.75 * size)) - roll * 9;
       seat.position.set(
         sx,
         (size - 1) * 0.83 + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
@@ -1473,8 +1454,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       }
       {
         // the tags hang from the board the books stand on
-        const [a, b] = px(slides ? SHELF[0] - 0.05 : Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
-        $("lines").style.transform = `translate(${a}px,${b}px) translate(${slides ? "0" : "-50%"},0)`;
+        const [a, b] = px(Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
+        $("lines").style.transform = strip ? "" : `translate(${a}px,${b}px) translate(-50%,0)`;
         const [x0, y0] = px(-0.12, 2.36, -1.6),
           [x1, y1] = px(1.02, 0.8, -1.6);
         Object.assign($("phone").style, {
@@ -1488,13 +1469,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         $("prev").style.transform = `translate(${c}px,${d}px) translate(-50%,-50%)`;
         $("next").style.transform = `translate(${W - 26}px,${d}px) translate(-50%,-50%)`;
       }
-      const [hx, hy] = low()
-        ? [Math.max(100, px(seat.position.x - 1.5, 0, 0)[0] - 100), H * 0.68]
-        : snug
-          ? [12 + $("cloud").offsetWidth / 2, H - (W < 760 ? 14 : 84)]
-          : px(seat.position.x + 0.1, 3.5, 0);
-      cloud.left = (snug || low() ? hx : Math.max(160, hx)) + "px";
-      cloud.top = hy - (snug || low() ? 0 : 40) + "px";
     }
     {
       // a button the shape of the shiba, so it can be greeted by mouse, touch and keyboard

@@ -102,12 +102,10 @@
     top: 5.4vh;
     z-index: 5;
     display: flex;
-    /* as wide as the space beside the name allows */
-    gap: 4px clamp(14px, calc(7.8vw - 90px), 26px);
+    gap: 4px 30px;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
-  nav button,
   nav a {
     min-height: 44px;
     display: inline-flex;
@@ -115,9 +113,8 @@
     text-decoration: none;
     border-bottom: 2px solid transparent;
   }
-  nav button:hover,
   nav a:hover,
-  nav button[aria-current="true"] {
+  nav a[aria-current="page"] {
     border-color: currentColor;
   }
   #world-stops {
@@ -246,9 +243,9 @@
   }
   #world-back {
     position: absolute;
-    z-index: 3;
+    z-index: 5;
     left: 4.2vw;
-    bottom: 20px;
+    top: calc(4.6vh + 104px);
     min-height: 44px;
     padding: 0 18px;
     border-radius: 4px;
@@ -311,6 +308,20 @@
   #world-lines button[aria-pressed="true"],
   #world-lines button:hover {
     border-color: currentColor;
+  }
+  #world-lines button.clear {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+    margin-left: -8px;
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--red);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
   }
   #world-lines i,
   .rides i {
@@ -450,36 +461,33 @@
   &.night nav {
     color: #fff6e2;
   }
-  &[data-view="map"] #world-cloud {
-    width: 176px;
-  }
   .book {
     position: absolute;
     left: 0;
     top: 0;
     z-index: 2;
   }
+  /* What the shiba says, like a subtitle */
   #world-cloud {
     position: absolute;
     z-index: 4;
-    width: 270px;
-    padding: 4px 8px;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 18px;
+    width: max-content;
+    max-width: min(620px, calc(100vw - 28px));
+    min-height: 48px;
+    padding: 0 20px;
     text-align: center;
-    transform: translate(-50%, -100%);
+    border-radius: 24px;
+    background: rgb(255 251 240/0.95);
+    box-shadow: 0 2px 10px rgb(50 40 30/0.22);
     transition: opacity 0.3s;
-  }
-  #world-cloud svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    z-index: -1;
-  }
-  #world-cloud path,
-  #world-cloud circle {
-    fill: #fffbf0;
-    fill-opacity: 0.94;
   }
   #world-cloud p {
     line-height: 1.35;
@@ -731,19 +739,7 @@
     opacity: 0;
     pointer-events: none;
   }
-  @media (min-width: 1201px) and (max-width: 1360px) {
-    /* the menu still sits beside the name, so both step down a size */
-    h1 {
-      font-size: 34px;
-    }
-    nav {
-      font-size: 16px;
-    }
-  }
   @media (max-width: 1200px) {
-    &[data-view="map"] nav button {
-      display: none;
-    }
     header {
       top: 20px;
     }
@@ -776,14 +772,21 @@
       font-size: 15px;
     }
     &[data-view="station"] #world-lines {
-      gap: 0 6px;
+      gap: 0 4px;
       button {
-        font-size: 13px;
-        padding: 0 6px;
+        font-size: 12px;
+        letter-spacing: -0.2px;
+        gap: 5px;
+        padding: 0 4px;
+      }
+      i {
+        width: 11px;
       }
     }
     #world-back {
-      bottom: 8px;
+      top: 8px;
+      left: auto;
+      right: 116px;
     }
     .leaf.right {
       padding-top: 22px;
@@ -807,28 +810,37 @@
     }
     nav {
       top: 52px;
+      right: auto;
       gap: 0 16px;
     }
-    nav button,
     nav a {
       font-size: 15px;
     }
     #world-cloud {
-      width: 160px;
+      bottom: 6px;
+      min-height: 44px;
       font-size: 14px;
+      max-width: 74vw;
+    }
+    &[data-view="map"] #world-cloud {
+      left: auto;
+      right: 116px;
+      top: 14px;
+      bottom: auto;
+      transform: none;
+      max-width: 40vw;
+      min-height: 36px;
+      padding: 2px 14px;
     }
   }
   @media (max-width: 760px) {
-    /* the row of section links would cover the booth; the map is one tap away */
-    nav button {
-      display: none;
-    }
     #world-back {
       left: auto;
       right: 14px;
-      bottom: 14px;
-      padding: 0 12px;
-      font-size: 15px;
+      top: 62px;
+      padding: 0 8px;
+      font-size: 14px;
+      letter-spacing: -0.2px;
     }
     #world-post {
       width: 116px;
@@ -836,6 +848,12 @@
       padding: 4px 6px 6px;
     }
     &[data-view="station"] #world-lines {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 98px;
+      width: auto;
+      justify-content: center;
       gap: 0 5px;
       button {
         padding: 0 6px;
@@ -847,7 +865,7 @@
     }
     #world-clock {
       bottom: auto;
-      top: 134px;
+      top: 114px;
       right: 14px;
       transform: scale(0.84);
       transform-origin: 100% 0;
@@ -877,7 +895,9 @@
       font-size: 13.5px;
     }
     &[data-view="map"] #world-cloud {
-      width: 124px;
+      bottom: 66px;
+      min-height: 34px;
+      padding: 0 14px;
       font-size: 15px;
     }
     header {
@@ -891,12 +911,11 @@
     }
     nav {
       left: 20px;
-      right: 12px;
+      right: auto;
       top: 84px;
       justify-content: flex-start;
       gap: 0 15px;
     }
-    nav button,
     nav a {
       font-size: 15px;
       letter-spacing: -0.2px;
@@ -959,11 +978,40 @@
       transform-origin: 0 50%;
     }
     #world-cloud {
-      width: 206px;
-      font-size: 15.5px;
+      bottom: 14px;
+      padding: 2px 12px;
+      font-size: clamp(13px, 4vw, 15.5px);
+      letter-spacing: -0.2px;
     }
   }
   @media (max-width: 760px) and (max-height: 480px) {
+    nav {
+      top: 52px;
+      right: auto;
+    }
+    #world-back {
+      top: 8px;
+      right: 96px;
+    }
+    &[data-view="station"] #world-lines {
+      left: 0;
+      right: auto;
+      top: 0;
+      bottom: auto;
+      width: max-content;
+    }
+    #world-cloud {
+      bottom: 6px;
+      font-size: 14px;
+      max-width: 94vw;
+    }
+    &[data-view="map"] #world-cloud {
+      right: 92px;
+      top: 14px;
+      bottom: auto;
+      max-width: 36vw;
+      font-size: 14px;
+    }
     #world-clock {
       top: 8px;
       right: 10px;
@@ -1001,10 +1049,6 @@
       font-size: 12.5px;
       line-height: 22px;
     }
-    #world-cloud {
-      width: 92px;
-      font-size: 12.5px;
-    }
     #world-lines {
       gap: 0 7px;
       padding: 0 4px;
@@ -1026,6 +1070,51 @@
       right: 50%;
       transform: translate(50%, -50%);
       width: min(860px, 94vw);
+    }
+  }
+  @media (max-width: 700px) and (min-height: 481px) {
+    &.tiny[data-view="map"] #world-cloud {
+      left: 10px;
+      transform: none;
+      max-width: 46vw;
+      padding: 4px 12px;
+    }
+  }
+  @media (max-width: 340px) {
+    #world-back {
+      padding: 0 5px;
+      font-size: 13px;
+      letter-spacing: -0.4px;
+    }
+  }
+  &[data-view="station"] #world-lines button.clear {
+    width: 44px;
+    margin-left: 0;
+    padding: 0;
+  }
+  /* The map's subtitle steps aside for the filter box: next to the clock, or above the box. */
+  @media (min-width: 1001px) and (max-width: 1600px) and (min-height: 481px) {
+    &[data-view="map"] #world-cloud {
+      left: auto;
+      right: calc(4.2vw + 130px);
+      transform: none;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1000px) and (min-height: 481px) {
+    &[data-view="map"] #world-cloud {
+      bottom: 80px;
+    }
+    &[data-view="station"] #world-cloud {
+      left: 4.2vw;
+      transform: none;
+      max-width: calc(91.6vw - 130px);
+    }
+    &[data-view="station"] #world-lines {
+      gap: 0 6px;
+      button {
+        padding: 0 8px;
+        font-size: 15px;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

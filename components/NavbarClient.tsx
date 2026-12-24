@@ -23,7 +23,8 @@ const CommandPalette = dynamic(() => import("./CommandPalette"), {
 // social links in the footer, the address in the footer and the command
 // palette's copy-email action, the form on /about#contact.
 const NAV_LINKS = (showBlog: boolean) => [
-  { href: "/work", label: "Work" },
+  { href: "/", label: "Home" },
+  { href: "/work", label: "All Work" },
   { href: "/about", label: "About" },
   ...(showBlog ? [{ href: "/blog", label: "Blog" }] : []),
 ];
