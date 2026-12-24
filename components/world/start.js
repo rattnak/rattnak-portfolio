@@ -80,11 +80,15 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     renderer.dispose();
     renderer.forceContextLoss();
   });
-  const place = buildScenery({ small: small || innerWidth < innerHeight }),
-    map = buildMap({ ...place, small }, innerWidth < innerHeight ? PLANS.tall : PLANS.wide),
+  const upright = () => innerWidth < innerHeight && innerWidth < 700;
+  let tall = upright(), // the map drawn for phones held upright
+    map;
+  const place = buildScenery({ small: small || tall }),
+    drawMap = () => buildMap({ ...place, small }, tall ? PLANS.tall : PLANS.wide),
     brush = new Brush(renderer),
     camera = new THREE.PerspectiveCamera(24, 1, 1, 200),
     front = new THREE.Scene();
+  map = drawMap();
   const shiba = createShiba(model);
   const seat = new THREE.Group();
   front.add(seat);
@@ -92,7 +96,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const rack = new THREE.Group();
   front.add(rack);
   shiba.dog.rotation.y = 0.16;
-  const tall = map.plan === PLANS.tall; // the map drawn for upright screens
   let snug = false, // a narrow window: the shiba parks in front of the booth
     slides = false, // a phone: the books slide along the shelf
     left = 0,
@@ -662,11 +665,34 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     painted = -1e9;
     resize();
   }
+  // The address names the booth, so it can be shared and the back button works. Old ids still open.
+  const nameOf = (s) => s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    named = () => {
+      const h = location.hash.slice(1);
+      return STATIONS.find((s) => s.id === h || nameOf(s) === h);
+    },
+    address = (id) => {
+      const s = STATIONS.find((s) => s.id === id);
+      if (s ? named() === s : !named()) return;
+      history.pushState(null, "", s ? `#${nameOf(s)}` : location.pathname);
+    };
+  // Back and forward ride there too. A ride already under way finishes first.
+  async function follow() {
+    while (moving || busy) {
+      if (signal.aborted) return;
+      await wait(80);
+    }
+    const id = named()?.id ?? null;
+    if (id !== (view === "station" ? section.id : null)) go(id);
+  }
+  on("popstate", follow);
+  on("hashchange", follow);
   async function go(id) {
     if (moving || busy || (view === "station" && id === section.id)) return;
     if (open) close();
     peek(null);
     picked0 = id;
+    if (id !== "home") address(id);
     if (id) choosing(id);
     moving = true;
     hurry = calm.matches;
@@ -858,6 +884,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   );
 
   $("back").onclick = () => go(null);
+  $("name").onclick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (view === "station") go(null);
+  };
   $("phone").onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
@@ -1044,28 +1075,106 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     high = 0;
   const look = new THREE.Vector3(),
     tmp = new THREE.Vector3(),
+    mapLook = new THREE.Vector3(); // the middle of the map, as the window frames it
+  let veilClouds;
+  function hangVeil() {
     veilClouds = new THREE.Group();
-  map.scene.add(veilClouds);
-  for (const [x, y, w, s] of innerWidth < innerHeight
-    ? [
-        [-0.75, 1.0, 1.5, 0.11],
-        [0.62, 1.02, 1.5, 0.08],
-        [-0.05, 1.09, 1.4, 0.1],
-        [1.05, -1.02, 0.9, 0.09],
-      ]
-    : [
-        [-0.86, 0.98, 0.62, 0.1],
-        [-0.42, 1.08, 0.6, 0.08],
-        [0.02, 1.1, 0.62, 0.11],
-        [0.44, 1.06, 0.62, 0.09],
-        [0.86, 1.14, 0.66, 0.1],
-        [-1.02, -0.98, 0.42, 0.08],
-        [1.03, -1.0, 0.4, 0.1],
-      ]) {
-    map.bank(0, 0, 0, 1, s);
-    const m = map.clouds.at(-1)[0];
-    veilClouds.add(m);
-    m.userData.at = [x, y, w];
+    map.scene.add(veilClouds);
+    for (const [x, y, w, s] of tall
+      ? [
+          [-0.75, 1.0, 1.5, 0.11],
+          [0.62, 1.02, 1.5, 0.08],
+          [-0.05, 1.09, 1.4, 0.1],
+          [1.05, -1.02, 0.9, 0.09],
+        ]
+      : [
+          [-0.86, 0.98, 0.62, 0.1],
+          [-0.42, 1.08, 0.6, 0.08],
+          [0.02, 1.1, 0.62, 0.11],
+          [0.44, 1.06, 0.62, 0.09],
+          [0.86, 1.14, 0.66, 0.1],
+          [-1.02, -0.98, 0.42, 0.08],
+          [1.03, -1.0, 0.4, 0.1],
+        ]) {
+      map.bank(0, 0, 0, 1, s);
+      const m = map.clouds.at(-1)[0];
+      veilClouds.add(m);
+      m.userData.at = [x, y, w];
+    }
+  }
+  hangVeil();
+  // The window was turned or stretched: change to the map drawn for its shape. Both are kept once drawn.
+  const maps = { [tall]: [map, veilClouds] };
+  function turnMap() {
+    const before = where();
+    tall = upright();
+    if (maps[tall]) [map, veilClouds] = maps[tall];
+    else {
+      map = drawMap();
+      hangVeil();
+      maps[tall] = [map, veilClouds];
+    }
+    map.scene.add(sky);
+    map.choose(null, true);
+    map.highlight(line);
+    if (light.to) map.light(light);
+    [at.x, at.z] = here ? map.plan.at[here] : map.plan.start[0];
+    at.dir = 0;
+    if (said[0] === before) say(where());
+    resize();
+  }
+  // Where a booth's sign hangs on the map
+  const signAt = (id) => {
+    const [x, z] = map.plan.at[id];
+    if (tall) return [x + 2.75, 0, z + (id === "home" ? 1.5 : 0.85)];
+    return [x, 0, z + (["home", "opensource", "education", "internships"].includes(id) ? 0.7 : 1)];
+  };
+  // Step back until every booth, stop and sign fits between the header, the lines and the edges.
+  function fitMap() {
+    // the smallest screens get shorter signs: the booth above each one is part of its button
+    root.classList.toggle("compact", low() || W < 700);
+    root.classList.toggle("tiny", W < 760 && H < 700);
+    const legend = $("lines").getBoundingClientRect(),
+      header = Math.max(
+        root.querySelector("header").getBoundingClientRect().bottom,
+        $("nav").getBoundingClientRect().bottom,
+      ),
+      beside = low(), // a phone on its side keeps the lines in the corner beside the map
+      box = {
+        l: 12,
+        r: beside ? legend.left - 10 : W - 12,
+        t: header + (beside ? 6 : 18),
+        b: beside ? H - 8 : legend.top - 12,
+      };
+    for (let i = 0; i < 16; i++) {
+      camera.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
+      camera.lookAt(mapLook);
+      camera.updateMatrixWorld();
+      const all = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 },
+        hold = (l, t, r = l, b = t) => {
+          all.l = Math.min(all.l, l);
+          all.t = Math.min(all.t, t);
+          all.r = Math.max(all.r, r);
+          all.b = Math.max(all.b, b);
+        };
+      for (const id of Object.keys(board)) {
+        const [x, z] = map.plan.at[id],
+          hx = x + (tall ? 2.75 : 0),
+          hz = z - (tall ? 0.35 : 2.05),
+          n = board[id],
+          [a, b] = px(...signAt(id));
+        for (const k of [-2, 2]) hold(...px(hx + k, 2.8, hz - 1));
+        hold(...px(x - 0.9, 0, z));
+        hold(a - n.offsetWidth / 2, b, a + n.offsetWidth / 2, b + n.offsetHeight);
+      }
+      const post = $("post"),
+        [a, b] = px(map.plan.post[0], 1.45, map.plan.post[1] + 0.1);
+      hold(a - post.offsetWidth / 2, b - post.offsetHeight / 2, a + post.offsetWidth / 2, b + post.offsetHeight / 2);
+      const unit = H / (high * LENS);
+      mapLook.x += ((all.l + all.r) / 2 - (box.l + box.r) / 2) / unit;
+      mapLook.z += ((all.t + all.b) / 2 - (box.t + box.b) / 2) / (unit * Math.sin(PITCH));
+      high *= Math.max((all.r - all.l) / (box.r - box.l), (all.b - all.t) / (box.b - box.t)) ** 0.8;
+    }
   }
   function resize() {
     W = innerWidth;
@@ -1074,11 +1183,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     camera.aspect = W / H;
     // The booth is drawn at one size: as tall as the window allows, never more than a set height, and
     // never taller because the window got narrower. Narrower windows crop the scenery at the sides.
-    const upright = W < 760 && !low();
-    scale = upright ? Math.min(74, H / 8.6) : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600));
+    const onPhone = W < 760 && !low();
+    scale = onPhone ? Math.min(74, H / 8.6) : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600));
     far = H / scale / LENS;
     const wide = W / scale;
-    slides = upright && wide < 7.4;
+    slides = onPhone && wide < 7.4;
     snug = !low() && wide < 12;
     // Center on the station and the norry, then keep the booth's right side in, then its front post.
     midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.2;
@@ -1086,26 +1195,24 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     right = midX + wide / 2;
     const [mw, mh] = map.plan.size;
     high = Math.max(mw / (W / H), mh * (low() ? 1.1 : 1)) / LENS;
-    if (upright && view === "station") {
+    mapLook.set(map.plan.look[0], 0, map.plan.look[1]);
+    if (onPhone && view === "station") {
       // the sign sits just under the links; what is left goes to the grass and the shiba's cloud
       const top = 146 + Math.max(0, H - 640) * 0.22;
       camera.setViewOffset(W, H, 0, H / 2 - (5.3 - AIM) * scale - top, W, H);
     } else camera.clearViewOffset();
     board0.position.x = slides ? 1.75 : Math.min(4.7, right - 1.5);
     camera.updateProjectionMatrix();
+    if (view === "map") fitMap();
     const hh = (high * 0.7 * LENS) / 2,
       hw = (hh * W) / H;
-    veilClouds.position.set(
-      map.plan.look[0],
-      high * Math.sin(PITCH),
-      map.plan.look[1] + high * Math.cos(PITCH),
-    );
+    veilClouds.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
     veilClouds.rotation.x = -PITCH;
     map.clouds.forEach((c) => {
       const m = c[0];
       if (!m.userData.at) return;
       const [x, y, w] = m.userData.at;
-      m.scale.setScalar(w * hw * 1.25);
+      m.scale.setScalar(w * Math.min(hw, hh * 1.5) * 1.25); // a wide window gets no deeper clouds
       m.position.set(x * hw, y * hh, -high * 0.7);
       c[1] = x * hw;
     });
@@ -1129,6 +1236,10 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     shape();
   }
   on("resize", resize);
+  // The lines can wrap or change after the first drawing, which changes the room the map has.
+  const legendSize = new ResizeObserver(() => view === "map" && !moving && resize());
+  legendSize.observe($("lines"));
+  signal.addEventListener("abort", () => legendSize.disconnect());
   // On a slower computer, paint on a smaller sheet instead of falling behind.
   let slow = 0,
     sheet = 1500;
@@ -1149,6 +1260,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       dt = Math.min(0.05, real);
     last = now;
     pace(real);
+    if (upright() !== tall && !moving && !ride) turnMap();
     const still = calm.matches;
     clock += still ? 0 : dt;
     if (!still) drift.lerp(new THREE.Vector2(mouse.x / W - 0.5, mouse.y / H - 0.5), 0.02);
@@ -1182,7 +1294,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       }
       zoom += (zoomTo - zoom) * (still ? 1 : 1 - Math.exp(-real * 3.4));
       const z = zoom * zoom * (3 - 2 * zoom);
-      look.set(map.plan.look[0], 0, map.plan.look[1]).lerp(tmp.set(at.x, 0.6, at.z - 1), z * 0.9);
+      look.copy(mapLook).lerp(tmp.set(at.x, 0.6, at.z - 1), z * 0.9);
       const d = high * (1 - 0.58 * z);
       camera.position.set(
         look.x + drift.x * 0.6,
@@ -1201,21 +1313,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       const s = Math.sin(at.dir),
         c = Math.cos(at.dir);
       cart.rotation.y = -Math.atan2(s, Math.abs(c) < 0.01 ? 0.01 : Math.abs(c)) * 0.8;
-      shiba.dog.rotation.y = 0.1 + (ride ? c * 0.55 : 0);
+      // it faces the way the norry is going, and turns back to you when it stops
+      const face = 0.1 + (ride ? c * 0.95 : 0);
+      shiba.dog.rotation.y += (face - shiba.dog.rotation.y) * (still ? 1 : 1 - Math.exp(-real * 9));
       for (const id of Object.keys(board)) {
-        const [x, z] = map.plan.at[id],
-          [a, b] = px(
-            x + (tall ? 2.75 : 0),
-            0,
-            z +
-              (tall
-                ? id === "home"
-                  ? 1.5
-                  : 0.85
-                : ["home", "opensource", "education", "internships"].includes(id)
-                  ? 0.7
-                  : 1.0),
-          );
+        const [a, b] = px(...signAt(id));
         board[id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
       }
       {
@@ -1356,7 +1458,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     renderer.render(front, camera);
   }
   [at.x, at.z] = map.plan.start[0];
-  const start = STATIONS.find((s) => s.id === location.hash.slice(1));
+  const start = named();
   if (start) {
     here = start.id;
     hurry = true;
