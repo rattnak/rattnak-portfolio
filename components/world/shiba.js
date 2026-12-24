@@ -105,7 +105,7 @@ export function createShiba(model) {
     0.011,
     dark,
   );
-  for (const k of [-1, 1])
+  const calmMouth = [-1, 1].map((k) =>
     tube(
       head,
       [
@@ -116,7 +116,31 @@ export function createShiba(model) {
       ],
       0.0115,
       dark,
-    );
+    ),
+  );
+  // The smile it gives when someone says hello
+  const grin = new THREE.Group();
+  head.add(grin);
+  {
+    const s = new THREE.Shape();
+    s.moveTo(-0.17, 0);
+    s.quadraticCurveTo(0, -0.05, 0.17, 0);
+    s.quadraticCurveTo(0.12, -0.2, 0, -0.2);
+    s.quadraticCurveTo(-0.12, -0.2, -0.17, 0);
+    add(grin, new THREE.ShapeGeometry(s), flat("#6E2F2A"), 0, 0.2, 1.075).rotation.x = 0.12;
+    add(grin, new THREE.CircleGeometry(0.07, 20), flat("#E08A7A"), 0, 0.065, 1.07).scale.y = 0.62;
+    for (const k of [-1, 1])
+      tube(
+        grin,
+        [
+          [k * 0.16, 0.2, 1.07],
+          [k * 0.23, 0.225, 1.02],
+          [k * 0.27, 0.27, 0.97],
+        ],
+        0.012,
+        dark,
+      );
+  }
 
   // Glasses: soft square, thin black rim heavier at the outer corner, metal bridge
   const black = drawn("#26242A", { tint: [0.8, 0.8, 0.9] }),
@@ -285,16 +309,18 @@ export function createShiba(model) {
     }
   }
 
-  // Its book
-  const book = new THREE.Group();
+  // The book it holds, only while someone reads one. It takes the color of the book from the shelf.
+  const book = new THREE.Group(),
+    blue = drawn("#5F7F86"),
+    covers = {};
   dog.add(book);
-  const coverMap = (k) =>
+  const coverMap = (k, color = "#5F7F86") =>
     canvasTexture(256, 320, (g, w, h) => {
-      g.fillStyle = "#5F7F86";
+      g.fillStyle = color;
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 120; i++) {
         g.globalAlpha = 0.12;
-        g.fillStyle = i % 2 ? "#7F9C9C" : "#46636B";
+        g.fillStyle = i % 2 ? "#FFF3DA" : "#20130C";
         g.fillRect(Math.random() * w, Math.random() * h, 60, 5);
       }
       g.globalAlpha = 1;
@@ -312,12 +338,12 @@ export function createShiba(model) {
     const half = new THREE.Group();
     half.rotation.y = k > 0 ? 0.3 : Math.PI - 0.3;
     book.add(half);
-    const g = new THREE.BoxGeometry(0.6, 0.78, 0.025).translate(0.3, 0, 0),
-      blue = drawn("#5F7F86");
+    const g = new THREE.BoxGeometry(0.6, 0.78, 0.025).translate(0.3, 0, 0);
+    covers[k] = drawn("#fff", { map: coverMap(k) });
     add(
       half,
       g,
-      [0, 1, 2, 3, 4, 5].map((i) => (i === (k > 0 ? 4 : 5) ? drawn("#fff", { map: coverMap(k) }) : blue)),
+      [0, 1, 2, 3, 4, 5].map((i) => (i === (k > 0 ? 4 : 5) ? covers[k] : blue)),
     );
     add(half, g, thin);
     add(
@@ -344,27 +370,51 @@ export function createShiba(model) {
   let clock = 0,
     nextBlink = 3,
     blink = 0,
-    up = 0;
+    up = 1,
+    hello = 0,
+    held = 0;
   return {
     dog,
     head,
-    update(dt, { target, still, camera, W, H }) {
+    hold(color) {
+      blue.uniforms.color.value.set(color);
+      for (const k of [-1, 1]) {
+        covers[k].uniforms.map.value.dispose();
+        covers[k].uniforms.map.value = coverMap(k, color);
+      }
+    },
+    update(dt, { target, still, camera, W, H, reading = false, happy = false }) {
       clock += dt;
       const t = still ? 0 : clock;
-      up = still ? +!!target : ease(up, +!!target, 3.2, dt);
+      const watching = +(!reading || !!target);
+      up = still ? watching : ease(up, watching, 3.2, dt);
+      held = still ? +reading : ease(held, +reading, 7, dt);
+      // With reduced motion it smiles and keeps its paws in its lap.
+      hello = still ? 0 : ease(hello, +(happy && !reading), 9, dt);
       const r = 1 - soft(up);
       const breath = Math.sin(t * 1.5);
       dog.scale.set(1 + breath * 0.006, 1 - breath * 0.007, 1 + breath * 0.008);
       tail.rotation.z = Math.sin(t * 1.7) * 0.035;
       breeze(t);
-      arms.forEach((a, i) => a.rotation.set(lerp(-0.78, -0.92, r), (i ? 1 : -1) * 0.13, 0));
+      arms.forEach((a, i) => {
+        const side = i ? 1 : -1,
+          up1 = i ? 0 : hello;
+        a.rotation.set(
+          lerp(lerp(-0.42, -0.35, up1), lerp(-0.78, -0.92, r), held),
+          lerp(0, side * 0.13, held),
+          lerp(lerp(-side * 0.34, -2.35 + Math.sin(t * 7) * 0.16, up1), 0, held),
+        );
+        a.position.set(lerp(side * 0.34, -0.5, up1), lerp(1.1, 1.18, up1), lerp(0.42, 0.5, up1));
+      });
+      book.visible = held > 0.04;
+      book.scale.setScalar(lerp(0.55, 1, held));
       book.position.set(0, lerp(0.68, 0.82, r), lerp(1.36, 1.38, r));
       book.rotation.x = lerp(0.05, 0.3, r);
       const page = Math.max(0, (t % 9) - 8.1) / 0.9;
       flip.rotation.y = lerp(0.4, Math.PI - 0.4, soft(page));
       flip.visible = page > 0 && r > 0.9;
-      let gx = still ? 0 : (((t * 0.28) % 1) - 0.5) * 0.4,
-        gy = 0.9;
+      let gx = still ? 0 : reading ? (((t * 0.28) % 1) - 0.5) * 0.4 : Math.sin(t * 0.35) * 0.25,
+        gy = reading ? 0.9 : 0.12;
       if (target) {
         head.getWorldPosition(v);
         v.y += 0.55;
@@ -382,10 +432,17 @@ export function createShiba(model) {
       }
       blink = Math.max(0, blink - dt * 5.5);
       const lid = Math.max(Math.sin(blink * Math.PI), r * 0.34);
+      grin.visible = happy;
+      calmMouth.forEach((m) => {
+        m.visible = !happy;
+      });
       for (const e of eyes) {
         e.open.position.set(gaze.x * 0.052, -gaze.y * 0.04, 0);
         e.open.scale.y = Math.max(0.08, 1 - lid);
-        e.open.visible = lid < 0.8;
+        e.open.visible = lid < 0.8 && !happy;
+        // closed in a blink they curve down; closed in a smile they curve up
+        e.shut.rotation.z = happy ? 0 : Math.PI;
+        e.shut.scale.setScalar(happy ? 1.15 : 1);
         e.shut.visible = !e.open.visible;
       }
     },

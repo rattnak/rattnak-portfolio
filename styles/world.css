@@ -99,7 +99,8 @@
     top: 5.4vh;
     z-index: 5;
     display: flex;
-    gap: 4px 26px;
+    /* as wide as the space beside the name allows */
+    gap: 4px clamp(14px, calc(7.8vw - 90px), 26px);
     flex-wrap: wrap;
     justify-content: flex-end;
   }
@@ -282,6 +283,17 @@
   }
   #world-books {
     touch-action: pan-y;
+  }
+  #world-shiba,
+  #world-phone {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #world-phone {
+    z-index: 2;
   }
   #world-lines:empty {
     display: none;
@@ -603,6 +615,15 @@
   #world-wait.gone {
     opacity: 0;
     pointer-events: none;
+  }
+  @media (min-width: 1201px) and (max-width: 1360px) {
+    /* the menu still sits beside the name, so both step down a size */
+    h1 {
+      font-size: 34px;
+    }
+    nav {
+      font-size: 16px;
+    }
   }
   @media (max-width: 1200px) {
     &[data-view="map"] nav button {
