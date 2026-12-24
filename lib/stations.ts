@@ -58,8 +58,8 @@ export const CURATED: Station[] = [
   },
   {
     id: "internships",
-    name: "Internships",
-    khmer: "កម្មសិក្សា",
+    name: "Work experience",
+    khmer: "បទពិសោធន៍ការងារ",
     books: [
       {
         id: "txt",
