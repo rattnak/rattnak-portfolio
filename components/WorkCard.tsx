@@ -1,7 +1,7 @@
 // components/WorkCard.tsx
 // One light card for every kind of work: cover (or typographic
-// fallback), title, one pitch line, lowercase category words, mono
-// date. Server component; the whole card is a single link.
+// fallback), title, one pitch line, lowercase category words, and a
+// quiet date in the bottom right corner. Server component; the whole card is a single link.
 import Link from "next/link";
 import Tag from "./Tag";
 import type { WorkItem } from "@/lib/database";
@@ -26,8 +26,8 @@ export default function WorkCard({ item }: { item: WorkItem }) {
   const body = (
     <>
       <div className="work-card-cover">
-        {item.cover ? (
-          <img src={item.cover} alt={item.title} loading="lazy" />
+        {item.pictures.length > 0 ? (
+          <img src={item.pictures[0].src} alt={item.pictures[0].alt} loading="lazy" />
         ) : (
           <span className="work-card-cover-fallback instrument" aria-hidden="true">
             {item.coverFallback}
@@ -52,7 +52,6 @@ export default function WorkCard({ item }: { item: WorkItem }) {
         ))}
       </div>
       <div className="work-card-meta">
-        <span className="work-card-date instrument">{item.dateLabel}</span>
         {/* The same Tag component the detail pages use, so a skill is the
             same color everywhere it appears. Colors come from the shared
             WCAG-AA palette in lib/tagColors.ts, keyed by name. */}
@@ -75,6 +74,7 @@ export default function WorkCard({ item }: { item: WorkItem }) {
             )}
           </span>
         )}
+        {item.dateLabel && <span className="work-card-date">{item.dateLabel}</span>}
       </div>
     </>
   );

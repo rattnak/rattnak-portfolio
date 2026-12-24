@@ -96,7 +96,8 @@ export default function World({ stations }: { stations: Station[] }) {
         <div />
       </div>
       <div id="world-peek" className="print" hidden />
-      <article id="world-page" hidden tabIndex={-1} aria-label="Project" />
+      <div id="world-shade" hidden />
+      <div id="world-page" role="dialog" aria-modal="true" aria-labelledby="world-book-title" hidden tabIndex={-1} />
       <div id="world-wait">
         <p>Mixing the paints</p>
         <noscript>

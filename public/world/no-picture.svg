@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 230">
+  <defs>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .09" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .88  0 0 0 1.5 -.62" result="s"/>
+      <feComposite in="s" in2="d" operator="in" result="t"/>
+      <feMerge><feMergeNode in="d"/><feMergeNode in="t"/></feMerge>
+    </filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </defs>
+  <g filter="url(#wash)">
+    <ellipse cx="150" cy="104" rx="128" ry="82" fill="#CFE0DA"/>
+    <circle cx="216" cy="62" r="17" fill="#EBC27C"/>
+    <path d="M26 142q44-52 92-26 40-38 82-8 38-16 74 32v24H26z" fill="#9DB79A"/>
+    <path d="M20 158q70-26 134-10 66-16 126 8-8 40-60 46H84q-56-8-64-44z" fill="#B9C98C"/>
+    <path d="M71 74q-30 4-28 30 2 22 30 22t30-22q0-28-32-30z" fill="#6F8F70"/>
+    <path d="M78 66q-16 6-14 26 20 10 32-6-2-18-18-20z" fill="#8CAA7E"/>
+  </g>
+  <g filter="url(#ink)" fill="none" stroke="#5A3B2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M73 158v-40m0 16l12-12m-12 4l-10-10"/>
+    <path d="M44 190h212M40 201h222" stroke="#6B5648" stroke-width="3.4"/>
+    <path d="M62 186v19m24-19v19m24-19v19m24-19v19m24-19v19m24-19v19m24-19v19m24-19v19" stroke="#8A6B52"/>
+    <path d="M118 162h108v11H118z" fill="#D2B473"/>
+    <path d="M136 162v11m18-11v11m18-11v11m18-11v11m18-11v11" stroke-width="1.6"/>
+    <circle cx="140" cy="181" r="9" fill="#6B5648"/><circle cx="204" cy="181" r="9" fill="#6B5648"/>
+    <path d="M148 162v-15h42v15z" fill="#8B4335"/><path d="M152 147v-12h36v12z" fill="#435B6D"/><path d="M157 135v-10h28v10z" fill="#D9AB61"/>
+  </g>
+</svg>
