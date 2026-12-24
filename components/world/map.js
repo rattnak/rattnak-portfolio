@@ -5,6 +5,29 @@ import { HOURS, rnd, pick, cloudAt } from "./scenery.js";
 
 // Stations and tracks for a wide screen and for a tall one. Lines run side by side where they share stations.
 const G = 0.46;
+// The brown track winds like the river. A third number is how widely the track bends at that point.
+const back = (points) => [...points].reverse(),
+  SPINE = [
+    [5.3, 1.7, 9],
+    [3.5, 4.4, 9],
+    [4.4, 6.6, 9],
+  ],
+  LANE = [
+    [6.3, 9.7, 9],
+    [9, 10.4, 9],
+  ],
+  // the same two, turned for the tall map
+  TALL_SPINE = [
+    [-3.2, -4.8, 9],
+    [-1, -2.8, 9],
+  ],
+  TALL_LANE = [
+    [2.4, -6.2, 9],
+    [0.9, -9, 9],
+    [2, -11.3, 9],
+  ];
+// The tall map is the wide one seen from its west side: north is on the left, so the open source booth is
+// at the top left and the house at the top right.
 export const PLANS = {
   wide: {
     size: [27.5, 14.6],
@@ -14,26 +37,23 @@ export const PLANS = {
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      home: [10.2, 8.7],
+      home: [10.7, 8.7],
       education: [-9.6, 8.7],
       internships: [-2.6, 8.7],
     },
     // where the brown track splits: work on the left, the house on the right
     forks: { fork: [4.4, 8.7] },
-    // around the split: the book sign, the boards that filter, and the telephone booth by the house
-    post: [1.9, 6.6],
-    boards: [6.8, 6.6],
-    desk: [6.9, 12.4],
-    // the words keep their size when the map gets small, so the signs move to where there is room
-    narrow: { post: [1.9, 6.6], boards: [3.4, 15.6] },
-    short: { post: [6.8, 6.6], boards: [1.4, 8.3], low: 0.55 },
+    // around the split: the book sign, the boards that filter, and the mailbox by the house
+    post: [1.6, 7.5],
+    boards: [6.6, 7],
+    mail: [8.3, 9],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [[7.2, -1.4]],
-      "projects-fork": [],
-      "fork-home": [],
+      "projects-fork": SPINE,
+      "fork-home": LANE,
       "fork-internships": [],
       "internships-education": [],
     },
@@ -54,74 +74,63 @@ export const PLANS = {
       story: [
         [-9.6, 8.7],
         [4.4, 8.7],
+        ...back(SPINE),
         [4.4, -1.4 + G],
       ],
-      house: [
-        [10.2, 8.7],
-        [4.4, 8.7],
-        [4.4, -1.4 + G],
-      ],
+      house: [[10.7, 8.7], ...back(LANE), [4.4, 8.7], ...back(SPINE), [4.4, -1.4 + G]],
       across: [
-        [2.9, 8.7],
-        [5.9, 8.7],
+        [2.4, 8.7],
+        [4.4, 8.7],
+        [5.35, 9.2],
       ],
     },
   },
   tall: {
-    size: [13.4, 31],
-    look: [0, 1.6],
+    size: [13.4, 27],
+    look: [0, -1],
     at: {
-      programs: [-5.5, -13.9],
-      competitions: [-5.5, -5.5],
-      projects: [-5.5, 2],
-      opensource: [1.3, -4.4],
-      home: [1.3, 17],
-      education: [1.3, 9.4],
-      internships: [-5.5, 9.4],
+      programs: [-5.5, 11.3],
+      competitions: [-5.5, 3.7],
+      projects: [-5.5, -3.9],
+      opensource: [-5.5, -13.2],
+      home: [1.3, -13.2],
+      education: [1.3, 11.3],
+      internships: [1.3, 3.7],
     },
-    post: [3.7, -12],
-    desk: [-1.4, 15.9],
-    start: [
-      [1.3, 2.4],
-      {
-        projects: [
-          [1.3, 5],
-          [-5.5 + G, 5],
-        ],
-        opensource: [],
-      },
-    ],
+    forks: { fork: [1.3, -3.9] },
+    post: [4.4, -3.3],
+    mail: [-0.05, -8.1],
+    start: [[1.3, -0.5], { internships: [], fork: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
-      "projects-opensource": [
-        [-5.5 + G, 5],
-        [1.3, 5],
-      ],
-      "home-education": [],
-      "education-internships": [],
-      "internships-projects": [],
+      "projects-opensource": [],
+      "projects-fork": TALL_SPINE,
+      "fork-home": TALL_LANE,
+      "fork-internships": [],
+      "internships-education": [],
     },
     lines: {
       develop: [
-        [-5.5 + G, -13.9],
-        [-5.5 + G, 5],
-        [1.3, 5],
-        [1.3, -4.4],
+        [-5.5 - G, 11.3],
+        [-5.5 - G, -5.5],
+        [-5.5, -8],
+        [-5.5, -13.2],
       ],
       design: [
-        [-5.5, -13.9],
-        [-5.5, 2],
+        [-5.5, 11.3],
+        [-5.5, -3.9],
       ],
       leadership: [
-        [-5.5 - G, -13.9],
-        [-5.5 - G, 2],
+        [-5.5 + G, 11.3],
+        [-5.5 + G, -3.9],
       ],
-      story: [
-        [1.3, 17],
-        [1.3, 9.4],
-        [-5.5, 9.4],
-        [-5.5, 2],
+      story: [[1.3, 11.3], [1.3, -3.9], ...back(TALL_SPINE), [-5.5 + G, -3.9]],
+      house: [[1.3, -13.2], ...back(TALL_LANE), [1.3, -3.9], ...back(TALL_SPINE), [-5.5 + G, -3.9]],
+      across: [
+        [1.3, -1.9],
+        [1.3, -3.9],
+        [1.85, -5.05],
       ],
     },
   },
@@ -136,7 +145,7 @@ function smooth(points, r = 1.3) {
   for (let i = 1; i < P.length - 1; i++) {
     const a = P[i].clone().sub(P[i - 1]),
       b = P[i + 1].clone().sub(P[i]),
-      q = Math.min(r, a.length() / 2, b.length() / 2),
+      q = Math.min(points[i][2] ?? r, a.length() / 2, b.length() / 2),
       s = P[i].clone().sub(a.setLength(q)),
       e = P[i].clone().add(b.setLength(q));
     for (let k = 0; k <= 8; k++) {
@@ -194,7 +203,7 @@ export function route(plan, from, to) {
   };
   if (from) return smooth([plan.at[from], ...walk(from)], 1.1);
   const ways = Object.entries(plan.start[1]).map(([id, via]) =>
-      smooth([plan.start[0], ...via, plan.at[id], ...walk(id)], 1.1),
+      smooth([plan.start[0], ...via, plan.at[id] ?? plan.forks[id], ...walk(id)], 1.1),
     ),
     long = (w) => w.reduce((n, p, i) => n + (i ? p.distanceTo(w[i - 1]) : 0), 0);
   return ways.sort((a, b) => long(a) - long(b))[0];
@@ -284,14 +293,14 @@ function paintLand(plan, w, h, W, H) {
             [W / 2 + 2, 7.4],
           ]
         : [
-            [-W / 2 - 2, -14.5],
-            [-2, -13.4],
-            [0.3, -9],
-            [-0.2, -4],
-            [-0.1, 1],
-            [2.2, 4.6],
-            [8, 5.4],
-            [W / 2 + 2, 4],
+            [-0.4, H / 2 + 2],
+            [-0.7, 14],
+            [0.1, 8],
+            [-0.5, 2],
+            [-0.6, -3],
+            [2.4, -6.6],
+            [7, -6.9],
+            [W / 2 + 2, -9],
           ];
     const pts = new THREE.CatmullRomCurve3(river.map(([x, z]) => new THREE.Vector3(X(x), Y(z), 0))).getPoints(
         80,
@@ -396,7 +405,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   if (plan.forks) {
     // fill the small gap in the middle, where the brown track splits
     const [x, z] = plan.forks.fork,
-      o = add(new THREE.CircleGeometry(0.42, 24), lines.story.m, x, 0.11, z - 0.34);
+      o = add(new THREE.CircleGeometry(0.42, 24), lines.story.m, x - (tall ? 0.34 : 0), 0.11, z - (tall ? 0 : 0.34));
     o.rotation.x = -Math.PI / 2;
     o.castShadow = false;
   }
@@ -439,8 +448,6 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       add(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), pot, px, 1.04, 0.8, hut);
       add(new THREE.IcosahedronGeometry(0.24, 1), leaf, px, 1.32, 0.8, hut);
     }
-    box(dark, 0.08, 0.8, 0.08, 1.9, 0.4, 1.35, hut);
-    box(wash("#B5483F", "#90362F"), 0.42, 0.3, 0.3, 1.9, 0.9, 1.35, hut);
     const lamp = new THREE.PointLight("#FFB45E", 0, 6.5, 1.5);
     lamp.position.set(0.55, 1.7, 1.2);
     hut.add(lamp);
@@ -557,38 +564,26 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   const post = new THREE.Group(),
     boards = new THREE.Group(),
-    desk = new THREE.Group();
-  scene.add(post, boards, desk);
+    mail = new THREE.Group();
+  scene.add(post, boards, mail);
   {
-    // The signpost, moved into place by "stand"; its words are real text laid over the board
-    box(dark, 0.18, 2.4, 0.18, 0, 1.2, 0, post);
-    box(wood, 0.5, 0.12, 0.4, 0, 0.06, 0, post);
+    // The signpost; its words are real text laid over the board
+    box(dark, 0.14, 1.9, 0.14, 0, 0.95, 0, post);
+    post.position.set(plan.post[0], 0, plan.post[1]);
+    post.rotation.z = 0.07; // an old sign that has started to lean
   }
-  // The pole for the three boards, and the telephone booth
+  // The pole for the three boards, and the post of the mailbox
   if (plan.boards) {
+    boards.position.set(plan.boards[0], 0, plan.boards[1]);
     box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
     box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
   }
   {
-    const [x, z] = plan.desk;
-    desk.position.set(x, 0, z);
-    desk.rotation.x = -0.45; // leaning back like the trees, so the telephone shows from above
-    desk.scale.setScalar(0.82);
-    const red = wash("#B5483F", "#90362F", { scale: 1.4 }),
-      deep = wash("#8E3229", "#742A24"),
-      pane = new THREE.MeshBasicMaterial({ color: "#DCEBE4", transparent: true, opacity: 0.35, depthWrite: false });
-    box(wood, 2.1, 0.16, 1.7, 0, 0.08, 0, desk);
-    box(red, 1.8, 0.16, 1.4, 0, 0.24, 0, desk);
-    box(dark, 1.6, 2.7, 0.08, 0, 1.6, -0.6, desk);
-    for (const a of [-0.82, 0.82]) {
-      for (const b of [-0.62, 0.62]) box(red, 0.15, 2.8, 0.15, a, 1.68, b, desk);
-      for (const y of [0.9, 1.7, 2.5]) box(red, 0.08, 0.07, 1.2, a, y, 0, desk);
-      box(pane, 0.03, 2.6, 1.1, a, 1.6, 0, desk).castShadow = false;
-    }
-    box(red, 1.9, 0.34, 1.5, 0, 3.17, 0, desk);
-    box(cream, 1.35, 0.2, 0.04, 0, 3.18, 0.77, desk).castShadow = false;
-    box(deep, 2.05, 0.12, 1.65, 0, 3.36, 0, desk);
-    box(red, 1.5, 0.16, 1.15, 0, 3.5, 0, desk);
+    const [x, z] = plan.mail;
+    mail.position.set(x, 0, z);
+    mail.rotation.x = -0.35; // leaning back like the trees, so its front shows from above
+    box(dark, 0.18, 1.2, 0.18, 0, 0.6, 0, mail);
+    box(wood, 0.5, 0.1, 0.4, 0, 0.05, 0, mail);
   }
   // Trees, kept clear of the stations, the lines and the river
   const cut = (map, x, z, w, h) => {
@@ -614,7 +609,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       ...plan.riverPoints.map(([x, z]) => [x, z, 1.35]),
       [plan.post[0], plan.post[1] - 0.6, 2.6],
       [plan.post[0], plan.post[1] + 1.6, 2.2],
-      ...[plan.boards, plan.desk, plan.narrow?.boards, plan.short?.boards, plan.short?.post].filter(Boolean).flatMap(([x, z]) => [
+      ...[plan.boards, plan.mail].filter(Boolean).flatMap(([x, z]) => [
         [x, z - 1.2, 2.4],
         [x, z + 1.4, 2.2],
       ]),
@@ -677,14 +672,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     bank,
     clouds,
     boards,
-    desk,
-    signs: plan,
-    // which set of places the signs use: "narrow", "short" or the usual one
-    stand(size) {
-      this.signs = plan[size] ?? plan;
-      post.position.set(this.signs.post[0], 0, this.signs.post[1]);
-      if (this.signs.boards) boards.position.set(this.signs.boards[0], 0, this.signs.boards[1]);
-    },
+    mail,
     choose(id, now) {
       chosen = id;
       if (!now) return;

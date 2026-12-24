@@ -51,6 +51,13 @@ export default function World({ stations }: { stations: Station[] }) {
         role="img"
         aria-label="A painted countryside with small wooden stations joined by colored lines, and a shiba in glasses riding a bamboo cart between them"
       />
+      {/* a slightly uneven brush, so signs made of real text sit with the painted ones */}
+      <svg id="world-brush" width="0" height="0" aria-hidden>
+        <filter id="painted" x="-5%" y="-25%" width="110%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" />
+          <feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <header>
         <h1>
           <a id="world-name" href="/">
@@ -62,12 +69,12 @@ export default function World({ stations }: { stations: Station[] }) {
       <nav id="world-nav" aria-label="Main" />
       <div id="world-stops" />
       <p id="world-post">Each book is one piece of work</p>
-      <a id="world-desk" href="/about#contact" hidden>
+      <a id="world-mailbox" href="/about#contact" hidden>
         <span>Contact me</span>
       </a>
       <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
       <div id="world-books" />
-      <a id="world-phone" href="/about#contact" aria-label="Contact me" hidden />
+      <a id="world-mail" href="/about#contact" aria-label="Contact me" hidden />
       <button id="world-prev" type="button" aria-label="Earlier books" hidden>
         <svg viewBox="0 0 24 24" aria-hidden>
           <path d="M15 5l-7 7 7 7" />

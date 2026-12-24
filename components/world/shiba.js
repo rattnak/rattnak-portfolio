@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { drawn, ink, canvasTexture } from "./paint.js";
 const lerp = (a, b, t) => a + (b - a) * t,
   soft = (t) => t * t * (3 - 2 * t),
-  clamp = (v) => Math.max(-1, Math.min(1, v)),
+  clamp = (v) => Math.max(-1, Math.min(1, v || 0)), // never "not a number": the head would vanish for good
   ease = (a, b, r, dt) => a + (b - a) * (1 - Math.exp(-r * dt));
 const CREAM = "const vec3 cream = vec3(.925,.795,.60), pink = vec3(.78,.47,.38);";
 const REGION = {

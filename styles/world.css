@@ -146,6 +146,10 @@
     transition: opacity 0.3s;
     text-decoration: none;
   }
+  .stop:not(:has(span)) {
+    display: grid;
+    place-content: center;
+  }
   .stop::before {
     content: "";
     position: absolute;
@@ -155,22 +159,22 @@
     height: var(--booth-h);
     transform: translateX(-50%);
   }
+  /* An old board that leans a little. Only a note, not a button: faded, small and without an edge. */
   #world-post {
     position: absolute;
     left: 0;
     top: 0;
     z-index: 1;
-    width: 158px;
-    padding: 6px 10px 8px;
+    width: clamp(82px, calc(var(--unit) * 2.5), 128px);
+    padding: 4px 8px 6px;
     text-align: center;
-    font-size: 16px;
+    font-size: clamp(11px, calc(var(--unit) * 0.26), 13.5px);
     line-height: 1.25;
-    border-radius: 4px;
+    transform-origin: 50% 100%;
     pointer-events: none;
-    background:
-      linear-gradient(rgb(255 246 222 / 0.28), rgb(120 80 45 / 0.16)),
-      repeating-linear-gradient(2deg, #d9b98c 0 5px, #d2b083 5px 8px, #dcbf95 8px 13px);
-    border: 2px solid #6b5140;
+    color: #453829;
+    clip-path: polygon(0 5%, 34% 0, 71% 4%, 100% 1%, 98.5% 47%, 100% 96%, 62% 100%, 27% 96%, 1% 100%, 1.5% 52%);
+    background: repeating-linear-gradient(1.5deg, #c0a583 0 5px, #b59a79 5px 7px, #c5ab8a 7px 12px, #b99f7e 12px 14px);
   }
   .stop b {
     display: block;
@@ -207,9 +211,10 @@
       top: 8px;
       bottom: 0;
       width: 12px;
-      border: 2px solid #5a4636;
+      border: 2px solid #64543f;
       border-radius: 3px;
-      background: linear-gradient(90deg, #b88f63, #94704c);
+      background: linear-gradient(90deg, #96805f, #7c684d);
+      filter: url(#painted) brightness(var(--shade, 1)) saturate(var(--shade, 1));
     }
     /* its shadow, where it stands in the grass */
     &::after {
@@ -234,7 +239,9 @@
       padding: 8px 14px 10px 32px;
       text-align: center;
       line-height: 1.12;
-      font-size: 17px;
+      font-size: 16px;
+      color: #41382e;
+      filter: url(#painted) brightness(var(--shade, 1)) saturate(var(--shade, 1));
       transition: rotate 0.25s;
       --tip: polygon(22% 0, 100% 0, 100% 100%, 22% 100%, 0 50%);
     }
@@ -244,15 +251,14 @@
       position: absolute;
       inset: 0;
       z-index: -2;
-      background: #5a4636;
+      background: #64543f;
       clip-path: var(--tip);
     }
     span::after {
       inset: 2px 2px 3px 3px;
       z-index: -1;
       background:
-        linear-gradient(rgb(255 246 222 / 0.28), rgb(120 80 45 / 0.16)),
-        repeating-linear-gradient(2deg, #d9b98c 0 5px, #d2b083 5px 8px, #dcbf95 8px 13px);
+        repeating-linear-gradient(2deg, #c0ab89 0 5px, #b6a07e 5px 8px, #c5b190 8px 13px);
     }
   }
   #world-back:hover span,
@@ -286,14 +292,14 @@
     touch-action: pan-y;
   }
   #world-shiba,
-  #world-phone {
+  #world-mail {
     position: absolute;
     left: 0;
     top: 0;
     z-index: 1;
     -webkit-tap-highlight-color: transparent;
   }
-  #world-phone {
+  #world-mail {
     z-index: 2;
   }
   .rides i {
@@ -777,11 +783,6 @@
       font-size: 14px;
       padding: 6px 10px 8px 24px;
     }
-    #world-post {
-      width: 116px;
-      font-size: 14px;
-      padding: 4px 6px 6px;
-    }
     #world-clock {
       right: 12px;
       bottom: 186px;
@@ -955,19 +956,14 @@
   }
   @media (max-width: 1000px), (max-height: 680px) {
     &.boards {
-      #world-post {
-        width: 122px;
-        font-size: 14.5px;
-        padding: 4px 6px 6px;
-      }
       #world-clock {
         transform: scale(0.8);
         transform-origin: 100% 100%;
       }
     }
   }
-  /* The telephone booth, with a paper note */
-  #world-desk {
+  /* The mailbox beside the house, with a paper note */
+  #world-mailbox {
     position: absolute;
     left: 0;
     top: 0;
@@ -991,7 +987,7 @@
       rotate: 2deg;
     }
   }
-  &.moving #world-desk {
+  &.moving #world-mailbox {
     pointer-events: none;
   }
   /* The filters are wooden arrows in the colors of their tracks, everywhere: on a pole beside the road on the map, in a row under the
@@ -1125,32 +1121,70 @@
       transform-origin: 100% 100%;
     }
   }
+  /* At a booth they are one small paper banner under the books, faded like the note under the mailbox. */
+  &[data-view="station"] #world-lines {
+    gap: 0;
+    padding: 0 6px;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 6px 0;
+      z-index: -1;
+      background: repeating-linear-gradient(1deg, #cdc2a8 0 7px, #c6ba9f 7px 10px, #d1c7ae 10px 17px);
+      border: 2px solid #77827a;
+      filter: url(#painted) brightness(var(--shade, 1)) saturate(var(--shade, 1));
+    }
+    i {
+      display: block;
+      width: 16px;
+      height: 5px;
+      border-radius: 2px;
+      filter: saturate(0.75);
+    }
+    button:not(.clear) {
+      gap: 7px;
+      padding: 0 9px;
+      font-size: 14px;
+      color: #453f38;
+      rotate: none;
+    }
+    button:not(.clear)::before,
+    button:not(.clear)::after {
+      content: none;
+    }
+    button:not(.clear):hover,
+    button[aria-pressed="true"] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+    button[aria-pressed="true"] {
+      font-weight: 600;
+    }
+    button.clear {
+      left: auto;
+      right: -16px;
+      top: -14px;
+    }
+  }
   &.boards #world-lines {
     z-index: 2;
     flex-direction: column;
-    gap: 3px;
+    gap: clamp(0px, calc(var(--unit) * 0.06), 3px);
     button:not(.clear) {
-      width: 142px;
+      width: clamp(94px, calc(var(--unit) * 2.75), 142px);
+      min-height: clamp(30px, calc(var(--unit) * 0.86), 44px);
+      padding-inline: 8px 18px;
+      font-size: clamp(12.5px, calc(var(--unit) * 0.31), 16px);
     }
-  }
-  @media (max-height: 740px) {
-    &.boards #world-lines span + span {
-      margin-top: -4px;
+    button[data-line="design"] {
+      padding-inline: 18px 8px;
     }
   }
   @media (max-width: 1000px), (max-height: 680px) {
     #world-lines button {
       font-size: 15px;
-    }
-    &.boards #world-lines {
-      gap: 0;
-      button:not(.clear) {
-        width: 122px;
-        padding-inline: 8px 20px;
-      }
-      button[data-line="design"] {
-        padding-inline: 20px 8px;
-      }
     }
   }
   @media (max-width: 760px) and (min-height: 481px) {
@@ -1171,6 +1205,18 @@
         padding-inline: 19px 8px;
       }
     }
+    &[data-view="station"] #world-lines {
+      left: 50%;
+      right: auto;
+      width: max-content;
+      translate: -50% 0;
+      padding: 0 4px;
+      button:not(.clear) {
+        gap: 6px;
+        padding: 0 clamp(4px, 2vw, 9px);
+        font-size: clamp(12px, 3.5vw, 14px);
+      }
+    }
   }
   @media (max-height: 480px) {
     #world-lines {
@@ -1182,6 +1228,14 @@
       }
       button[data-line="design"] {
         padding-inline: 18px 6px;
+      }
+    }
+    &[data-view="station"] #world-lines {
+      gap: 0;
+      button:not(.clear) {
+        gap: 5px;
+        padding: 0 5px;
+        font-size: 12px;
       }
     }
     &[data-view="map"] #world-lines {
