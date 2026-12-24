@@ -588,6 +588,16 @@ export function buildScenery({ small }) {
   for (const x of [1.0, 8.4]) cube(plank, 0.18, 4.7, 1.15, x, 2, -4.05);
   for (const y of [-0.1, 1.98, 4.3]) cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02);
   into = scene;
+  // The way back to the map: a wooden arrow on a pole, behind the rails and everything that waits there.
+  const back = new THREE.Group(),
+    arrow = new THREE.Shape(
+      [[-1.25, 0], [-0.95, 0.31], [1.15, 0.29], [1.13, -0.3], [-0.95, -0.31]].map((q) => new THREE.Vector2(...q)),
+    ),
+    aged = wash("#94724A", "#7A5B3A", { scale: 1.6, grain: [0.5, 5, 1] }),
+    backBoard = add(new THREE.ExtrudeGeometry(arrow, { depth: 0.09, bevelEnabled: false }), aged, 0, 0, 0, back);
+  scene.add(back);
+  add(new THREE.ExtrudeGeometry(arrow, { depth: 0.05, bevelEnabled: false }), wash("#5E4A38", "#4E3D2F"), 0, 0, -0.03, backBoard).scale.set(1.045, 1.17, 1);
+  cube(wash("#8A6F50", "#6F573F", { scale: 1.6 }), 0.17, 7, 0.17, 0.05, -3.4, -0.14, back);
   // Lived-in things: a water jar, a lamp, a stool, flowers in tins
   // What waits beside the platform, and what hangs from the roof, is different at every station
   const beside = new THREE.Group(),
@@ -1342,6 +1352,8 @@ export function buildScenery({ small }) {
   return {
     scene,
     cart,
+    back,
+    backBoard,
     palmMaps,
     leafMaps,
     visit(id) {

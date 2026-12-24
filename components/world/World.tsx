@@ -51,13 +51,6 @@ export default function World({ stations }: { stations: Station[] }) {
         role="img"
         aria-label="A painted countryside with small wooden stations joined by colored lines, and a shiba in glasses riding a bamboo cart between them"
       />
-      {/* a slightly uneven brush, so signs made of real text sit with the painted ones */}
-      <svg id="world-brush" width="0" height="0" aria-hidden>
-        <filter id="painted" x="-5%" y="-25%" width="110%" height="150%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" />
-          <feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
       <header>
         <h1>
           <a id="world-name" href="/">
@@ -87,9 +80,7 @@ export default function World({ stations }: { stations: Station[] }) {
       </button>
       <button id="world-back" type="button" hidden>
         <span>
-          Back to
-          <br />
-          the map
+          Back to map
         </span>
       </button>
       <div id="world-lines" role="group" aria-label="Lines" />

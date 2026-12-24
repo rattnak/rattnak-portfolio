@@ -18,21 +18,29 @@ const back = (points) => [...points].reverse(),
     [3.5, 8.7, 9],
   ],
   WORK_TO_HOUSE = [
+    // up to where the tracks part, then down the other one
     [3.5, 8.7, 9],
+    [3.9, 6.05],
+    [4.25, 4.2],
+    [4.45, 5.4],
+    [4.6, 7.4, 9],
     [6.3, 9.4, 9],
   ],
   // the same three, turned for the tall map
   TALL_TO_HOUSE = [
-    [0.3, -3.9, 9],
-    [2.1, -6.8, 9],
+    [0.1, -6.7, 9],
+    [1.9, -9.6, 9],
   ],
   TALL_TO_WORK = [
-    [0.2, -3.9, 9],
-    [1.3, -2.6, 9],
+    [0.1, -6.7, 9],
+    [1.3, -4.6, 9],
   ],
   TALL_WORK_TO_HOUSE = [
-    [1.3, -3.6, 9],
-    [2.1, -6.8, 9],
+    [1.3, -4.6, 9],
+    [0.7, -5.65],
+    [-0.8, -6.65],
+    [1, -8.15],
+    [1.9, -9.6, 9],
   ];
 // The tall map is the wide one seen from its west side: north is on the left, so the open source booth is
 // at the top left and the house at the top right.
@@ -50,8 +58,8 @@ export const PLANS = {
       internships: [-2.6, 8.7],
     },
     // around the split: the book sign, the boards that filter, and the mailbox by the house
-    post: [1.3, 8.2],
-    boards: [1.2, 5.9],
+    post: [0.5, 8.2],
+    boards: [1.9, 6.2],
     mail: [6.7, 8.5],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
@@ -79,24 +87,24 @@ export const PLANS = {
       ],
       story: [[-9.6, 8.7], ...back(TO_WORK), [4.4, -1.4 + G]],
       house: [[9.1, 9.4], ...back(TO_HOUSE), [4.4, -1.4 + G]],
-      across: [[-2.6, 8.7], ...WORK_TO_HOUSE, [9.1, 9.4]],
     },
   },
   tall: {
-    size: [13.4, 27],
-    look: [0, -1],
+    size: [13.4, 31],
+    look: [0, -3],
     at: {
       programs: [-5.5, 11.3],
       competitions: [-5.5, 3.7],
-      projects: [-5.5, -3.9],
-      opensource: [-5.5, -13.2],
-      home: [1.3, -13.2],
+      projects: [-5.5, -6.7],
+      opensource: [-5.5, -17],
+      home: [1.3, -17],
       education: [1.3, 11.3],
       internships: [1.3, 3.7],
     },
-    post: [4.4, -3.3],
-    mail: [-0.05, -8.1],
-    start: [[1.3, -0.5], { internships: [], projects: back(TALL_TO_WORK), home: TALL_WORK_TO_HOUSE }],
+    post: [3.9, -2.8],
+    boards: [4.6, -5.6],
+    mail: [0.45, -9.3],
+    start: [[-5.5, -1.9], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
@@ -109,21 +117,20 @@ export const PLANS = {
     lines: {
       develop: [
         [-5.5 - G, 11.3],
-        [-5.5 - G, -5.5],
-        [-5.5, -8],
-        [-5.5, -13.2],
+        [-5.5 - G, -8.4],
+        [-5.5, -11],
+        [-5.5, -17],
       ],
       design: [
         [-5.5, 11.3],
-        [-5.5, -3.9],
+        [-5.5, -6.7],
       ],
       leadership: [
         [-5.5 + G, 11.3],
-        [-5.5 + G, -3.9],
+        [-5.5 + G, -6.7],
       ],
-      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-5.5 + G, -3.9]],
-      house: [[1.3, -13.2], ...back(TALL_TO_HOUSE), [-5.5 + G, -3.9]],
-      across: [[1.3, 3.7], ...TALL_WORK_TO_HOUSE, [1.3, -13.2]],
+      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-5.5 + G, -6.7]],
+      house: [[1.3, -17], ...back(TALL_TO_HOUSE), [-5.5 + G, -6.7]],
     },
   },
 };
@@ -283,10 +290,9 @@ function paintLand(plan, w, h, W, H) {
             [-6, 1.7],
             [-1, 2.5],
             [3, 1.4],
-            [7, 1.3],
-            [10.5, 1.2],
-            [15, 1.9],
-            [W / 2 + 2, 2.6],
+            [9.8, 2],
+            [13.4, 5.4],
+            [W / 2 + 2, 7.6],
           ]
         : [
             [-0.4, H / 2 + 2],
@@ -294,9 +300,10 @@ function paintLand(plan, w, h, W, H) {
             [0.1, 8],
             [-0.5, 2],
             [-0.6, -3],
-            [2.4, -6.6],
-            [7, -6.9],
-            [W / 2 + 2, -9],
+            [-1, -9.5],
+            [1.5, -14],
+            [7, -14.6],
+            [W / 2 + 2, -17],
           ];
     const pts = new THREE.CatmullRomCurve3(river.map(([x, z]) => new THREE.Vector3(X(x), Y(z), 0))).getPoints(
         80,
@@ -571,7 +578,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     const [x, z] = plan.mail;
     mail.position.set(x, 0, z);
     mail.rotation.x = -0.35; // leaning back like the trees, so its front shows from above
-    box(dark, 0.18, 1.2, 0.18, 0, 0.6, 0, mail);
+    box(dark, 0.16, 1.05, 0.16, 0, 0.52, 0, mail);
     box(wood, 0.5, 0.1, 0.4, 0, 0.05, 0, mail);
   }
   // Trees, kept clear of the stations, the lines and the river
@@ -660,6 +667,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     lines,
     bank,
     clouds,
+    post,
     boards,
     mail,
     choose(id, now) {

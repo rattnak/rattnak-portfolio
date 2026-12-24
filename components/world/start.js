@@ -148,12 +148,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   rack.add(mailbox);
   {
     // The red mailbox on the front post: the way to write to me
-    const red = drawn("#B5483F"),
-      deep = drawn("#8E3229"),
-      paper = drawn("#F6EDD4"),
-      dark = drawn("#3A2622"),
-      side = drawn("#8A6B52"),
-      line = ink(0.016);
+    const red = drawn("#A0503F"),
+      deep = drawn("#7C3B30"),
+      line = ink(0.014);
     const put = (g, m, x, y, z, edged = true) => {
       const o = new THREE.Mesh(g, m);
       o.position.set(x, y, z);
@@ -161,48 +158,41 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       mailbox.add(o);
       return o;
     };
-    // a box with a round top
-    const arch = (w, h, d) => {
+    // a small box with a rounded lid
+    const slab = (w, from, h, d, round) => {
       const f = new THREE.Shape();
-      f.moveTo(-w / 2, 0);
-      f.lineTo(w / 2, 0);
-      f.lineTo(w / 2, h - w / 2);
-      f.absarc(0, h - w / 2, w / 2, 0, Math.PI);
-      f.lineTo(-w / 2, 0);
-      return new THREE.ExtrudeGeometry(f, { depth: d, bevelEnabled: false, curveSegments: 20 });
+      f.moveTo(-w / 2, from);
+      f.lineTo(w / 2, from);
+      f.lineTo(w / 2, h - round);
+      f.quadraticCurveTo(w / 2, h, w / 2 - round, h);
+      f.lineTo(round - w / 2, h);
+      f.quadraticCurveTo(-w / 2, h, -w / 2, h - round);
+      f.lineTo(-w / 2, from);
+      return new THREE.ExtrudeGeometry(f, { depth: d, bevelEnabled: false, curveSegments: 10 });
     };
-    put(arch(0.74, 0.98, 0.3), red, 0, -0.45, -0.12);
-    put(arch(0.6, 0.84, 0.03), deep, 0, -0.39, 0.18, false);
-    put(arch(0.54, 0.78, 0.03), red, 0, -0.36, 0.19, false);
-    put(new THREE.BoxGeometry(0.42, 0.07, 0.02), dark, 0, 0.1, 0.225, false);
-    // a letter on its way in
-    put(new THREE.BoxGeometry(0.32, 0.2, 0.02), paper, 0.01, 0.2, 0.25).rotation.z = 0.07;
-    put(new THREE.CircleGeometry(0.035, 16), deep, 0.012, 0.19, 0.264, false);
-    // the little flag that says there is mail
-    put(new THREE.BoxGeometry(0.05, 0.46, 0.05), deep, 0.42, 0.2, 0.08);
-    put(new THREE.BoxGeometry(0.2, 0.14, 0.04), deep, 0.52, 0.37, 0.08);
-    const words = canvasTexture(400, 130, (g, w, h) => {
-      g.fillStyle = "#F6EDD4";
+    put(slab(0.98, 0, 0.7, 0.3, 0.3), red, 0, -0.06, -0.1);
+    put(slab(1.06, 0.4, 0.74, 0.36, 0.32), deep, 0, -0.06, -0.11);
+    // a letter on its way in, and the flag that says there is mail
+    put(new THREE.BoxGeometry(0.34, 0.15, 0.02), drawn("#DCCFB2"), -0.05, 0.36, 0.265).rotation.z = 0.06;
+    put(new THREE.BoxGeometry(0.05, 0.36, 0.05), deep, 0.56, 0.34, 0.12);
+    put(new THREE.BoxGeometry(0.17, 0.12, 0.04), deep, 0.63, 0.5, 0.12);
+    const words = canvasTexture(400, 112, (g, w, h) => {
+      g.fillStyle = "#A0503F";
       g.fillRect(0, 0, w, h);
-      g.strokeStyle = "#5E6F6A";
-      g.lineWidth = 8;
-      g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = "#3A3530";
+      g.fillStyle = "#EFE1C4";
       g.textAlign = "center";
-      g.font = '600 62px "Klee One", cursive';
-      g.fillText("Contact me", w / 2, 86);
+      g.font = '600 72px "Klee One", cursive';
+      g.fillText("Contact me", w / 2, 80, w - 8);
     });
-    const tag = drawn("#fff", { map: words, dim: 0.2 });
-    put(new THREE.BoxGeometry(1.12, 0.36, 0.05), [side, side, side, side, tag, side], 0, -0.72, 0.06);
+    put(new THREE.PlaneGeometry(0.9, 0.252), drawn("#fff", { map: words }), 0, 0.11, 0.206, false);
   }
   // The same mailbox, on a post beside the house
   const mapBoxes = {};
   function furnish() {
     if (mapBoxes[tall]) return;
     const box = (mapBoxes[tall] = mailbox.clone());
-    box.remove(box.children.at(-1)); // the paper note there is real text
-    box.position.set(0, 1.75, 0);
-    box.scale.setScalar(1.45);
+    box.remove(box.children.at(-1)); // the words there are real text
+    box.position.set(0, 1, 0);
     map.mail.add(box);
   }
   const cart = new THREE.Group();
@@ -455,9 +445,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         spoken = key;
         const walls = [...Object.values(board), $("lines"), $("clock"), $("post"), $("mailbox"), root.querySelector("header"), $("nav")].map((n) => {
           const b = n.getBoundingClientRect(),
-            bw = Math.max(b.width, parseFloat(n.style.getPropertyValue("--booth-w")) || 0),
+            bw = Math.max(b.width, (!tall && parseFloat(n.style.getPropertyValue("--booth-w"))) || 0),
             m = b.left + b.width / 2;
-          return [m - bw / 2, b.top - (parseFloat(n.style.getPropertyValue("--booth-h")) || 0), m + bw / 2, b.bottom];
+          return [m - bw / 2, b.top - ((!tall && parseFloat(n.style.getPropertyValue("--booth-h"))) || 0), m + bw / 2, b.bottom];
         });
         const spots = [];
         for (let up = 0; up <= 220; up += 10) spots.push([cx - w / 2, y0 - 30 - h - up]);
@@ -471,7 +461,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       }
     } else if (manner === "above") {
       // clear of the tip of the wooden arrow
-      const tip = px(-0.95, 3.5, -2.1)[0] - 84;
+      const tip = $("back").getBoundingClientRect().left - 8;
       perch = [Math.max(20, Math.min(cx - w / 2, tip - w)), Math.max(root.querySelector("header").getBoundingClientRect().bottom + 24, y0 - (W < 1100 ? 72 : 54) - h)];
     }
     else if (manner === "beside") perch = [x1 + 40, H - 18 - h];
@@ -510,8 +500,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     else
       box.replaceChildren(
         ...links.map(([t, f]) => el("button", { type: "button", textContent: t, onclick: f })),
-      );
-  }; // the same buttons stay put, so a click is never lost mid-sort
+      ); // the same buttons stay put, so a click is never lost mid-sort
+    shape(); // measured right away, so new words never show for a moment at the old spot
+  };
   function greetBack(on, ms) {
     clearTimeout(helloEnds);
     if (ms) helloEnds = setTimeout(() => greetBack(false), ms);
@@ -1304,9 +1295,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   function fitMap() {
     // the smallest screens get shorter signs: the booth above each one is part of its button
     root.classList.toggle("compact", low() || W < 900);
-    const clockTop = $("clock").getBoundingClientRect().top;
-    const pole = map.plan.boards,
-      mail = map.plan.mail;
+    const dial = $("clock").getBoundingClientRect();
     const legend = $("lines").getBoundingClientRect(),
       header = Math.max(
         root.querySelector("header").getBoundingClientRect().bottom,
@@ -1317,8 +1306,33 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         l: 12,
         r: beside ? legend.left - 10 : W - 12,
         t: header + (beside ? 6 : 18),
-        b: (beside || boards ? H - 8 : tall ? clockTop + 4 : legend.top) - 10,
-      };
+        b: H - 18,
+      },
+      from = high;
+    // The clock hangs at the top right, over the fields. Where the map would run into it, the map either
+    // moves down or keeps to its left, whichever leaves the booths bigger.
+    const meets = () => {
+      const booth = map.plan.at[tall ? "home" : "opensource"],
+        [x, z] = booth;
+      return px(x + (tall ? 4.75 : 2), 2.8, z - 2.6)[0] > dial.left - 8 && px(x, 3.4, z - (tall ? 1 : 3))[1] < dial.bottom + 6;
+    };
+    fitIn(box);
+    if (!meets()) return;
+    const below = { ...box, t: dial.bottom + 4 },
+      left = { ...box, r: Math.min(box.r, dial.left - 8) };
+    high = from;
+    fitIn(below);
+    const size = high;
+    if (tall) return;
+    high = from;
+    fitIn(left);
+    if (high <= size) return;
+    high = from;
+    fitIn(below);
+  }
+  function fitIn(box) {
+    const pole = map.plan.boards,
+      mail = map.plan.mail;
     for (let i = 0; i < 16; i++) {
       camera.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
       camera.lookAt(mapLook);
@@ -1339,8 +1353,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         for (const k of [-2, 2]) hold(...px(hx + k, 2.8, hz - 1));
         hold(...px(x - 0.9, 0, z));
         hold(a - n.offsetWidth / 2, b, a + n.offsetWidth / 2, b + n.offsetHeight);
-        // the clock sits right under the house, so the house keeps above it
-        if (id === "home" && boards && W / H < 1.9) hold(a, b + n.offsetHeight + box.b - clockTop + 8);
       }
       const post = $("post"),
         [a, b] = px(map.plan.post[0], 1, map.plan.post[1] + 0.1);
@@ -1350,8 +1362,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         hold(c - $("lines").offsetWidth / 2, d - $("lines").offsetHeight, c + $("lines").offsetWidth / 2, d);
       }
       if (!$("mailbox").hidden) {
-        hold(...px(mail[0] - 0.75, 2.5, mail[1] - 0.8));
-        hold(...px(mail[0] + 0.9, 0, mail[1] + 0.4));
+        hold(...px(mail[0] - 0.75, 1.9, mail[1] - 0.4));
+        hold(...px(mail[0] + 0.75, 0, mail[1] + 0.2));
       }
       const unit = H / (high * LENS);
       root.style.setProperty("--unit", unit.toFixed(1) + "px"); // the painted signs shrink with the map
@@ -1359,6 +1371,29 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       mapLook.z += ((all.t + all.b) / 2 - (box.t + box.b) / 2) / (unit * Math.sin(PITCH));
       high *= Math.max((all.r - all.l) / Math.max(40, box.r - box.l), (all.b - all.t) / Math.max(40, box.b - box.t)) ** 0.8;
     }
+  }
+  // What is painted under real text grows a little on small maps, so the words still fit on it.
+  function fitSigns() {
+    const unit = H / (high * LENS);
+    // The boards hang below the sign above them, and the old note stands in front of the boards.
+    const lower = (group, [x, z], n, above, most) => {
+      const [a, b] = px(x, 1, z + 0.1),
+        need = above + n.offsetHeight - b;
+      group.position.set(x, 0, Math.min(most, z + Math.max(0, need) / (unit * Math.sin(PITCH))));
+      return [a, b + Math.max(0, need)];
+    };
+    const over = tall ? "home" : "projects",
+      [, top] = px(...signAt(over)),
+      plan = map.plan,
+      [, foot] = lower(map.boards, plan.boards, $("lines"), top + board[over].offsetHeight + 5, 7.4);
+    lower(map.post, plan.post, $("post"), foot - 4, tall ? 0 : 8.3);
+    // With no grass left to stand further down on, the old note hangs lower on its own pole.
+    const short = foot - 2 + $("post").offsetHeight - px(plan.post[0], 1, map.post.position.z + 0.1)[1];
+    map.post.scale.y = Math.min(1, Math.max(0.35, 1 - Math.max(0, short) / (unit * Math.cos(PITCH))));
+    map.boards.scale.y = Math.max(0.6, (0.75 + $("lines").offsetHeight / (unit * Math.cos(PITCH))) / 3.2);
+    const size = Math.max(1.3, 60 / unit);
+    mapBoxes[tall]?.scale.setScalar(size);
+    $("mailbox").style.setProperty("--size", (size * unit * 0.172).toFixed(1) + "px");
   }
   function resize() {
     // A window can be almost nothing for a moment while it is dragged or folded away. Drawing for that
@@ -1403,13 +1438,16 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     } else camera.clearViewOffset();
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
-    boards = view === "map" && !tall && W > 760 && !low();
+    boards = view === "map" && !low();
     root.classList.toggle("boards", boards);
     map.boards.visible = boards;
-    map.mail.visible = view === "map" && (boards || (tall && H >= 700));
+    map.mail.visible = boards && (!tall || H >= 620);
     $("mailbox").hidden = !map.mail.visible;
     if (!boards && view === "map") $("lines").style.transform = "";
-    if (view === "map") fitMap();
+    if (view === "map") {
+      fitMap();
+      fitSigns();
+    }
     const hh = (high * 0.7 * LENS) / 2,
       hw = (hh * W) / H;
     veilClouds.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
@@ -1530,20 +1568,21 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         board[id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
       }
       {
-        const [a, b] = px(map.plan.post[0], 1, map.plan.post[1] + 0.1);
+        const [a, b] = px(map.plan.post[0], map.post.scale.y, map.post.position.z + 0.1);
         $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-100%) rotate(-4deg)`;
         if (boards) {
-          const [c, d] = px(map.plan.boards[0], 1, map.plan.boards[1] + 0.1);
+          const [c, d] = px(map.plan.boards[0], 1, map.boards.position.z + 0.1);
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
         }
         if (!$("mailbox").hidden) {
-          const [x, z] = map.plan.mail,
-            [x0, y0] = px(x - 0.75, 2.5, z - 0.8),
-            [x1, y1] = px(x + 0.9, 0, z + 0.4);
+          // the button is the box itself; its words sit on the front
+          const box = mapBoxes[tall],
+            half = 0.62 * box.scale.x * (H / (high * LENS)),
+            [x, y] = px(...box.localToWorld(new THREE.Vector3(0, 0.11, 0.21)).toArray());
           Object.assign($("mailbox").style, {
-            transform: `translate(${x0}px,${y0}px)`,
-            width: Math.max(44, x1 - x0) + "px",
-            height: Math.max(44, y1 - y0) + "px",
+            transform: `translate(${x - half}px,${y - 24}px)`,
+            width: half * 2 + "px",
+            height: "48px",
           });
           mapBoxes[tall].rotation.z =
             !still && $("mailbox").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.05 : 0;
@@ -1610,7 +1649,10 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       {
         // the tags hang from the board the books stand on
         const [a, b] = px(Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
-        $("lines").style.transform = strip ? "" : `translate(${a}px,${b}px) translate(-50%,0)`;
+        // (on a phone from the left end of the shelf, so the shiba does not sit in front of them)
+        $("lines").style.transform = strip
+          ? `translate(${px(1.08, 1.9, -3.42)[0]}px,${b - 3}px)`
+          : `translate(${a}px,${b}px) translate(-50%,0)`;
         const [x0, y0] = px(-0.12, 2.36, -1.6),
           [x1, y1] = px(1.02, 0.8, -1.6);
         Object.assign($("mail").style, {
@@ -1618,12 +1660,23 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           width: Math.max(44, x1 - x0) + "px",
           height: y1 - y0 + "px",
         });
-        // the way back to the map: a board on a pole, standing in the grass beside the booth
-        // (on an upright phone the booth fills the width, so it stands in front of it)
-        const [sa, sb] = strip ? px(0.95, -0.35, 0) : px(-0.95, 3.85, -2.1),
-          [, sc] = px(0, strip ? -2.5 : -1.05, strip ? -1.2 : -2.1);
-        $("back").style.transform = `translate(${sa}px,${sb}px) translate(-50%,0)`;
-        $("back").style.height = sc - sb + "px";
+        // the way back to the map is painted with the scenery; the button lies on its board. On an upright
+        // phone the booth fills the width, so the arrow stands behind it and looks over the roof.
+        const size = Math.max(1, 13.5 / (0.33 * scale));
+        place.back.scale.set(size, size, 1);
+        if (strip) place.back.position.set(left + 1.42 * size - 0.4, 7.05, -5.6);
+        else place.back.position.set(-0.98 - (size - 1), 3.55, -3.1);
+        const at = place.back.position,
+          [bx, by] = px(at.x - 1.25 * size, at.y + 0.36 * size, at.z),
+          [ex, ey] = px(at.x + 1.17 * size, at.y - 0.36 * size, at.z),
+          tallEnough = Math.max(44, ey - by);
+        Object.assign($("back").style, {
+          transform: `translate(${bx}px,${(by + ey - tallEnough) / 2}px)`,
+          width: ex - bx + "px",
+          height: tallEnough + "px",
+          fontSize: ((ex - bx) / 2.42) * 0.33 + "px",
+        });
+        place.backBoard.rotation.z = !still && $("back").matches(":hover, :focus-visible") ? Math.sin(clock * 5) * 0.03 : 0;
         // it wobbles a little when pointed at
         mailbox.rotation.z = !still && $("mail").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
         const [c, d] = px(0.5, 2.95, -3.4);
