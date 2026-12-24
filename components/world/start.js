@@ -9,7 +9,7 @@ export const LINES = { develop: "Development", design: "Design", leadership: "Le
 
 // Brings the painted map to life inside `root`. Resolves once the first picture is up.
 // `signal` stops the drawing, removes the listeners and frees the graphics memory.
-export async function start(root, { stations: STATIONS, signal }) {
+export async function start(root, { stations: STATIONS, signal, visit }) {
   const model = await fetch("/world/shiba.json", { signal }).then((r) => r.json());
   const on = (type, fn, capture = false) => window.addEventListener(type, fn, { signal, capture });
   const photo = (path, width) => `/_next/image?url=${encodeURIComponent(path)}&w=${width}&q=75`;
@@ -19,7 +19,13 @@ export async function start(root, { stations: STATIONS, signal }) {
       n.append(...kids.filter(Boolean));
       return n;
     };
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"),
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
+    calm = {
+      // the simplified view asks for the same stillness as reduced motion
+      get matches() {
+        return reduced.matches || document.documentElement.hasAttribute("data-simplified");
+      },
+    },
     wait = (ms) => new Promise((r) => setTimeout(r, ms)),
     small = innerWidth < 760;
   const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),
@@ -57,6 +63,7 @@ export async function start(root, { stations: STATIONS, signal }) {
   const renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.autoClear = false;
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   await Promise.race([
@@ -85,15 +92,18 @@ export async function start(root, { stations: STATIONS, signal }) {
   const rack = new THREE.Group();
   front.add(rack);
   shiba.dog.rotation.y = 0.16;
-  let tall = false,
-    lift = 0,
+  const tall = map.plan === PLANS.tall; // the map drawn for upright screens
+  let snug = false, // a narrow window: the shiba parks in front of the booth
+    slides = false, // a phone: the books slide along the shelf
+    left = 0,
+    right = 0,
     W = 0,
     H = 0,
     last = 0,
     painted = -1e9,
     clock = 0;
   const signs = {};
-  let plate;
+  let plate, board0;
   {
     // Station sign
     const g = new THREE.BoxGeometry(2.7, 0.79, 0.08),
@@ -103,6 +113,7 @@ export async function start(root, { stations: STATIONS, signal }) {
     m.position.set(4.7, 4.86, -1.92);
     m.add(new THREE.Mesh(g, ink(0.018)));
     rack.add(m);
+    board0 = m;
   }
   const paintSign = (s) =>
     (signs[s.id] ??= canvasTexture(1024, 300, (g, w, h) => {
@@ -164,7 +175,7 @@ export async function start(root, { stations: STATIONS, signal }) {
   function spine(b, color) {
     const c = new THREE.Color(color),
       light = c.getHSL({}, THREE.SRGBColorSpace).l > 0.6;
-    return canvasTexture(160, 330, (g, w, h) => {
+    return canvasTexture(Math.max(76, Math.round((330 * b.w) / b.h)), 330, (g, w, h) => {
       g.fillStyle = color;
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 90; i++) {
@@ -174,8 +185,9 @@ export async function start(root, { stations: STATIONS, signal }) {
       }
       g.globalAlpha = 1;
       g.fillStyle = light ? "#4A3B30" : "#F6EAD0";
-      g.fillRect(16, 26, w - 32, 4);
-      g.fillRect(16, h - 52, w - 32, 4);
+      const side = Math.min(16, w * 0.12);
+      g.fillRect(side, 26, w - side * 2, 4);
+      g.fillRect(side, h - 52, w - side * 2, 4);
       g.textAlign = "center";
       g.font = '600 24px "Klee One", cursive';
       g.fillText(b.date ? b.date[0] : "", w / 2, h - 20);
@@ -204,20 +216,33 @@ export async function start(root, { stations: STATIONS, signal }) {
         lines = [words.slice(0, k).join(" "), words.slice(k).join(" ")];
         z = 38;
       }
-      while (Math.max(...lines.map((s) => fit(s, z))) > 230) z--;
+      while (Math.max(...lines.map((s) => fit(s, z))) > 230 || lines.length * z * 1.12 > w - 6) z--;
       lines.forEach((s, i) => g.fillText(s, 0, (lines.length - 1 - 2 * i) * -z * 0.56));
       g.restore();
     });
   }
   const where = () => (tall ? "Where to?" : "Where shall we go?");
-  const perRow = (n) => (n > 7 ? Math.ceil(n / 2) : n);
+  // Every book stands on the upper shelf. On a phone they keep a readable width and the row slides.
+  const SHELF = [1.12, 8.28],
+    edge = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -SHELF[0]), new THREE.Plane(new THREE.Vector3(-1, 0, 0), SHELF[1])];
+  let slid = 0;
+  const step = () => (slides ? 0.9 : Math.min(1.02, 6.95 / order.length)),
+    room = () => Math.min(SHELF[1], right - 0.1) - SHELF[0],
+    farthest = () => (slides ? Math.max(0, order.length * step() + 0.1 - room()) : 0);
   function spot(i) {
-    const n = order.length,
-      per = perRow(n),
-      row = Math.floor(i / per),
-      inRow = row ? n - per : per,
-      step = Math.min(1.02, 6.95 / per);
-    return [4.7 + ((i % per) - (inRow - 1) / 2) * step, row ? -0.02 : 2.06, -3.72];
+    const n = order.length;
+    if (!slides) return [4.7 + (i - (n - 1) / 2) * step(), 2.06, -3.72];
+    const pad = Math.max(0.05, (room() - n * step()) / 2);
+    return [SHELF[0] + pad + (i + 0.5) * step() - slid, 2.06, -3.72];
+  }
+  function slide(to) {
+    slid = Math.max(0, Math.min(farthest(), to));
+    order.forEach((b, i) => {
+      b.to = spot(i);
+    });
+    const on = slides && view === "station" && farthest() > 0;
+    $("prev").hidden = !on || slid < 0.05;
+    $("next").hidden = !on || slid > farthest() - 0.05;
   }
   function stock(s) {
     section = s;
@@ -226,15 +251,15 @@ export async function start(root, { stations: STATIONS, signal }) {
     how = null;
     plate.uniforms.map.value = paintSign(s);
     order = s.algorithm ? shuffle(s.books, SEEDS[s.id]) : [...s.books];
-    const per = perRow(order.length),
-      w0 = Math.min(1.02, 6.95 / per) - 0.05;
+    slid = 0;
+    const w0 = step() - 0.04;
     s.books.forEach((b, i) => {
       const color = PAINTS[(i * 5 + s.id.length) % PAINTS.length],
         w = w0 * (0.88 + 0.12 * Math.abs(Math.sin(i * 3.1))),
         h = 1.5 + 0.26 * Math.abs(Math.sin(i * 2.3 + 1)),
         g = new THREE.BoxGeometry(w, h, 0.72).translate(0, h / 2, 0),
-        plain = drawn(color, { dim: 0.35 }),
-        paper = drawn("#E9DDC2", { dim: 0.35 });
+        plain = drawn(color, { dim: 0.35, clip: edge }),
+        paper = drawn("#E9DDC2", { dim: 0.35, clip: edge });
       b.color = color;
       b.h = h;
       b.w = w;
@@ -243,10 +268,10 @@ export async function start(root, { stations: STATIONS, signal }) {
         plain,
         paper,
         plain,
-        drawn("#fff", { map: spine(b, color), dim: 0.12, tint: [0.84, 0.78, 0.82] }),
+        drawn("#fff", { map: spine(b, color), dim: 0.12, tint: [0.84, 0.78, 0.82], clip: edge }),
         plain,
       ]);
-      b.mesh.add(new THREE.Mesh(g, ink(0.02)));
+      b.mesh.add(new THREE.Mesh(g, ink(0.02, undefined, edge)));
       books.add(b.mesh);
       b.btn = el("button", {
         type: "button",
@@ -256,7 +281,11 @@ export async function start(root, { stations: STATIONS, signal }) {
         onpointermove: (e) =>
           e.pointerType === "mouse" && performance.now() > ready && peeked !== b && peek(b),
         onpointerleave: () => peek(null),
-        onfocus: () => b.btn.matches(":focus-visible") && peek(b),
+        onfocus: () => {
+          if (!b.btn.matches(":focus-visible")) return;
+          reach(b);
+          peek(b);
+        },
         onblur: () => peek(null),
       });
     });
@@ -265,11 +294,17 @@ export async function start(root, { stations: STATIONS, signal }) {
     else line = null;
     legend();
   }
+  // Slide the row until this book is in view.
+  function reach(b) {
+    if (!slides) return;
+    const at = order.indexOf(b) * step(),
+      wide = room();
+    if (at - slid < 0) slide(at);
+    else if (at + step() - slid > wide) slide(at + step() + 0.1 - wide);
+  }
   function arrange(now) {
-    order.forEach((b, i) => {
-      b.to = spot(i);
-      if (now) b.mesh.position.set(...b.to);
-    });
+    slide(slid);
+    if (now) order.forEach((b) => b.mesh.position.set(...b.to));
     $("books").replaceChildren(...order.map((b) => b.btn));
   }
   const rides = (b) => !line || b.lines.includes(line),
@@ -279,12 +314,13 @@ export async function start(root, { stations: STATIONS, signal }) {
     arrange(now);
   }
   let ready = 0,
+    swiped = -1e9,
+    scale = 1, // pixels to one unit at the booth
     peeked = null,
     lifted = [];
 
   // ---------- The thought cloud: one line at a time ----------
   const low = () => innerHeight < 480 && innerWidth > innerHeight; // a phone on its side
-  const tailBelow = () => view === "map" || !(tall || low());
   function shape() {
     const box = $("cloud"),
       w = box.offsetWidth,
@@ -304,7 +340,7 @@ export async function start(root, { stations: STATIONS, signal }) {
     go(ny, 0, dy);
     go(nx, -dx, 0);
     go(ny, 0, -dy);
-    box.firstElementChild.innerHTML = `<path d="${d}Z"/>${view === "map" && map.plan === PLANS.tall ? `<circle cx="-14" cy="${h * 0.62}" r="5"/>` : view === "map" ? `<circle cx="${w * 0.5}" cy="${h + 26}" r="6"/>` : low() ? `<circle cx="${w + 16}" cy="${h * 0.45}" r="5"/>` : tall ? `<circle cx="-30" cy="${h * 0.62}" r="7"/><circle cx="-46" cy="${h * 0.7}" r="4"/>` : `<circle cx="${w * 0.5}" cy="${h + 38}" r="8"/><circle cx="${w * 0.5 - 8}" cy="${h + 58}" r="4.5"/>`}`;
+    box.firstElementChild.innerHTML = `<path d="${d}Z"/>${view === "map" && tall ? `<circle cx="-14" cy="${h * 0.62}" r="5"/>` : view === "map" ? `<circle cx="${w * 0.5}" cy="${h + 26}" r="6"/>` : low() ? `<circle cx="${w + 16}" cy="${h * 0.45}" r="5"/>` : snug ? `<circle cx="${w + 12}" cy="${h * 0.2}" r="7"/><circle cx="${w + 28}" cy="${h * 0.02}" r="4"/>` : `<circle cx="${w * 0.5}" cy="${h + 38}" r="8"/><circle cx="${w * 0.5 - 8}" cy="${h + 58}" r="4.5"/>`}`;
   }
   const cloudSize = new ResizeObserver(shape);
   cloudSize.observe($("cloud"));
@@ -445,16 +481,6 @@ export async function start(root, { stations: STATIONS, signal }) {
         n.setAttribute("aria-pressed", line === k);
         return n;
       }),
-      ...(view === "map"
-        ? []
-        : [
-            el("button", {
-              type: "button",
-              className: "back",
-              textContent: "back to the map",
-              onclick: () => go(null),
-            }),
-          ]),
     );
   }
 
@@ -466,6 +492,35 @@ export async function start(root, { stations: STATIONS, signal }) {
     zoom = 0,
     zoomTo = 0,
     roll = 0;
+  let picked0 = null;
+  // Pointing at a sign or its booth, or focusing it, chooses the booth; riding there keeps it chosen.
+  const choosing = (id) => {
+      map.choose(ride || moving ? picked0 : id, calm.matches);
+      if (calm.matches) painted = -1e9;
+    },
+    watch = (n, id) => {
+      n.dataset.stop = id;
+      n.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && choosing(id));
+      n.addEventListener("pointerleave", () => choosing(null));
+      n.addEventListener("focus", () => choosing(id));
+      n.addEventListener("blur", () => choosing(null));
+      return n;
+    },
+    toHome = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      go("home");
+    };
+  const home = watch(
+    el(
+      "a",
+      { href: "/about", className: "stop", onclick: toHome },
+      el("b", { textContent: "Home" }),
+      el("span", { textContent: "About me" }),
+    ),
+    "home",
+  );
+  $("stops").append(home);
   const board = Object.fromEntries(
     STATIONS.map((s) => {
       const n = el(
@@ -474,11 +529,13 @@ export async function start(root, { stations: STATIONS, signal }) {
         el("b", { textContent: s.name }),
         el("span"),
       );
-      $("stops").append(n);
+      $("stops").append(watch(n, s.id));
       return [s.id, n];
     }),
   );
+  board.home = home;
   function stops() {
+    home.classList.toggle("off", !!line && line !== "story");
     for (const s of STATIONS) {
       const n = board[s.id],
         real = s.books.length,
@@ -504,7 +561,12 @@ export async function start(root, { stations: STATIONS, signal }) {
     rack.visible = v === "station";
     cart.visible = v === "map";
     $("books").hidden = v === "map";
-    $("stops").hidden = v !== "map";
+    $("stops").hidden = $("post").hidden = v !== "map";
+    $("back").hidden = v === "map";
+    if (v === "map") {
+      $("lines").style.transform = "";
+      $("prev").hidden = $("next").hidden = true;
+    }
     legend();
     [...$("nav").children].forEach((n) =>
       n.setAttribute("aria-current", v === "station" && n.dataset.id === section?.id),
@@ -516,6 +578,8 @@ export async function start(root, { stations: STATIONS, signal }) {
     if (moving || busy || (view === "station" && id === section.id)) return;
     if (open) close();
     peek(null);
+    picked0 = id;
+    if (id) choosing(id);
     moving = true;
     hurry = calm.matches;
     root.classList.add("moving");
@@ -535,8 +599,10 @@ export async function start(root, { stations: STATIONS, signal }) {
       await wait(60);
       await veil(false);
     }
+    if (id) choosing(id);
     if (!id) {
       moving = false;
+      choosing(null);
       root.classList.remove("moving");
       return say(line ? (tall ? `${LINES[line]} line` : `The ${LINES[line]} line. Where to?`) : where());
     }
@@ -553,8 +619,9 @@ export async function start(root, { stations: STATIONS, signal }) {
     at.dir = 0;
     zoomTo = 1;
     if (!hurry) await wait(420);
-    $("title").textContent = STATIONS.find((s) => s.id === id).name;
+    $("title").textContent = id === "home" ? "Home" : STATIONS.find((s) => s.id === id).name;
     await veil(true);
+    if (id === "home") return visit("/about");
     enter(id);
     await wait(hurry ? 60 : 240);
     await veil(false);
@@ -606,7 +673,7 @@ export async function start(root, { stations: STATIONS, signal }) {
     peeked = b && !busy && !open ? b : null;
     $("peek").hidden = !peeked;
     if (!peeked) return;
-    const [x, y] = px(b.to[0], b.to[1] + b.h + lift, -3.3),
+    const [x, y] = px(b.to[0], b.to[1] + b.h, -3.3),
       p = $("peek");
     p.replaceChildren(picture(b, 0), el("p", { textContent: b.title }));
     p.style.left = Math.max(10, Math.min(innerWidth - 290, x - 135)) + "px";
@@ -691,6 +758,7 @@ export async function start(root, { stations: STATIONS, signal }) {
   on("keydown", (e) => {
     if (e.key === "Escape" && open) close();
   });
+  $("nav").append(el("a", { href: "/about", textContent: "Home", onclick: toHome }));
   for (const s of STATIONS) {
     const n = el("button", { type: "button", textContent: s.name, onclick: () => go(s.id) });
     n.dataset.id = s.id;
@@ -701,8 +769,110 @@ export async function start(root, { stations: STATIONS, signal }) {
     el("a", { href: "/about#contact", textContent: "Contact" }),
   );
 
+  $("back").onclick = () => go(null);
+  $("prev").onclick = () => slide(slid - Math.max(step(), room() - step()));
+  $("next").onclick = () => slide(slid + Math.max(step(), room() - step()));
+  {
+    // Swiping: the row follows the finger. A swipe is not a tap, so it never opens a book.
+    let drag = null;
+    $("books").addEventListener("pointerdown", (e) => {
+      if (slides && farthest()) drag = { x: e.clientX, from: slid, far: false };
+    });
+    on("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 8) drag.far = true;
+      if (drag.far) slide(drag.from - dx / scale);
+    });
+    for (const t of ["pointerup", "pointercancel"])
+      on(t, () => {
+        const was = drag;
+        drag = null;
+        if (was?.far) {
+          swiped = performance.now();
+          if (!busy) slide(Math.round(slid / step()) * step());
+        }
+      });
+    $("books").addEventListener(
+      "click",
+      (e) => {
+        if (performance.now() - swiped > 80) return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+  }
+
   // ---------- The clock ----------
+  const LENS = 2 * Math.tan((12 * Math.PI) / 180);
   // Four quarters of a day. Until someone turns it, each station keeps its own hour.
+  // The bank of clouds behind the name and the links. It hangs in front of the camera, so it stays put
+  // while the map moves, and it is painted with the scenery, so it takes the light of the hour.
+  const bank = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1).translate(0, -0.5, 0),
+    new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }),
+  );
+  bank.renderOrder = 6;
+  bank.frustumCulled = false;
+  const sky = new THREE.Group();
+  sky.add(bank);
+  map.scene.add(sky);
+  function hangClouds() {
+    const name = root.querySelector("header").getBoundingClientRect(),
+      links = $("nav").getBoundingClientRect(),
+      deep = (x) => {
+        // how far down the clouds must be solid at x, eased between the two blocks of text
+        const a = name.bottom + 8,
+          b = links.bottom + 2;
+        if (links.top > name.bottom - 10) return Math.max(a, b);
+        const t = Math.max(0, Math.min(1, (x - name.right - 20) / 120));
+        return a + (b - a) * t * t * (3 - 2 * t);
+      },
+      high = Math.max(name.bottom, links.bottom) + 70,
+      size = Math.max(24, Math.min(46, W * 0.05));
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    bank.material.map?.dispose();
+    bank.material.map = canvasTexture(W, Math.round(high), (g, w) => {
+      g.fillStyle = "#F6F0E2";
+      g.beginPath();
+      g.moveTo(0, 0);
+      for (let x = 0; x <= w; x += 20) g.lineTo(x, deep(x) - 4);
+      g.lineTo(w, 0);
+      g.fill();
+      const puff = (x, y, r, a) => {
+        const p = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r);
+        p.addColorStop(0, "#FFFBF0");
+        p.addColorStop(0.6, "#FBF5E8");
+        p.addColorStop(0.86, "#E9E7DF");
+        p.addColorStop(0.98, "#CBD5D8");
+        p.addColorStop(1, "#CBD5D800");
+        g.globalAlpha = a;
+        g.fillStyle = p;
+        g.beginPath();
+        g.ellipse(x, y, r * 1.15, r * 0.92, 0, 0, 7);
+        g.fill();
+      };
+      // the lower edge first, then softer puffs climbing over it
+      for (let x = -size; x < w + size; x += size * 0.62)
+        puff(x + rand() * 14, deep(x) - size * 0.72 + rand() * 10, size * (0.62 + rand() * 0.5), 1);
+      for (let row = 1; row < 7; row++)
+        for (let x = -size; x < w + size; x += size * 1.9) {
+          const r = size * (0.8 + rand() * 1.3),
+            at = x + rand() * size * 1.6,
+            y = Math.min(deep(at) - size * 0.9 - row * size * 0.75 + rand() * size, deep(at) + 4 - r);
+          if (y > -size * 2) puff(at, y, r, 0.6);
+        }
+      g.globalAlpha = 1;
+    });
+    bank.material.needsUpdate = true;
+    const d = 4,
+      u = (d * LENS) / H;
+    bank.scale.set(W * u, high * u, 1);
+    bank.position.set(0, (H / 2) * u, -d);
+  }
+
   let picked = null,
     now4 = null;
   const QUARTER = ["morning", "afternoon", "evening", "night"],
@@ -740,6 +910,7 @@ export async function start(root, { stations: STATIONS, signal }) {
     brush.paper.uniforms.gain.value.copy(light.gain);
     mood.value.copy(light.gain).lerp(tmp.set(1, 1, 1), 0.35);
     (view === "map" ? map : place).light(light);
+    bank.material.color.setRGB(1 - 0.74 * light.night, 1 - 0.7 * light.night, 1 - 0.56 * light.night);
     root.classList.toggle("night", !!(e > 0.5 ? b : a).night);
   }
   function shine(slowly) {
@@ -772,10 +943,10 @@ export async function start(root, { stations: STATIONS, signal }) {
       mouse.at = performance.now();
     });
   const drift = new THREE.Vector2();
-  const LENS = 2 * Math.tan((12 * Math.PI) / 180),
-    PITCH = 0.74;
+  const PITCH = 0.74;
+  const EYE = 2.75,
+    AIM = 2.62;
   let far = 0,
-    eye = 0,
     midX = 0,
     high = 0;
   const look = new THREE.Vector3(),
@@ -808,17 +979,26 @@ export async function start(root, { stations: STATIONS, signal }) {
     H = innerHeight;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    tall = W / H < 1;
-    lift = tall ? 4.6 : 0;
-    const units = tall ? Math.max(9.3 / (W / H), 16.5) : Math.max(22.6 * LENS, 14.6 / (W / H));
-    far = units / LENS;
+    // The booth is drawn at one size: as tall as the window allows, never more than a set height, and
+    // never taller because the window got narrower. Narrower windows crop the scenery at the sides.
+    const upright = W < 760 && !low();
+    scale = upright ? Math.min(74, H / 8.6) : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600));
+    far = H / scale / LENS;
+    const wide = W / scale;
+    slides = upright && wide < 7.4;
+    snug = !low() && wide < 12;
+    // Center on the station and the norry, then keep the booth's right side in, then its front post.
+    midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.1;
+    left = midX - wide / 2;
+    right = midX + wide / 2;
     const [mw, mh] = map.plan.size;
     high = Math.max(mw / (W / H), mh * (low() ? 1.1 : 1)) / LENS;
-    midX = tall ? 4.7 : 1.55;
-    eye = tall ? 3 : 2.75;
-    if (tall && view === "station")
-      camera.setViewOffset(W, H, 0, (-(units / 2 - 2.6 - eye) * H) / units, W, H);
-    else camera.clearViewOffset();
+    if (upright && view === "station") {
+      // the sign sits just under the links; what is left goes to the grass and the shiba's cloud
+      const top = 146 + Math.max(0, H - 640) * 0.22;
+      camera.setViewOffset(W, H, 0, H / 2 - (5.3 - AIM) * scale - top, W, H);
+    } else camera.clearViewOffset();
+    board0.position.x = slides ? 1.75 : Math.min(4.7, right - 1.5);
     camera.updateProjectionMatrix();
     const hh = (high * 0.7 * LENS) / 2,
       hw = (hh * W) / H;
@@ -836,8 +1016,17 @@ export async function start(root, { stations: STATIONS, signal }) {
       m.position.set(x * hw, y * hh, -high * 0.7);
       c[1] = x * hw;
     });
-    rack.position.y = lift;
-    place.layout(tall, far);
+    place.layout(midX, snug ? 0.9 : W <= 1200 && !low() ? wide / 2 - 0.95 : -1.32, far);
+    hangClouds();
+    if (section) arrange(true);
+    if (map.plan) {
+      // each sign's button also covers its booth, so the booth itself can be pointed at and tapped
+      const unit = H / (high * LENS);
+      for (const n of Object.values(board)) {
+        n.style.setProperty("--booth-w", (tall ? 3.6 : 3.9) * unit + "px");
+        n.style.setProperty("--booth-h", 3.5 * unit + "px");
+      }
+    }
     const k = Math.min(1, sheet / Math.max(W, H));
     brush.resize(Math.round(W * k), Math.round(H * k));
     painted = -1e9;
@@ -906,6 +1095,8 @@ export async function start(root, { stations: STATIONS, signal }) {
       );
       camera.lookAt(look);
       camera.updateMatrixWorld();
+      sky.position.copy(camera.position);
+      sky.quaternion.copy(camera.quaternion);
       if (Math.abs(zoom - zoomTo) > 0.004) every = 0;
       const size = tall ? 0.5 : 0.56;
       seat.position.set(at.x, 0.42 + (ride ? Math.abs(Math.sin(clock * 17)) * 0.03 : 0), at.z + 0.15);
@@ -915,37 +1106,49 @@ export async function start(root, { stations: STATIONS, signal }) {
         c = Math.cos(at.dir);
       cart.rotation.y = -Math.atan2(s, Math.abs(c) < 0.01 ? 0.01 : Math.abs(c)) * 0.8;
       shiba.dog.rotation.y = 0.1 + (ride ? c * 0.55 : 0);
-      for (const s of STATIONS) {
-        const [x, z] = map.plan.at[s.id],
+      for (const id of Object.keys(board)) {
+        const [x, z] = map.plan.at[id],
           [a, b] = px(
-            x + (map.plan === PLANS.tall ? 2.75 : 0),
+            x + (tall ? 2.75 : 0),
             0,
             z +
-              (map.plan === PLANS.tall
-                ? 0.85
-                : ["opensource", "education", "internships"].includes(s.id)
+              (tall
+                ? id === "home"
+                  ? 1.5
+                  : 0.85
+                : ["home", "opensource", "education", "internships"].includes(id)
                   ? 0.7
                   : 1.0),
           );
-        board[s.id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
+        board[id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
       }
-      const aside = map.plan === PLANS.tall,
-        [hx, hy] = aside ? px(4.5, 0, 6.5) : px(at.x, 2.6 * size * 1.25, at.z - 0.2);
+      {
+        const [a, b] = px(map.plan.post[0], 1.45, map.plan.post[1] + 0.1);
+        $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-50%)`;
+      }
+      const aside = tall,
+        [hx, hy] = aside ? px(4.5, 0, 5.2) : px(at.x, 2.6 * size * 1.25, at.z - 0.2);
       cloud.left = Math.max(90, Math.min(W - (aside ? 72 : 90), hx)) + "px";
-      cloud.top = hy - 30 + "px";
+      cloud.top = hy - (aside ? 14 : 30) + "px";
     } else {
-      camera.position.set(midX + drift.x * 0.5, eye - drift.y * 0.25, far);
-      camera.lookAt(midX, tall ? eye : 2.62, 0);
+      camera.position.set(midX + drift.x * 0.5, EYE - drift.y * 0.25, far);
+      camera.lookAt(midX, AIM, 0);
       camera.updateMatrixWorld();
       if (roll) {
         roll *= Math.exp(-real * 3.6);
         if (roll < 0.012) roll = 0;
         every = 0;
       }
-      const sx = (tall ? 2.05 : -2.75) - roll * 9;
-      seat.position.set(sx, Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5), 0);
+      const size = slides ? 0.6 : snug ? 0.68 : 1,
+        sx = (snug ? Math.min(right, 8.6) - 1.8 * size : Math.max(-2.75, left + 1.75)) - roll * 9;
+      seat.position.set(
+        sx,
+        (size - 1) * 0.83 + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
+        snug ? 0.2 : 0,
+      );
       seat.rotation.set(0, 0, 0);
-      seat.scale.setScalar(1);
+      seat.scale.setScalar(size);
+      place.cart.scale.setScalar(size);
       shiba.dog.rotation.y = 0.16 + Math.min(0.5, roll * 2);
       place.cart.position.copy(seat.position);
       for (const b of section.books) {
@@ -960,21 +1163,30 @@ export async function start(root, { stations: STATIONS, signal }) {
           b.mesh.material.forEach((q) => {
             q.uniforms.fade.value += (dull - q.uniforms.fade.value) * k;
           });
-        const [x0, y0] = px(m.x - b.w / 2, m.y + b.h + lift, m.z + 0.36),
-          [x1, y1] = px(m.x + b.w / 2, m.y + lift, m.z + 0.36);
+        const [x0, y0] = px(m.x - b.w / 2, m.y + b.h, m.z + 0.36),
+          [x1, y1] = px(m.x + b.w / 2, m.y, m.z + 0.36);
         Object.assign(b.btn.style, {
           transform: `translate(${x0}px,${y0}px)`,
           width: x1 - x0 + "px",
           height: y1 - y0 + "px",
+          pointerEvents: slides && (m.x < SHELF[0] || m.x > right) ? "none" : "",
         });
+      }
+      {
+        // the tags hang from the board the books stand on
+        const [a, b] = px(slides ? SHELF[0] - 0.05 : Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
+        $("lines").style.transform = `translate(${a}px,${b}px) translate(${slides ? "0" : "-50%"},0)`;
+        const [c, d] = px(0.5, 2.95, -3.4);
+        $("prev").style.transform = `translate(${c}px,${d}px) translate(-50%,-50%)`;
+        $("next").style.transform = `translate(${W - 26}px,${d}px) translate(-50%,-50%)`;
       }
       const [hx, hy] = low()
         ? [Math.max(100, px(seat.position.x - 1.5, 0, 0)[0] - 100), H * 0.68]
-        : tall
-          ? px(6.75, 1.35, 0)
+        : snug
+          ? [12 + $("cloud").offsetWidth / 2, H - (W < 760 ? 14 : 84)]
           : px(seat.position.x + 0.1, 3.5, 0);
-      cloud.left = (tall || low() ? hx : Math.max(160, hx)) + "px";
-      cloud.top = hy - (tall || low() ? 0 : 40) + "px";
+      cloud.left = (snug || low() ? hx : Math.max(160, hx)) + "px";
+      cloud.top = hy - (snug || low() ? 0 : 40) + "px";
     }
     shiba.update(dt, {
       target: open
@@ -1021,7 +1233,12 @@ export async function start(root, { stations: STATIONS, signal }) {
     setView("map");
     shine();
     stops();
-    say(where());
+    let met = true;
+    try {
+      met = !!localStorage.getItem("world-met");
+      localStorage.setItem("world-met", "1");
+    } catch {}
+    say(met ? where() : "Pick a booth and I will take you there");
   }
   requestAnimationFrame(frame);
   ready = performance.now() + 1200;

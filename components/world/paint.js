@@ -50,10 +50,12 @@ const SUN = new THREE.Vector3(-0.72, 0.6, 0.5).normalize();
 export const sunDirection = SUN;
 export function drawn(
   color,
-  { map = null, regions = "", side = THREE.FrontSide, tint = [0.68, 0.6, 0.7], dim = 0, alphaTest = 0 } = {},
+  { map = null, regions = "", side = THREE.FrontSide, tint = [0.68, 0.6, 0.7], dim = 0, alphaTest = 0, clip = null } = {},
 ) {
   return new THREE.ShaderMaterial({
     side,
+    clipping: !!clip,
+    clippingPlanes: clip,
     uniforms: {
       color: { value: new THREE.Color(color) },
       map: { value: map },
@@ -64,11 +66,18 @@ export function drawn(
       fade: { value: 0 },
     },
     vertexShader: `
-    varying vec3 vN, op, wp, vV; varying vec2 u; void main(){ u = uv; op = position; vec4 w = modelMatrix*vec4(position, 1.); wp = w.xyz; vV = cameraPosition - w.xyz; vN = mat3(modelMatrix)*normal; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    varying vec3 vN, op, wp, vV; varying vec2 u;
+    #include <clipping_planes_pars_vertex>
+    void main(){ u = uv; op = position; vec4 w = modelMatrix*vec4(position, 1.); vec4 mvPosition = viewMatrix*w;
+    #include <clipping_planes_vertex>
+    wp = w.xyz; vV = cameraPosition - w.xyz; vN = mat3(modelMatrix)*normal; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `
     uniform vec3 color, sun, tint; uniform sampler2D map; uniform float dim, fade; uniform vec3 mood; varying vec3 vN, op, wp, vV; varying vec2 u;${NOISE}
+    #include <clipping_planes_pars_fragment>
     float edge(float a, float w){ return smoothstep(w, -w, a); }
-    void main(){ vec3 c = color, n = normalize(vN); if (!gl_FrontFacing) n = -n; float ao = 1.;
+    void main(){
+      #include <clipping_planes_fragment>
+      vec3 c = color, n = normalize(vN); if (!gl_FrontFacing) n = -n; float ao = 1.;
       ${map ? `vec4 m = texture2D(map, u); ${alphaTest ? `if (m.a < ${alphaTest.toFixed(2)}) discard;` : ""} c *= m.rgb;` : ""}
       ${regions}
       float l = dot(n, sun) + (vn(wp*9.) - .5)*.10, lit = smoothstep(.06, .17, l)*ao*(1. - dim);
@@ -81,12 +90,22 @@ export function drawn(
   });
 }
 // A thin ink line: the same shape, slightly larger, seen from behind.
-export const ink = (width, color = "#5A3B2A") =>
+export const ink = (width, color = "#5A3B2A", clip = null) =>
   new THREE.ShaderMaterial({
     side: THREE.BackSide,
+    clipping: !!clip,
+    clippingPlanes: clip,
     uniforms: { w: { value: width }, color: { value: new THREE.Color(color) } },
-    vertexShader: `uniform float w; void main(){ vec4 p = modelViewMatrix*vec4(position, 1.); vec3 n = normalize(normalMatrix*normal); p.xyz += n*w*(.75 + .5*sin(position.y*7. + position.x*5.)*.5); gl_Position = projectionMatrix*p; }`,
-    fragmentShader: `uniform vec3 color; void main(){ gl_FragColor = vec4(color, 1.);
+    vertexShader: `uniform float w;
+    #include <clipping_planes_pars_vertex>
+    void main(){ vec4 p = modelViewMatrix*vec4(position, 1.); vec4 mvPosition = p;
+    #include <clipping_planes_vertex>
+    vec3 n = normalize(normalMatrix*normal); p.xyz += n*w*(.75 + .5*sin(position.y*7. + position.x*5.)*.5); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform vec3 color;
+    #include <clipping_planes_pars_fragment>
+    void main(){
+    #include <clipping_planes_fragment>
+    gl_FragColor = vec4(color, 1.);
   #include <colorspace_fragment>
   }`,
   });
