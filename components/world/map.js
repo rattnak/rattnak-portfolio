@@ -8,22 +8,28 @@ const G = 0.46;
 export const PLANS = {
   wide: {
     size: [27.5, 14.6],
-    look: [0.4, 1.1],
+    look: [0.4, 0.3],
     at: {
       programs: [-9.6, -1.4],
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      education: [-6.6, 6.6],
-      internships: [0.6, 6.6],
+      home: [-9.2, 6.6],
+      education: [-3.7, 6.6],
+      internships: [1.7, 6.6],
     },
+    post: [7.4, 7.4],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [[7.2, -1.4]],
+      "home-education": [],
       "education-internships": [],
-      "internships-projects": [[3.2, 6.6]],
+      "internships-projects": [
+        [2.9, 6.6],
+        [4.4, 4.9],
+      ],
     },
     lines: {
       develop: [
@@ -40,30 +46,32 @@ export const PLANS = {
         [4.4, -1.4 + G],
       ],
       story: [
-        [-6.6, 6.6],
-        [2.6, 6.6],
-        [4.4, 4.6],
+        [-9.2, 6.6],
+        [2.9, 6.6],
+        [4.4, 4.9],
         [4.4, -1.4 + G],
       ],
     },
   },
   tall: {
-    size: [13.4, 26.5],
-    look: [0, 0.9],
+    size: [13.4, 31],
+    look: [0, 1.6],
     at: {
-      programs: [-5.5, -9.4],
-      competitions: [-5.5, -3],
-      projects: [-5.5, 3.4],
-      opensource: [1.3, -2.2],
-      education: [1.3, 11.4],
-      internships: [-5.5, 11.4],
+      programs: [-5.5, -10.2],
+      competitions: [-5.5, -4.1],
+      projects: [-5.5, 2],
+      opensource: [1.3, -3.4],
+      home: [1.3, 13],
+      education: [1.3, 8],
+      internships: [-5.5, 8],
     },
+    post: [-3.6, 14.2],
     start: [
-      [1.3, 5],
+      [1.3, 2.4],
       {
         projects: [
-          [1.3, 7.2],
-          [-5.5 + G, 7.2],
+          [1.3, 5],
+          [-5.5 + G, 5],
         ],
         opensource: [],
       },
@@ -72,31 +80,33 @@ export const PLANS = {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [
-        [-5.5 + G, 7.2],
-        [1.3, 7.2],
+        [-5.5 + G, 5],
+        [1.3, 5],
       ],
+      "home-education": [],
       "education-internships": [],
       "internships-projects": [],
     },
     lines: {
       develop: [
-        [-5.5 + G, -9.4],
-        [-5.5 + G, 7.2],
-        [1.3, 7.2],
-        [1.3, -2.2],
+        [-5.5 + G, -10.2],
+        [-5.5 + G, 5],
+        [1.3, 5],
+        [1.3, -3.4],
       ],
       design: [
-        [-5.5, -9.4],
-        [-5.5, 3.4],
+        [-5.5, -10.2],
+        [-5.5, 2],
       ],
       leadership: [
-        [-5.5 - G, -9.4],
-        [-5.5 - G, 3.4],
+        [-5.5 - G, -10.2],
+        [-5.5 - G, 2],
       ],
       story: [
-        [1.3, 11.4],
-        [-5.5, 11.4],
-        [-5.5, 3.4],
+        [1.3, 13],
+        [1.3, 8],
+        [-5.5, 8],
+        [-5.5, 2],
       ],
     },
   },
@@ -370,12 +380,63 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       wash(c, c),
     ),
     cream = new THREE.MeshBasicMaterial({ color: "#FFF8E6" }),
-    rim = new THREE.MeshBasicMaterial({ color: "#3E3832" });
+    rim = new THREE.MeshBasicMaterial({ color: "#3E3832" }),
+    glow = new THREE.MeshBasicMaterial({ color: "#FFE3A0" }),
+    huts = {};
+  // Home: a small wooden house on stilts, with a stair, a porch and a warm window
+  function house(hut) {
+    const wall = wash("#C9A077", "#A47C58", { scale: 1.6, grain: [3, 0.6, 3] }),
+      tile = wash("#C06A4C", "#96493A", { scale: 1.6 }),
+      pot = wash("#C27A52", "#9E5A3C"),
+      leaf = wash("#6F9150", "#50743F");
+    for (const px of [-1.25, 0, 1.25]) for (const q of [-0.6, 0.6]) box(dark, 0.15, 0.8, 0.15, px, 0.4, q, hut);
+    box(wood, 3.1, 0.16, 1.9, 0, 0.84, 0.08, hut);
+    box(wall, 2.5, 1.35, 1.25, 0, 1.58, -0.2, hut);
+    box(dark, 0.52, 0.95, 0.06, -0.55, 1.4, 0.45, hut);
+    box(dark, 0.74, 0.62, 0.05, 0.55, 1.62, 0.44, hut);
+    box(glow, 0.6, 0.48, 0.05, 0.55, 1.62, 0.47, hut);
+    box(dark, 0.05, 0.5, 0.06, 0.55, 1.62, 0.5, hut);
+    const gable = new THREE.Shape([
+      new THREE.Vector2(-1.75, 0),
+      new THREE.Vector2(1.75, 0),
+      new THREE.Vector2(0, 1.25),
+    ]);
+    add(new THREE.ExtrudeGeometry(gable, { depth: 1.35, bevelEnabled: false }), wall, 0, 2.2, -0.9, hut).scale.set(
+      0.8,
+      0.8,
+      1,
+    );
+    for (const k of [-1, 1]) box(tile, 2.35, 0.12, 2.2, k * 0.83, 2.78, -0.15, hut).rotation.z = -k * 0.62;
+    for (let i = 0; i < 4; i++) box(wood, 0.6, 0.07, 0.24, -0.55, 0.7 - i * 0.2, 1.12 + i * 0.2, hut);
+    for (const px of [-1.35, 1.3]) {
+      add(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), pot, px, 1.04, 0.8, hut);
+      add(new THREE.IcosahedronGeometry(0.24, 1), leaf, px, 1.32, 0.8, hut);
+    }
+    box(dark, 0.08, 0.8, 0.08, 1.9, 0.4, 1.35, hut);
+    box(wash("#B5483F", "#90362F"), 0.42, 0.3, 0.3, 1.9, 0.9, 1.35, hut);
+    const lamp = new THREE.PointLight("#FFB45E", 0, 6.5, 1.5);
+    lamp.position.set(0.55, 1.7, 1.2);
+    hut.add(lamp);
+    lamps.push(lamp);
+  }
   for (const [id, [x, z]] of Object.entries(plan.at)) {
     const hut = new THREE.Group();
     hut.position.set(x + (tall ? 2.75 : 0), 0, z - (tall ? 0.35 : 2.05));
     if (tall) hut.scale.setScalar(0.92);
     scene.add(hut);
+    huts[id] = { group: hut, base: hut.scale.x, on: 0 };
+    if (id === "home") {
+      house(hut);
+      for (const [r, m, y] of [
+        [0.5, rim, 0.11],
+        [0.37, cream, 0.125],
+      ]) {
+        const o = add(new THREE.CircleGeometry(r, 30), m, x, y, z);
+        o.rotation.x = -Math.PI / 2;
+        o.castShadow = false;
+      }
+      continue;
+    }
     const roof = wash(...HOURS[id].roof, { scale: 1 });
     box(wood, 3.3, 0.3, 1.7, 0, 0.15, 0, hut);
     box(dark, 3, 2, 0.12, 0, 1.3, -0.62, hut);
@@ -424,6 +485,55 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     disc(0.5, rim, 0.11);
     disc(0.37, cream, 0.125);
   }
+  // The chosen booth: a thick white edge around its outline, drawn after the land and before the booth
+  // itself so only the outside of it shows, and a lit lamp under the roof.
+  const chalk = new THREE.MeshBasicMaterial({ color: "#FFFDF4", depthWrite: false });
+  for (const [id, h] of Object.entries(huts)) {
+    h.edge = [];
+    const parts = [];
+    h.group.traverse((o) => o.isMesh && parts.push(o));
+    for (const o of parts) {
+      o.renderOrder = 2;
+      const p = o.geometry.type === "BoxGeometry" && o.geometry.parameters;
+      if (!p) continue;
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(p.width + 0.26, p.height + 0.26, p.depth + 0.26), chalk);
+      shell.renderOrder = 1;
+      shell.visible = false;
+      o.add(shell);
+      h.edge.push(shell);
+    }
+    h.lamp = lamps[Object.keys(huts).indexOf(id)];
+    h.bulb = add(
+      new THREE.SphereGeometry(0.15, 14, 10),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color("#FFE9B0").multiplyScalar(1.6) }),
+      id === "home" ? -0.55 : 0,
+      id === "home" ? 2.05 : 2.05,
+      id === "home" ? 0.62 : 0.6,
+      h.group,
+    );
+    h.bulb.renderOrder = 3;
+    h.bulb.castShadow = h.bulb.visible = false;
+  }
+  let night = 0,
+    chosen = null;
+  const glowing = () =>
+    Object.values(huts).forEach((h) => {
+      h.lamp.intensity = night * 1.3 + h.on * 16;
+    });
+  function lift(h) {
+    h.group.position.y = h.on * 0.2;
+    h.group.scale.setScalar(h.base * (1 + h.on * 0.04));
+    h.bulb.visible = h.on > 0.3;
+    h.edge.forEach((s) => {
+      s.visible = h.on > 0.05;
+    });
+  }
+  {
+    // The signpost; its words are real text laid over the board
+    const [x, z] = plan.post;
+    box(dark, 0.16, 1.5, 0.16, x, 0.75, z);
+    box(wood, 0.5, 0.12, 0.4, x, 0.06, z);
+  }
   // Trees, kept clear of the stations, the lines and the river
   const cut = (map, x, z, w, h) => {
     const geo = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0),
@@ -446,6 +556,8 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         return o;
       }),
       ...plan.riverPoints.map(([x, z]) => [x, z, 1.35]),
+      [plan.post[0], plan.post[1] - 0.6, 2.6],
+      [plan.post[0], plan.post[1] + 1.6, 2.2],
       ...Object.values(plan.at).flatMap(([x, z]) =>
         tall
           ? [
@@ -504,6 +616,15 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     lines,
     bank,
     clouds,
+    choose(id, now) {
+      chosen = id;
+      if (!now) return;
+      for (const [k, h] of Object.entries(huts)) {
+        h.on = +(k === id);
+        lift(h);
+      }
+      glowing();
+    },
     light(l) {
       sun.position.copy(l.dir).multiplyScalar(40);
       sun.color.copy(l.sun);
@@ -512,9 +633,9 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       clouds.forEach(([m]) =>
         m.material.color.setRGB(1 - 0.62 * l.night, 1 - 0.58 * l.night, 1 - 0.42 * l.night),
       );
-      lamps.forEach((p) => {
-        p.intensity = l.glow * 1.3;
-      });
+      night = l.glow;
+      chalk.color.set("#FFFDF4").multiplyScalar(1 + l.night * 0.9); // still white after dark
+      glowing();
     },
     highlight(k) {
       for (const [id, l] of Object.entries(lines)) {
@@ -524,6 +645,13 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       }
     },
     update(t) {
+      for (const [k, h] of Object.entries(huts)) {
+        const to = +(k === chosen);
+        if (h.on === to) continue;
+        h.on = Math.abs(to - h.on) < 0.03 ? to : h.on + (to - h.on) * 0.45;
+        lift(h);
+        glowing();
+      }
       for (const [m, p] of sway) m.rotation.z = Math.sin(t * 0.8 + p) * 0.02;
       for (const [m, x, s] of clouds) m.position.x = x + Math.sin(t * s + x) * 0.7;
     },

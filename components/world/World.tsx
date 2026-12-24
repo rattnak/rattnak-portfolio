@@ -4,6 +4,7 @@
 // start.js draws the world and fills the frame in.
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Station } from "@/lib/stations";
 import "@/styles/world.css";
@@ -22,6 +23,7 @@ const QUARTERS = [
 export default function World({ stations }: { stations: Station[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     // Links from version 2 (/#work, /#work-design) now live on the list page.
@@ -29,16 +31,17 @@ export default function World({ stations }: { stations: Station[] }) {
       window.location.replace(`/work${window.location.hash}`);
       return;
     }
+    router.prefetch("/about");
     const stop = new AbortController();
     import("./start")
-      .then(({ start }) => start(root.current!, { stations, signal: stop.signal }))
+      .then(({ start }) => start(root.current!, { stations, signal: stop.signal, visit: (path: string) => router.push(path) }))
       .catch((error) => {
         if (stop.signal.aborted) return;
         console.error("The painted map could not start.", error);
         setFailed(true);
       });
     return () => stop.abort();
-  }, [stations]);
+  }, [stations, router]);
 
   return (
     <div className="world" ref={root}>
@@ -53,7 +56,21 @@ export default function World({ stations }: { stations: Station[] }) {
       </header>
       <nav id="world-nav" aria-label="Sections" />
       <div id="world-stops" />
+      <p id="world-post">Each book is one piece of work</p>
       <div id="world-books" />
+      <button id="world-prev" type="button" aria-label="Earlier books" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button id="world-next" type="button" aria-label="More books" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden>
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      <button id="world-back" type="button" hidden>
+        Back to the map
+      </button>
       <div id="world-lines" role="group" aria-label="Lines" />
       <div id="world-clock" role="group" aria-label="Time of day">
         <div id="world-dial">

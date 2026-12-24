@@ -551,7 +551,7 @@ export function buildScenery({ small }) {
   }
   for (const z of [-0.95, 0.95]) cube(iron, 90, 0.1, 0.09, 0, GROUND + 0.17, z);
 
-  // The station. On a tall screen it stands on stilts, like the houses at home, with the norry below.
+  // The station
   const station = (into = new THREE.Group());
   scene.add(station);
   const plank = wash("#C7A177", "#A57F5B", { scale: 1.1, grain: [0.5, 4, 4] }),
@@ -1005,7 +1005,7 @@ export function buildScenery({ small }) {
     m.castShadow = m.receiveShadow = false;
   }
   {
-    // Something for the empty lower shelf where there are only a few books
+    // The lower shelf holds decorations; every book stands on the upper one
     const Y = -0.02,
       Z = -3.95,
       profile = [
@@ -1047,7 +1047,7 @@ export function buildScenery({ small }) {
         });
     let p = sets.competitions.roof;
     [
-      ["#E8B64C", "#C48A2E", 1.45, 4.7],
+      ["#E8B64C", "#C48A2E", 1.3, 4.7],
       ["#C9CBC6", "#9DA3A3", 1.15, 3.3],
       ["#C98A58", "#9E6439", 1.05, 6.1],
     ].forEach(([a, b, k, x]) =>
@@ -1063,7 +1063,7 @@ export function buildScenery({ small }) {
         Math.PI / 2;
     }
     p = sets.programs.roof;
-    globe(3, 1.15, p);
+    globe(3, 0.98, p);
     const card = (x, c1, c2, c3, t) => {
       const g = new THREE.Group();
       g.position.set(x, Y + 0.5, Z);
@@ -1123,6 +1123,21 @@ export function buildScenery({ small }) {
     cutout(leafMaps[0], 7.3, Y + 0.26, Z + 0.05, 1, 0.95, 0.3).removeFromParent();
     const pl = cutout(leafMaps[0], 7.3, Y + 0.26, Z + 0.05, 1, 0.95, 0.3);
     p.add(pl);
+    const plant = (x, p) => {
+      cone(clay, 0.24, 0.18, 0.36, x, Y + 0.18, Z, p);
+      p.add(cutout(leafMaps[0], x, Y + 0.26, Z + 0.05, 1, 0.95, 0.3));
+    };
+    p = sets.projects.roof;
+    pile(2.3, ["#6F8F80", "#D3A65E", "#5C7A90"], p);
+    globe(4.4, 0.95, p);
+    plant(6, p);
+    pile(7.4, ["#B25B4A", "#D9C08D"], p, 1.05);
+    p = sets.opensource.roof;
+    plant(2, p);
+    pile(3.7, ["#4C6B71", "#C28A66", "#748B5C", "#D9C08D"], p);
+    cone(wash("#6F8F80", "#54746A"), 0.2, 0.17, 0.38, 5.5, Y + 0.19, Z + 0.1, p);
+    add(new THREE.TorusGeometry(0.12, 0.03, 7, 16), wash("#6F8F80"), 5.72, Y + 0.2, Z + 0.1, p);
+    globe(7.2, 1, p);
   }
   // Night sky and fireflies
   const dark = new THREE.Group(),
@@ -1367,10 +1382,10 @@ export function buildScenery({ small }) {
       dark.visible = l.dark > 0.5;
       hills.forEach((h) => h.material.color.copy(h.userData.color).lerp(l.fog, 0.32));
     },
-    layout(tall, d) {
-      moon.position.set(tall ? 1 : -4.4, tall ? 26.5 : 17.1, 0);
-      beside.position.x = tall ? 8.1 : 0;
-      station.position.y = tall ? 4.6 : 0;
+    layout(mid, moonAt, d) {
+      // the moon hangs clear of the words in the header
+      const far = (d + 79) / d;
+      moon.position.set(mid + moonAt * far, 2.75 + 3.19 * far, 0);
       away.value = d - 22.6;
       scene.fog.near = d + 7.4;
       scene.fog.far = d + 72;
