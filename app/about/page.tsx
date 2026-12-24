@@ -53,7 +53,7 @@ export default function AboutPage() {
 
           <div style={{ flex: "1 1 28rem", maxWidth: "40rem" }}>
             <h1 style={{ fontSize: "var(--text-3xl)", marginBottom: "1.25rem" }}>
-              I like making complicated things simpler.
+              I build software that takes the busywork off people.
             </h1>
 
             <div style={{ color: "var(--text-secondary)", lineHeight: "1.7", fontSize: "var(--text-md)" }}>
@@ -131,7 +131,7 @@ export default function AboutPage() {
             <span className="instrument-label ledger-rule-label">get in touch</span>
           </div>
 
-          <h2 className="contact-title">Let&apos;s build something simpler.</h2>
+          <h2 className="contact-title">Tell me what&apos;s slowing you down.</h2>
 
           <p style={{ fontSize: "var(--text-md)", color: "var(--text-secondary)", lineHeight: "1.6", marginBottom: "1.75rem" }}>
             Have a project in mind or want to collaborate? I&apos;m always open to discussing new
