@@ -65,7 +65,7 @@ export const PLANS = {
       education: [1.3, 9.4],
       internships: [-5.5, 9.4],
     },
-    post: [-3.6, 16.4],
+    post: [3.7, -12],
     start: [
       [1.3, 2.4],
       {

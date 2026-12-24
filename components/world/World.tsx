@@ -59,7 +59,7 @@ export default function World({ stations }: { stations: Station[] }) {
         </h1>
         <p>Software engineer</p>
       </header>
-      <nav id="world-nav" aria-label="Sections" />
+      <nav id="world-nav" aria-label="Main" />
       <div id="world-stops" />
       <p id="world-post">Each book is one piece of work</p>
       <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
@@ -76,7 +76,12 @@ export default function World({ stations }: { stations: Station[] }) {
         </svg>
       </button>
       <button id="world-back" type="button" hidden>
-        Back to the map
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M20 12H4M10 6l-6 6 6 6" />
+          </svg>
+          Back to the map
+        </span>
       </button>
       <div id="world-lines" role="group" aria-label="Lines" />
       <div id="world-clock" role="group" aria-label="Time of day">
@@ -95,6 +100,13 @@ export default function World({ stations }: { stations: Station[] }) {
       <div id="world-veil" aria-hidden>
         <p id="world-title" />
       </div>
+      <svg id="world-puffs" aria-hidden>
+        <circle />
+        <circle />
+        <circle />
+        <circle />
+        <circle />
+      </svg>
       <div id="world-cloud" aria-live="polite">
         <svg aria-hidden />
         <p />
