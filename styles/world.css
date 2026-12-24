@@ -23,6 +23,11 @@
 .world {
   color-scheme: light;
   --ink: #3a3530;
+  /* Where the name and the menu sit. Change these to move them. */
+  --head-width: 1200px; /* smaller brings the name and the menu closer together */
+  --head-top: 12px; /* smaller moves them up */
+  --menu-drop: 4px; /* how far the menu sits below the top of the name */
+  --head-side: max(4.2vw, calc((100vw - var(--head-width)) / 2));
   --soft: #6b6257;
   --paper: #fbf5e6;
   --red: #9e4238;
@@ -76,8 +81,8 @@
   }
   header {
     position: absolute;
-    left: 4.2vw;
-    top: 4.6vh;
+    left: var(--head-side);
+    top: var(--head-top);
     z-index: 3;
   }
   h1 {
@@ -98,8 +103,8 @@
   }
   nav {
     position: absolute;
-    right: 4.2vw;
-    top: 5.4vh;
+    right: var(--head-side);
+    top: calc(var(--head-top) + var(--menu-drop));
     z-index: 5;
     display: flex;
     gap: 4px 30px;
@@ -815,14 +820,11 @@
     pointer-events: none;
   }
   @media (max-width: 1200px) {
-    header {
-      top: 20px;
-    }
     header p {
       margin-top: 3px;
     }
     nav {
-      top: 16px;
+      top: calc(var(--head-top) - 2px);
       gap: 0 24px;
     }
   }
@@ -904,6 +906,9 @@
       transform-origin: 100% 100%;
     }
     &[data-view="map"] #world-clock {
+      bottom: 76px;
+    }
+    &.tall[data-view="map"] #world-clock {
       right: auto;
       left: 14px;
       bottom: 76px;
@@ -1013,6 +1018,11 @@
     .opening .leaf {
       animation: world-open 0.36s 0.36s ease-out backwards;
       transform-origin: 0 50%;
+    }
+  }
+  @media (min-width: 560px) and (max-width: 760px) and (min-height: 481px) {
+    &[data-view="station"] #world-clock {
+      bottom: 76px;
     }
   }
   @media (max-width: 760px) and (max-height: 480px) {

@@ -462,9 +462,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           walls.every((b) => x + w + 14 < b[0] || x - 14 > b[2] || y + h + 20 < b[1] || y - 14 > b[3]);
         perch = spots.find(clear) || [keep(cx - w / 2), Math.max(16, y0 - 30 - h)];
       }
-    } else if (manner === "above") perch = [keep(cx - w / 2), y0 - 54 - h];
+    } else if (manner === "above") perch = [keep(cx - w / 2), Math.max($("nav").offsetTop + 72, y0 - 54 - h)];
     else if (manner === "beside") perch = [x1 + 40, H - 18 - h];
-    else perch = [(W - w) / 2, ($("lines").offsetTop || H) - 26 - h];
+    else perch = [Math.min((W - w) / 2, W < 560 ? W : W - 124 - w), ($("lines").offsetTop || H) - 26 - h];
     const [x, y] = perch;
     if (view === "station" && manner !== "above") to = [manner === "beside" ? x1 - 4 : x0 + (x1 - x0) * 0.12, y0 + (y1 - y0) * (manner === "beside" ? 0.62 : 0.86)];
     else if (y > y0 - 10) to = [x > cx ? x1 : x0, (y0 + y1) / 2]; // it is beside or under the norry
@@ -1078,17 +1078,18 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const sky = new THREE.Group();
   sky.add(bank);
   map.scene.add(sky);
+  const THIN = 30; // how far down the clouds hang where there are no words, in pixels
   function hangClouds() {
     const name = root.querySelector("header").getBoundingClientRect(),
       links = $("nav").getBoundingClientRect(),
-      deep = (x) => {
-        // how far down the clouds must be solid at x, eased between the two blocks of text
-        const a = name.bottom + 8,
-          b = links.bottom + 2;
-        if (links.top > name.bottom - 10) return Math.max(a, b);
-        const t = Math.max(0, Math.min(1, (x - name.right - 20) / 120));
-        return a + (b - a) * t * t * (3 - 2 * t);
+      soft = Math.min(130, W * 0.07), // how gently the clouds rise and fall
+      // thin all the way across, deeper only behind the name and a little behind the links
+      under = (x, box, to) => {
+        const off = Math.max(box.left - 24 - x, x - box.right - 24, 0),
+          t = Math.max(0, 1 - off / soft);
+        return THIN + Math.max(0, to - THIN) * t * t * (3 - 2 * t);
       },
+      deep = (x) => Math.max(under(x, name, name.bottom + 6), under(x, links, links.bottom)),
       high = Math.max(name.bottom, links.bottom) + 70,
       size = Math.max(24, Math.min(46, W * 0.05));
     let seed = 7;
@@ -1318,10 +1319,16 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     camera.aspect = W / H;
     // The booth is drawn at one size: as tall as the window allows, never more than a set height, and
     // never taller because the window got narrower. Narrower windows crop the scenery at the sides.
-    const onPhone = W < 760 && !low();
+    const onPhone = W <= 760 && !low();
     // Narrower than the booth and the shiba together, the whole scene steps back a little, shiba and all.
     scale = onPhone
-      ? Math.min(66, W / 9.2) // the whole booth, from the telephone to its last post
+      ? // the whole booth, from the telephone to its last post, and never so big that the cloud on the
+        // grass or the clock would have to sit on the shiba
+        Math.min(
+          66,
+          W / 9.2,
+          Math.max((H - (W < 560 ? 364 : 258)) / 8.35, Math.min(W / 10, (H - 258) / 8.35)),
+        )
       : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600), W / 13.4);
     far = H / scale / LENS;
     const wide = (wideNow = W / scale);
@@ -1334,7 +1341,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const [mw, mh] = map.plan.size;
     high = Math.max(mw / (W / H), mh * (low() ? 1.1 : 1)) / LENS;
     mapLook.set(map.plan.look[0], 0, map.plan.look[1]);
-    root.classList.toggle("tiny", W < 760 && H < 700);
+    root.classList.toggle("tall", !!tall);
+    root.classList.toggle("tiny", W <= 760 && H < 700);
     root.style.setProperty("--beam", Math.round(root.querySelector("header").getBoundingClientRect().bottom + 10) + "px");
     if (onPhone && view === "station") {
       // the roof sits under the name; the space left over is shared between the sky and the grass
@@ -1542,7 +1550,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         phone.rotation.z = !still && $("phone").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
         const [c, d] = px(0.5, 2.95, -3.4);
         $("prev").style.transform = `translate(${c}px,${d}px) translate(-50%,-50%)`;
-        $("next").style.transform = `translate(${W - 26}px,${d}px) translate(-50%,-50%)`;
+        $("next").style.transform = `translate(${Math.min(W - 26, px(8.5, 2.95, -3.4)[0])}px,${d}px) translate(-50%,-50%)`;
       }
     }
     {
