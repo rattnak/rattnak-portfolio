@@ -57,7 +57,9 @@ export default function World({ stations }: { stations: Station[] }) {
       <nav id="world-nav" aria-label="Sections" />
       <div id="world-stops" />
       <p id="world-post">Each book is one piece of work</p>
+      <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
       <div id="world-books" />
+      <a id="world-phone" href="/about#contact" aria-label="Contact me" hidden />
       <button id="world-prev" type="button" aria-label="Earlier books" hidden>
         <svg viewBox="0 0 24 24" aria-hidden>
           <path d="M15 5l-7 7 7 7" />

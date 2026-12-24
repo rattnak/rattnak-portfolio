@@ -135,6 +135,63 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       g.font = '600 66px "Klee One", cursive';
       g.fillText(s.name, w / 2, 248);
     }));
+  const phone = new THREE.Group();
+  phone.position.set(0.45, 1.72, -1.72);
+  rack.add(phone);
+  {
+    // The telephone on the front post: the way to write to me
+    const red = drawn("#B5483F"),
+      deep = drawn("#8E3229"),
+      cream = drawn("#F6EDD4"),
+      dark = drawn("#3A3530"),
+      side = drawn("#8A6B52"),
+      line = ink(0.016);
+    const put = (g, m, x, y, z, edged = true) => {
+      const o = new THREE.Mesh(g, m);
+      o.position.set(x, y, z);
+      if (edged) o.add(new THREE.Mesh(g, line));
+      phone.add(o);
+      return o;
+    };
+    put(new THREE.BoxGeometry(0.6, 0.82, 0.22), red, 0, 0, 0);
+    put(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 30).rotateX(Math.PI / 2), cream, 0, -0.05, 0.13);
+    for (let i = 0; i < 9; i++) {
+      const a = -0.6 + i * 0.56;
+      put(
+        new THREE.CircleGeometry(0.026, 12),
+        dark,
+        Math.cos(a) * 0.135,
+        -0.05 + Math.sin(a) * 0.135,
+        0.16,
+        false,
+      );
+    }
+    put(new THREE.CircleGeometry(0.055, 18), red, 0, -0.05, 0.161, false);
+    put(new THREE.CapsuleGeometry(0.06, 0.5, 6, 14).rotateZ(Math.PI / 2), deep, 0, 0.52, 0.1);
+    for (const k of [-1, 1])
+      put(new THREE.CylinderGeometry(0.1, 0.12, 0.15, 18), deep, k * 0.3, 0.45, 0.1);
+    const cord = [
+      [-0.3, 0.4, 0.1],
+      [-0.46, 0.1, 0.14],
+      [-0.4, -0.35, 0.16],
+      [-0.2, -0.5, 0.12],
+      [-0.1, -0.4, 0.1],
+    ].map((p) => new THREE.Vector3(...p));
+    put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 40, 0.022, 8), dark, 0, 0, 0, false);
+    const words = canvasTexture(400, 130, (g, w, h) => {
+      g.fillStyle = "#F6EDD4";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#5E6F6A";
+      g.lineWidth = 8;
+      g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = "#3A3530";
+      g.textAlign = "center";
+      g.font = '600 62px "Klee One", cursive';
+      g.fillText("Contact me", w / 2, 86);
+    });
+    const tag = drawn("#fff", { map: words, dim: 0.2 });
+    put(new THREE.BoxGeometry(1.12, 0.36, 0.05), [side, side, side, side, tag, side], 0, -0.72, 0.06);
+  }
   const cart = new THREE.Group();
   seat.add(cart);
   {
@@ -225,7 +282,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // Every book stands on the upper shelf. On a phone they keep a readable width and the row slides.
   const SHELF = [1.12, 8.28],
     edge = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -SHELF[0]), new THREE.Plane(new THREE.Vector3(-1, 0, 0), SHELF[1])];
-  let slid = 0;
+  let slid = 0,
+    inPaws = null; // the book the shiba is holding
   const step = () => (slides ? 0.9 : Math.min(1.02, 6.95 / order.length)),
     room = () => Math.min(SHELF[1], right - 0.1) - SHELF[0],
     farthest = () => (slides ? Math.max(0, order.length * step() + 0.1 - room()) : 0);
@@ -252,6 +310,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     plate.uniforms.map.value = paintSign(s);
     order = s.algorithm ? shuffle(s.books, SEEDS[s.id]) : [...s.books];
     slid = 0;
+    inPaws = null;
     const w0 = step() - 0.04;
     s.books.forEach((b, i) => {
       const color = PAINTS[(i * 5 + s.id.length) % PAINTS.length],
@@ -263,6 +322,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       b.color = color;
       b.h = h;
       b.w = w;
+      b.fly = 0;
       b.mesh = new THREE.Mesh(g, [
         plain,
         plain,
@@ -304,7 +364,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   }
   function arrange(now) {
     slide(slid);
-    if (now) order.forEach((b) => b.mesh.position.set(...b.to));
+    if (now) order.forEach((b) => (b.home ??= new THREE.Vector3()).set(...b.to));
     $("books").replaceChildren(...order.map((b) => b.btn));
   }
   const rides = (b) => !line || b.lines.includes(line),
@@ -345,7 +405,15 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const cloudSize = new ResizeObserver(shape);
   cloudSize.observe($("cloud"));
   signal.addEventListener("abort", () => cloudSize.disconnect());
-  const say = (text, ...links) => {
+  // What it last said comes back after a hello.
+  let said = [""],
+    hello = false,
+    helloEnds;
+  const say = (...line) => {
+    said = line;
+    speak(...line);
+  };
+  const speak = (text, ...links) => {
     const [, p, box] = $("cloud").children;
     links = links.filter(Boolean);
     p.textContent = text;
@@ -358,6 +426,25 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         ...links.map(([t, f]) => el("button", { type: "button", textContent: t, onclick: f })),
       );
   }; // the same buttons stay put, so a click is never lost mid-sort
+  function greetBack(on, ms) {
+    clearTimeout(helloEnds);
+    if (ms) helloEnds = setTimeout(() => greetBack(false), ms);
+    if (on === hello) return;
+    hello = on;
+    if (busy || moving || open) return;
+    if (on) speak("Good luck!");
+    else speak(...said);
+  }
+  signal.addEventListener("abort", () => clearTimeout(helloEnds));
+  {
+    const n = $("shiba");
+    n.onpointerenter = (e) => e.pointerType === "mouse" && greetBack(true);
+    n.onpointerleave = (e) => e.pointerType === "mouse" && greetBack(false);
+    n.onfocus = () => n.matches(":focus-visible") && greetBack(true);
+    n.onblur = () => greetBack(false);
+    n.onclick = () => !n.matches(":hover") && !n.matches(":focus-visible") && greetBack(true, 2000);
+    n.onpointerup = (e) => e.pointerType !== "mouse" && greetBack(true, 2000);
+  }
   const second = () =>
       section.id === "opensource" ? ["by project", () => tidy("repo")] : ["A to Z", () => tidy("az")],
     first = () => ["newest first", () => tidy("newest")];
@@ -562,7 +649,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     cart.visible = v === "map";
     $("books").hidden = v === "map";
     $("stops").hidden = $("post").hidden = v !== "map";
-    $("back").hidden = v === "map";
+    $("back").hidden = $("phone").hidden = v === "map";
     if (v === "map") {
       $("lines").style.transform = "";
       $("prev").hidden = $("next").hidden = true;
@@ -770,6 +857,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   );
 
   $("back").onclick = () => go(null);
+  $("phone").onclick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    visit("/about#contact");
+  };
   $("prev").onclick = () => slide(slid - Math.max(step(), room() - step()));
   $("next").onclick = () => slide(slid + Math.max(step(), room() - step()));
   {
@@ -988,7 +1080,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     slides = upright && wide < 7.4;
     snug = !low() && wide < 12;
     // Center on the station and the norry, then keep the booth's right side in, then its front post.
-    midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.1;
+    midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.2;
     left = midX - wide / 2;
     right = midX + wide / 2;
     const [mw, mh] = map.plan.size;
@@ -1018,6 +1110,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     });
     place.layout(midX, snug ? 0.9 : W <= 1200 && !low() ? wide / 2 - 0.95 : -1.32, far);
     hangClouds();
+    // Books only need cutting off at the shelf's ends when the row slides.
+    edge[0].constant = slides ? -SHELF[0] : 1e3;
+    edge[1].constant = slides ? SHELF[1] : 1e3;
     if (section) arrange(true);
     if (map.plan) {
       // each sign's button also covers its booth, so the booth itself can be pointed at and tapped
@@ -1156,26 +1251,51 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           m = b.mesh.position,
           k = still ? 1 : 1 - Math.exp(-dt * 11),
           dull = rides(b) ? 0 : 1;
-        m.x += (b.to[0] - m.x) * k;
-        m.y += (b.to[1] - m.y) * k;
-        m.z += (b.to[2] + (up ? 0.5 : dull === 1 ? -0.35 : 0) - m.z) * k;
+        // The opened book goes from the shelf to the shiba's paws, and back when it is closed.
+        b.fly = still ? +(open === b) : Math.max(0, Math.min(1, b.fly + (open === b ? dt : -dt) * 1.7));
+        if (b.fly > 0.97 && inPaws !== b) {
+          inPaws = b;
+          shiba.hold(b.color);
+        } else if (inPaws === b && open !== b) inPaws = null;
+        b.mesh.visible = inPaws !== b;
+        const e = b.fly * b.fly * (3 - 2 * b.fly),
+          p = seat.position;
+        b.home ??= new THREE.Vector3(...b.to);
+        b.home.x += (b.to[0] - b.home.x) * k;
+        b.home.y += (b.to[1] - b.home.y) * k;
+        b.home.z += (b.to[2] + (up ? 0.5 : dull === 1 ? -0.35 : 0) - b.home.z) * k;
+        m.set(
+          mixV(b.home.x, p.x, e),
+          mixV(b.home.y, p.y + 0.4 * size, e) + Math.sin(e * Math.PI) * 0.5,
+          mixV(b.home.z, p.z + 1.5 * size, e),
+        );
+        b.mesh.scale.setScalar(mixV(1, 0.5 * size, e));
         if (Math.abs(b.mesh.material[4].uniforms.fade.value - dull) > 0.002)
           b.mesh.material.forEach((q) => {
             q.uniforms.fade.value += (dull - q.uniforms.fade.value) * k;
           });
-        const [x0, y0] = px(m.x - b.w / 2, m.y + b.h, m.z + 0.36),
-          [x1, y1] = px(m.x + b.w / 2, m.y, m.z + 0.36);
+        const [x0, y0] = px(b.home.x - b.w / 2, b.home.y + b.h, b.home.z + 0.36),
+          [x1, y1] = px(b.home.x + b.w / 2, b.home.y, b.home.z + 0.36);
         Object.assign(b.btn.style, {
           transform: `translate(${x0}px,${y0}px)`,
           width: x1 - x0 + "px",
           height: y1 - y0 + "px",
-          pointerEvents: slides && (m.x < SHELF[0] || m.x > right) ? "none" : "",
+          pointerEvents: slides && (b.home.x < SHELF[0] || b.home.x > right) ? "none" : "",
         });
       }
       {
         // the tags hang from the board the books stand on
         const [a, b] = px(slides ? SHELF[0] - 0.05 : Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
         $("lines").style.transform = `translate(${a}px,${b}px) translate(${slides ? "0" : "-50%"},0)`;
+        const [x0, y0] = px(-0.12, 2.36, -1.6),
+          [x1, y1] = px(1.02, 0.8, -1.6);
+        Object.assign($("phone").style, {
+          transform: `translate(${x0}px,${y0}px)`,
+          width: Math.max(44, x1 - x0) + "px",
+          height: y1 - y0 + "px",
+        });
+        // it rings a little when pointed at
+        phone.rotation.z = !still && $("phone").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
         const [c, d] = px(0.5, 2.95, -3.4);
         $("prev").style.transform = `translate(${c}px,${d}px) translate(-50%,-50%)`;
         $("next").style.transform = `translate(${W - 26}px,${d}px) translate(-50%,-50%)`;
@@ -1188,7 +1308,22 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       cloud.left = (snug || low() ? hx : Math.max(160, hx)) + "px";
       cloud.top = hy - (snug || low() ? 0 : 40) + "px";
     }
+    {
+      // a button the shape of the shiba, so it can be greeted by mouse, touch and keyboard
+      const s = seat.scale.x,
+        p = seat.position,
+        [x0, y0] = px(p.x - 1.05 * s, p.y + (view === "map" ? 2.75 : 3.15) * s, p.z),
+        [x1, y1] = px(p.x + 1.05 * s, p.y, p.z),
+        wide = Math.max(44, x1 - x0);
+      Object.assign($("shiba").style, {
+        transform: `translate(${(x0 + x1 - wide) / 2}px,${y0}px)`,
+        width: wide + "px",
+        height: Math.max(44, y1 - y0) + "px",
+      });
+    }
     shiba.update(dt, {
+      reading: !!inPaws,
+      happy: hello,
       target: open
         ? now - mouse.at < 900
           ? mouse
