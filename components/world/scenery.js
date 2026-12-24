@@ -416,11 +416,11 @@ export function buildScenery({ small }) {
 
   // Fields, low banks, and a flooded paddy that holds the sky
   const field = add(
-    new THREE.PlaneGeometry(220, 110),
+    new THREE.PlaneGeometry(220, 136), // reaches under the camera, so tall windows never see its edge
     wash("#8FA657", "#6F9150", { scale: 0.22, grain: [0.5, 1, 1.7], clouds: true }),
     0,
     GROUND,
-    -32,
+    -19,
   );
   field.rotation.x = -Math.PI / 2;
   field.castShadow = false;
@@ -1243,7 +1243,7 @@ export function buildScenery({ small }) {
     do {
       const near = i % 9 < 3;
       x = -22 + rnd() * 46;
-      z = near ? 2.5 + rnd() * (small ? 12 : 4.4) : -1.9 - rnd() ** 1.7 * 34;
+      z = near ? 2.5 + (small ? rnd() ** 1.4 * 24 : rnd() * 4.4) : -1.9 - rnd() ** 1.7 * 34;
     } while (
       (x > 0.1 && x < 9.4 && z < -1.8 && z > -5.3) ||
       Math.hypot(x + 0.5, z + 2.1) < 0.95 ||

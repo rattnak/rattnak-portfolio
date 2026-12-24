@@ -310,7 +310,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     edge = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -SHELF[0]), new THREE.Plane(new THREE.Vector3(-1, 0, 0), SHELF[1])];
   let slid = 0,
     inPaws = null; // the book the shiba is holding
-  const step = () => (slides ? 0.9 : Math.min(1.02, 6.95 / order.length)),
+  const step = () => (slides ? 1 : Math.min(1.02, 6.95 / order.length)),
     room = () => Math.min(SHELF[1], right - 0.1) - SHELF[0],
     farthest = () => (slides ? Math.max(0, order.length * step() + 0.1 - room()) : 0);
   function spot(i) {
@@ -407,6 +407,79 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
 
   // ---------- What the shiba says: one line at a time, like a subtitle ----------
   const low = () => innerHeight < 480 && innerWidth > innerHeight; // a phone on its side
+  // The cloud's edge is drawn to fit whatever is said. A trail of small puffs ties it to the shiba.
+  let cloudW = 0,
+    cloudH = 0,
+    spoken = "", // the layout the cloud was last placed for
+    perch = [0, 0],
+    manner = null; // at a booth: "above" the shiba, "beside" it, or "below" on the grass
+  function shape() {
+    const box = $("cloud"),
+      w = (cloudW = box.offsetWidth),
+      h = (cloudH = box.offsetHeight),
+      nx = Math.max(2, Math.round(w / 52)),
+      ny = Math.max(1, Math.round(h / 48));
+    let d = "M0 0";
+    const go = (n, x, y) => {
+      for (let i = 0; i < n; i++) {
+        const q = Math.abs(x || y) * (0.52 + 0.08 * Math.sin(i * 2.3 + n));
+        d += `a${q} ${q} 0 0 1 ${x} ${y}`;
+      }
+    };
+    go(nx, w / nx, 0);
+    go(ny, 0, h / ny);
+    go(nx, -w / nx, 0);
+    go(ny, 0, -h / ny);
+    box.firstElementChild.innerHTML = `<path d="${d}Z"/>`;
+  }
+  const cloudSize = new ResizeObserver(shape);
+  cloudSize.observe($("cloud"));
+  signal.addEventListener("abort", () => cloudSize.disconnect());
+  // Hang the cloud over the shiba when there is room, or on the grass below when there is not.
+  function hover(x0, y0, x1, y1) {
+    const cx = (x0 + x1) / 2,
+      w = cloudW,
+      h = cloudH,
+      keep = (x) => Math.max(20, Math.min(W - w - 20, x));
+    let to = [cx, y0 + (y1 - y0) * 0.06];
+    if (view === "map") {
+      const key = [w, h, W, H, Math.round(x0), Math.round(y0)].join();
+      if (ride || zoom > 0.02) perch = [keep(cx - w / 2), Math.max(16, y0 - 30 - h)];
+      else if (key !== spoken) {
+        spoken = key;
+        const walls = [...Object.values(board), $("lines"), $("clock"), $("post"), root.querySelector("header"), $("nav")].map((n) => {
+          const b = n.getBoundingClientRect(),
+            bw = Math.max(b.width, parseFloat(n.style.getPropertyValue("--booth-w")) || 0),
+            m = b.left + b.width / 2;
+          return [m - bw / 2, b.top - (parseFloat(n.style.getPropertyValue("--booth-h")) || 0), m + bw / 2, b.bottom];
+        });
+        const spots = [];
+        for (let up = 0; up <= 220; up += 10) spots.push([cx - w / 2, y0 - 30 - h - up]);
+        for (const dy of [-0.4, 0.2, 0.8]) spots.push([x1 + 32, y0 + h * dy], [x0 - 32 - w, y0 + h * dy]);
+        spots.push([x1 + 14, y1 + 22], [x0 - w - 14, y1 + 22]);
+        const clear = ([x, y]) =>
+          x > 14 && x + w < W - 14 && y > 14 && y + h < H - 14 &&
+          walls.every((b) => x + w + 14 < b[0] || x - 14 > b[2] || y + h + 20 < b[1] || y - 14 > b[3]);
+        perch = spots.find(clear) || [keep(cx - w / 2), Math.max(16, y0 - 30 - h)];
+      }
+    } else if (manner === "above") perch = [keep(cx - w / 2), y0 - 54 - h];
+    else if (manner === "beside") perch = [x1 + 40, H - 18 - h];
+    else perch = [(W - w) / 2, ($("lines").offsetTop || H) - 26 - h];
+    const [x, y] = perch;
+    if (view === "station" && manner !== "above") to = [manner === "beside" ? x1 - 4 : x0 + (x1 - x0) * 0.12, y0 + (y1 - y0) * (manner === "beside" ? 0.62 : 0.86)];
+    else if (y > y0 - 10) to = [x > cx ? x1 : x0, (y0 + y1) / 2]; // it is beside or under the norry
+    $("cloud").style.transform = `translate(${x}px,${y}px)`;
+    // from the nearest edge of the cloud to the shiba, smaller and smaller
+    const from = [Math.max(x + 18, Math.min(x + w - 18, to[0] - (manner === "below" && view === "station" ? 46 : 0))), Math.max(y - 6, Math.min(y + h + 6, to[1]))],
+      gap = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      count = Math.max(2, Math.min(5, Math.round(gap / 24)));
+    [...$("puffs").children].forEach((c, i) => {
+      const t = (i + 0.75) / (count + 0.4);
+      c.setAttribute("r", i < count ? (gap < 34 ? 5 : 9) * (1 - 0.62 * (i / count)) : 0);
+      c.setAttribute("cx", from[0] + (to[0] - from[0]) * t + Math.sin(t * Math.PI) * 6);
+      c.setAttribute("cy", from[1] + (to[1] - from[1]) * t);
+    });
+  }
   // What it last said comes back after a hello.
   let said = [""],
     hello = false,
@@ -416,7 +489,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     speak(...line);
   };
   const speak = (text, ...links) => {
-    const [p, box] = $("cloud").children;
+    const [, p, box] = $("cloud").children;
     links = links.filter(Boolean);
     p.textContent = text;
     if (box.children.length === links.length && links.every(([t], i) => box.children[i].textContent === t))
@@ -712,7 +785,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       setView("map");
       shine();
       stops();
-      $("cloud").classList.toggle("away", !!id);
       await wait(60);
       await veil(false);
     }
@@ -723,7 +795,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       root.classList.remove("moving");
       return say(line ? (tall ? `${LINES[line]} line` : `The ${LINES[line]} line. Where to?`) : where());
     }
-    $("cloud").classList.add("away");
+    say(id === "home" ? "Come on in!" : `Off to ${STATIONS.find((s) => s.id === id).name}!`);
     if (id !== here && !hurry)
       await new Promise((done) => {
         const pts = route(map.plan, here, id),
@@ -756,7 +828,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     seen.add(id);
     moving = false;
     root.classList.remove("moving");
-    $("cloud").classList.remove("away");
     greet();
   }
   function enter(id) {
@@ -907,7 +978,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     $("shade").hidden = page.hidden = false;
     page.classList.toggle("opening", fresh);
     page.focus({ preventScroll: true });
-    $("cloud").classList.add("away");
+    speak(`Here is ${b.title}.`);
   }
   function close(leaving) {
     const b = open;
@@ -920,7 +991,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       ]);
     }
     $("shade").hidden = $("page").hidden = true;
-    $("cloud").classList.remove("away");
     if (b) {
       reach(b);
       b.btn.focus({ preventScroll: true });
@@ -1199,9 +1269,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   function fitMap() {
     // the smallest screens get shorter signs: the booth above each one is part of its button
     root.classList.toggle("compact", low() || W < 700);
-    root.classList.toggle("tiny", W < 760 && H < 700);
     const legend = $("lines").getBoundingClientRect(),
-      words = $("cloud").getBoundingClientRect(),
       header = Math.max(
         root.querySelector("header").getBoundingClientRect().bottom,
         $("nav").getBoundingClientRect().bottom,
@@ -1211,8 +1279,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         l: 12,
         r: beside ? legend.left - 10 : W - 12,
         t: header + (beside ? 6 : 18),
-        // on small screens the subtitle sits in an empty corner, so the map keeps the full height
-        b: Math.min(beside ? H : legend.top, beside || (W < 760 && H < 700) ? H : words.top) - 10,
+        b: (beside ? H : legend.top) - 10,
       };
     for (let i = 0; i < 16; i++) {
       camera.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
@@ -1254,26 +1321,27 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const onPhone = W < 760 && !low();
     // Narrower than the booth and the shiba together, the whole scene steps back a little, shiba and all.
     scale = onPhone
-      ? Math.min(66, H / 11)
-      : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600), Math.max(W / 13.4, 66));
+      ? Math.min(66, W / 9.2) // the whole booth, from the telephone to its last post
+      : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600), W / 13.4);
     far = H / scale / LENS;
     const wide = (wideNow = W / scale);
     strip = onPhone;
-    slides = onPhone && wide < 8.9;
-    snug = !low() && wide < 11;
+    slides = snug = onPhone;
     // Center on the station and the norry, then keep the booth's right side in, then its front post.
-    midX = wide > 14.6 ? 1.55 : wide > 8.95 ? 8.85 - wide / 2 : wide / 2 - 0.2;
+    midX = wide > 14.6 ? 1.55 : onPhone ? 4.3 : 8.85 - wide / 2;
     left = midX - wide / 2;
     right = midX + wide / 2;
     const [mw, mh] = map.plan.size;
     high = Math.max(mw / (W / H), mh * (low() ? 1.1 : 1)) / LENS;
     mapLook.set(map.plan.look[0], 0, map.plan.look[1]);
+    root.classList.toggle("tiny", W < 760 && H < 700);
+    root.style.setProperty("--beam", Math.round(root.querySelector("header").getBoundingClientRect().bottom + 10) + "px");
     if (onPhone && view === "station") {
-      // the sign sits just under the links; what is left goes to the grass and the shiba's cloud
-      const top = 146 + Math.max(0, H - 640) * 0.22;
+      // the roof sits under the name; the space left over is shared between the sky and the grass
+      const top = 84 + 1.15 * scale + Math.max(0, H - 390 - 7 * scale) * 0.4;
       camera.setViewOffset(W, H, 0, H / 2 - (5.3 - AIM) * scale - top, W, H);
     } else camera.clearViewOffset();
-    board0.position.x = slides ? 1.75 : Math.min(4.7, right - 1.5);
+    board0.position.x = 4.7;
     camera.updateProjectionMatrix();
     if (view === "map") fitMap();
     const hh = (high * 0.7 * LENS) / 2,
@@ -1305,6 +1373,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const k = Math.min(1, sheet / Math.max(W, H));
     brush.resize(Math.round(W * k), Math.round(H * k));
     painted = -1e9;
+    manner = null;
+    spoken = "";
   }
   on("resize", resize);
   // The lines can wrap or change after the first drawing, which changes the room the map has.
@@ -1403,11 +1473,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         if (roll < 0.012) roll = 0;
         every = 0;
       }
-      const size = snug ? 0.72 : Math.min(1, wideNow / 12.6),
-        sx = (snug ? Math.min(right, 8.6) - 1.8 * size : Math.max(-2.75, left + 1.75 * size)) - roll * 9;
+      const size = snug ? 0.95 : Math.min(1, wideNow / 12.6),
+        sx = (snug ? 7.3 : Math.max(-3.5, left + 1.75 * size)) - roll * 9;
       seat.position.set(
         sx,
-        (size - 1) * 0.83 + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
+        (size - 1) * 0.83 - (snug ? 0.95 : 0) + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
         snug ? 0.2 : 0,
       );
       seat.rotation.set(0, 0, 0);
@@ -1463,6 +1533,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           width: Math.max(44, x1 - x0) + "px",
           height: y1 - y0 + "px",
         });
+        // the way back to the map: a board on a pole, standing in the grass beside the booth
+        const [sa, sb] = strip ? px(0.95, -0.35, 0) : px(-0.95, 2.75, -1.2),
+          [, sc] = px(0, strip ? -2.3 : -0.15, -1.2);
+        $("back").style.transform = `translate(${sa}px,${sb}px) translate(-50%,0)`;
+        $("back").style.height = sc - sb + "px";
         // it rings a little when pointed at
         phone.rotation.z = !still && $("phone").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
         const [c, d] = px(0.5, 2.95, -3.4);
@@ -1482,6 +1557,21 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         width: wide + "px",
         height: Math.max(44, y1 - y0) + "px",
       });
+      if (view === "station" && !manner) {
+        // room over its head: under the beam, and left of the booth's roof
+        const roofLeft = px(-0.9, 5, 0)[0],
+          sky = y0 - root.querySelector("header").getBoundingClientRect().bottom,
+          dogRight = x1 + roll * 9 * scale;
+        manner = strip ? "below" : !low() && sky > 186 ? "above" : "beside";
+        const wide =
+          manner === "below"
+            ? W - 40
+            : manner === "above"
+              ? Math.max(190, Math.min(270, roofLeft - 40))
+              : Math.min(560, $("clock").getBoundingClientRect().left - dogRight - 76);
+        $("cloud").style.maxWidth = wide + "px";
+      } else if (view === "map" && !spoken) $("cloud").style.maxWidth = Math.min(230, W * 0.5) + "px";
+      hover(x0, y0, x1, y1);
     }
     shiba.update(dt, {
       reading: !!inPaws,
