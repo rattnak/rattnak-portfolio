@@ -14,11 +14,11 @@ export const PLANS = {
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      home: [-9.2, 6.6],
-      education: [-3.7, 6.6],
-      internships: [1.7, 6.6],
+      home: [-9.2, 8.7],
+      education: [-3.7, 8.7],
+      internships: [1.7, 8.7],
     },
-    post: [7.4, 7.4],
+    post: [7.6, 8.6],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
@@ -27,8 +27,8 @@ export const PLANS = {
       "home-education": [],
       "education-internships": [],
       "internships-projects": [
-        [2.9, 6.6],
-        [4.4, 4.9],
+        [2.9, 8.7],
+        [4.4, 7],
       ],
     },
     lines: {
@@ -46,9 +46,9 @@ export const PLANS = {
         [4.4, -1.4 + G],
       ],
       story: [
-        [-9.2, 6.6],
-        [2.9, 6.6],
-        [4.4, 4.9],
+        [-9.2, 8.7],
+        [2.9, 8.7],
+        [4.4, 7],
         [4.4, -1.4 + G],
       ],
     },
@@ -57,15 +57,15 @@ export const PLANS = {
     size: [13.4, 31],
     look: [0, 1.6],
     at: {
-      programs: [-5.5, -10.2],
-      competitions: [-5.5, -4.1],
+      programs: [-5.5, -13.9],
+      competitions: [-5.5, -5.5],
       projects: [-5.5, 2],
-      opensource: [1.3, -3.4],
-      home: [1.3, 13],
-      education: [1.3, 8],
-      internships: [-5.5, 8],
+      opensource: [1.3, -4.4],
+      home: [1.3, 17],
+      education: [1.3, 9.4],
+      internships: [-5.5, 9.4],
     },
-    post: [-3.6, 14.2],
+    post: [-3.6, 16.4],
     start: [
       [1.3, 2.4],
       {
@@ -89,23 +89,23 @@ export const PLANS = {
     },
     lines: {
       develop: [
-        [-5.5 + G, -10.2],
+        [-5.5 + G, -13.9],
         [-5.5 + G, 5],
         [1.3, 5],
-        [1.3, -3.4],
+        [1.3, -4.4],
       ],
       design: [
-        [-5.5, -10.2],
+        [-5.5, -13.9],
         [-5.5, 2],
       ],
       leadership: [
-        [-5.5 - G, -10.2],
+        [-5.5 - G, -13.9],
         [-5.5 - G, 2],
       ],
       story: [
-        [1.3, 13],
-        [1.3, 8],
-        [-5.5, 8],
+        [1.3, 17],
+        [1.3, 9.4],
+        [-5.5, 9.4],
         [-5.5, 2],
       ],
     },
@@ -354,7 +354,11 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     W,
     H,
   );
-  const ground = add(new THREE.PlaneGeometry(W, H), land);
+  // The fields go on, mirrored, past every side of the painting, so no window is wide enough to see an edge.
+  land.map.wrapS = land.map.wrapT = THREE.MirroredRepeatWrapping;
+  land.map.repeat.set(3, 3);
+  land.map.offset.set(-1, -1);
+  const ground = add(new THREE.PlaneGeometry(W * 3, H * 3), land);
   ground.rotation.x = -Math.PI / 2;
   ground.castShadow = false;
 
@@ -574,7 +578,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     put = [];
   for (let tries = 0; tries < 900 && put.length < (tall ? 34 : 52); tries++) {
     const x = (rnd() - 0.5) * (plan.size[0] + 5),
-      z = (rnd() - 0.5) * (tall ? 32 : 25),
+      z = (rnd() - 0.5) * (tall ? 40 : 28),
       palm = rnd() < 0.4;
     if (
       walls.some(

@@ -27,7 +27,8 @@ export default function World({ stations }: { stations: Station[] }) {
 
   useEffect(() => {
     // Links from version 2 (/#work, /#work-design) now live on the list page.
-    if (window.location.hash.startsWith("#work")) {
+    // Only those: /#work-experience is a booth.
+    if (/^#work(-(all|develop|design|opensource|leadership))?$/.test(window.location.hash)) {
       window.location.replace(`/work${window.location.hash}`);
       return;
     }
@@ -51,7 +52,11 @@ export default function World({ stations }: { stations: Station[] }) {
         aria-label="A painted countryside with small wooden stations joined by colored lines, and a shiba in glasses riding a bamboo cart between them"
       />
       <header>
-        <h1>Chanrattnak Mong</h1>
+        <h1>
+          <a id="world-name" href="/">
+            Chanrattnak Mong
+          </a>
+        </h1>
         <p>Software engineer</p>
       </header>
       <nav id="world-nav" aria-label="Sections" />
