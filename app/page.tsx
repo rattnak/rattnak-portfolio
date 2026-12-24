@@ -7,7 +7,7 @@ import { getStations } from "@/lib/stations";
 export const revalidate = 60;
 
 const description =
-  "Chanrattnak Mong, a software engineer from Battambang, now in Boston. Ride a small painted railway through her projects, competitions, programs, and open source work.";
+  "Chanrattnak Mong, a software engineer. Ride a small painted railway through her projects, competitions, programs, and open source work.";
 
 export const metadata = {
   description,
