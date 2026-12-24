@@ -55,6 +55,9 @@ export const metadata = {
     index: true,
     follow: true,
   },
+  other: {
+    "bundle-code": process.env.NEXT_PUBLIC_BUNDLE_CODE ?? "",
+  },
 };
 
 const personJsonLd = {
