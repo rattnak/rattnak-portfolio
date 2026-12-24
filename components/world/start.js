@@ -99,6 +99,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   shiba.dog.rotation.y = 0.16;
   let snug = false, // a narrow window: the shiba parks in front of the booth
     strip = false, // a phone held upright: the line tags sit in a row above the subtitle
+    boards = false, // the map has room for the three filter boards beside the road
     slides = false, // a phone: the books slide along the shelf
     left = 0,
     right = 0,
@@ -198,6 +199,17 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     });
     const tag = drawn("#fff", { map: words, dim: 0.2 });
     put(new THREE.BoxGeometry(1.12, 0.36, 0.05), [side, side, side, side, tag, side], 0, -0.72, 0.06);
+  }
+  // The same telephone, on the little table beside the road
+  const deskPhones = {};
+  function furnish() {
+    if (deskPhones[tall]) return;
+    const p = (deskPhones[tall] = phone.clone());
+    p.remove(p.children.at(-1)); // the paper note there is real text
+    p.position.set(0, 1.95, 0);
+    p.rotation.set(-0.25, 0, 0);
+    p.scale.setScalar(1.75);
+    map.desk.add(p);
   }
   const cart = new THREE.Group();
   seat.add(cart);
@@ -447,7 +459,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       if (ride || zoom > 0.02) perch = [keep(cx - w / 2), Math.max(16, y0 - 30 - h)];
       else if (key !== spoken) {
         spoken = key;
-        const walls = [...Object.values(board), $("lines"), $("clock"), $("post"), root.querySelector("header"), $("nav")].map((n) => {
+        const walls = [...Object.values(board), $("lines"), $("clock"), $("post"), $("desk"), root.querySelector("header"), $("nav")].map((n) => {
           const b = n.getBoundingClientRect(),
             bw = Math.max(b.width, parseFloat(n.style.getPropertyValue("--booth-w")) || 0),
             m = b.left + b.width / 2;
@@ -462,7 +474,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           walls.every((b) => x + w + 14 < b[0] || x - 14 > b[2] || y + h + 20 < b[1] || y - 14 > b[3]);
         perch = spots.find(clear) || [keep(cx - w / 2), Math.max(16, y0 - 30 - h)];
       }
-    } else if (manner === "above") perch = [keep(cx - w / 2), Math.max($("nav").offsetTop + 72, y0 - 54 - h)];
+    } else if (manner === "above") {
+      // clear of the tip of the wooden arrow
+      const tip = px(-0.95, 3.5, -2.1)[0] - 84;
+      perch = [Math.max(20, Math.min(cx - w / 2, tip - w)), Math.max(root.querySelector("header").getBoundingClientRect().bottom + 24, y0 - (W < 1100 ? 72 : 54) - h)];
+    }
     else if (manner === "beside") perch = [x1 + 40, H - 18 - h];
     else perch = [Math.min((W - w) / 2, W < 560 ? W : W - 124 - w), ($("lines").offsetTop || H) - 26 - h];
     const [x, y] = perch;
@@ -645,6 +661,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     $("lines").replaceChildren(
       ...keys.map((k) => {
         const n = el("button", { type: "button", onclick: () => choose(k) }, swatch(k), LINES[k]);
+        n.dataset.line = k;
         n.setAttribute("aria-pressed", line === k);
         return n;
       }),
@@ -1025,7 +1042,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
 
   $("back").onclick = () => go(null);
   $("name").onclick = toMap;
-  $("phone").onclick = (e) => {
+  $("desk").onclick = $("phone").onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     visit("/about#contact");
@@ -1078,18 +1095,34 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const sky = new THREE.Group();
   sky.add(bank);
   map.scene.add(sky);
-  const THIN = 30; // how far down the clouds hang where there are no words, in pixels
+  const THIN = 20; // about how far down the clouds hang where there are no words, in pixels
   function hangClouds() {
     const name = root.querySelector("header").getBoundingClientRect(),
       links = $("nav").getBoundingClientRect(),
       soft = Math.min(130, W * 0.07), // how gently the clouds rise and fall
-      // thin all the way across, deeper only behind the name and a little behind the links
+      // an uneven edge: thin where there are no words, a little deeper behind the one line of links,
+      // deepest behind the two lines of the name
+      wave = (x) => THIN + 9 * Math.sin(x * 0.0113 + 1.3) + 6 * Math.sin(x * 0.031 + 4),
       under = (x, box, to) => {
-        const off = Math.max(box.left - 24 - x, x - box.right - 24, 0),
+        const off = Math.max(box.left - 16 - x, x - box.right - 16, 0),
           t = Math.max(0, 1 - off / soft);
-        return THIN + Math.max(0, to - THIN) * t * t * (3 - 2 * t);
+        return Math.max(0, to - THIN) * t * t * (3 - 2 * t);
       },
-      deep = (x) => Math.max(under(x, name, name.bottom + 6), under(x, links, links.bottom)),
+      // the clouds stop above every roof
+      roofs =
+        view === "map"
+          ? Object.keys(board).map((id) => {
+              const [x, z] = map.plan.at[id],
+                hx = x + (tall ? 2.75 : 0),
+                hz = z - (tall ? 0.35 : 2.05);
+              return [px(hx - 2.6, 3, hz - 1.6), px(hx + 2.6, 3, hz - 1.6)];
+            })
+          : [],
+      deep = (x) => {
+        const words = Math.max(under(x, name, name.bottom + 4), under(x, links, links.bottom - 9)),
+          y = wave(x) + words;
+        return roofs.reduce((d, [a, b]) => (x > a[0] - 30 && x < b[0] + 30 ? Math.min(d, a[1] - 16) : d), y);
+      },
       high = Math.max(name.bottom, links.bottom) + 70,
       size = Math.max(24, Math.min(46, W * 0.05));
     let seed = 7;
@@ -1242,6 +1275,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   hangVeil();
   // The window was turned or stretched: change to the map drawn for its shape. Both are kept once drawn.
   const maps = { [tall]: [map, veilClouds] };
+  furnish();
   function turnMap() {
     const before = where();
     tall = upright();
@@ -1252,6 +1286,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       maps[tall] = [map, veilClouds];
     }
     map.scene.add(sky);
+    furnish();
     map.choose(null, true);
     map.highlight(line);
     if (light.to) map.light(light);
@@ -1270,6 +1305,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   function fitMap() {
     // the smallest screens get shorter signs: the booth above each one is part of its button
     root.classList.toggle("compact", low() || W < 700);
+    const pole = map.plan.boards,
+      desk = map.plan.desk;
     const legend = $("lines").getBoundingClientRect(),
       header = Math.max(
         root.querySelector("header").getBoundingClientRect().bottom,
@@ -1280,7 +1317,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         l: 12,
         r: beside ? legend.left - 10 : W - 12,
         t: header + (beside ? 6 : 18),
-        b: (beside ? H : legend.top) - 10,
+        b: (beside || boards ? H - 8 : legend.top) - 10,
       };
     for (let i = 0; i < 16; i++) {
       camera.position.set(mapLook.x, high * Math.sin(PITCH), mapLook.z + high * Math.cos(PITCH));
@@ -1304,8 +1341,16 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         hold(a - n.offsetWidth / 2, b, a + n.offsetWidth / 2, b + n.offsetHeight);
       }
       const post = $("post"),
-        [a, b] = px(map.plan.post[0], 1.45, map.plan.post[1] + 0.1);
-      hold(a - post.offsetWidth / 2, b - post.offsetHeight / 2, a + post.offsetWidth / 2, b + post.offsetHeight / 2);
+        [a, b] = px(map.plan.post[0], 1, map.plan.post[1] + 0.1);
+      hold(a - post.offsetWidth / 2, b - post.offsetHeight, a + post.offsetWidth / 2, b);
+      if (boards) {
+        const [c, d] = px(pole[0], 1, pole[1] + 0.1);
+        hold(c - $("lines").offsetWidth / 2, d - 150, c + $("lines").offsetWidth / 2, d);
+      }
+      if (!$("desk").hidden) {
+        hold(...px(desk[0] - 1.1, 3.4, desk[1]));
+        hold(...px(desk[0] + 1.1, 0, desk[1] + 0.6));
+      }
       const unit = H / (high * LENS);
       mapLook.x += ((all.l + all.r) / 2 - (box.l + box.r) / 2) / unit;
       mapLook.z += ((all.t + all.b) / 2 - (box.t + box.b) / 2) / (unit * Math.sin(PITCH));
@@ -1343,7 +1388,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     mapLook.set(map.plan.look[0], 0, map.plan.look[1]);
     root.classList.toggle("tall", !!tall);
     root.classList.toggle("tiny", W <= 760 && H < 700);
-    root.style.setProperty("--beam", Math.round(root.querySelector("header").getBoundingClientRect().bottom + 10) + "px");
     if (onPhone && view === "station") {
       // the roof sits under the name; the space left over is shared between the sky and the grass
       const top = 84 + 1.15 * scale + Math.max(0, H - 390 - 7 * scale) * 0.4;
@@ -1351,6 +1395,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     } else camera.clearViewOffset();
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
+    boards = view === "map" && !tall && W > 760 && !low();
+    root.classList.toggle("boards", boards);
+    map.boards.visible = boards;
+    map.desk.visible = view === "map" && (boards || (tall && H >= 700));
+    $("desk").hidden = !map.desk.visible;
+    if (!boards && view === "map") $("lines").style.transform = "";
     if (view === "map") fitMap();
     const hh = (high * 0.7 * LENS) / 2,
       hw = (hh * W) / H;
@@ -1469,8 +1519,24 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         board[id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
       }
       {
-        const [a, b] = px(map.plan.post[0], 1.45, map.plan.post[1] + 0.1);
-        $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-50%)`;
+        const [a, b] = px(map.plan.post[0], 1, map.plan.post[1] + 0.1);
+        $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-100%)`;
+        if (boards) {
+          const [c, d] = px(map.plan.boards[0], 1, map.plan.boards[1] + 0.1);
+          $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
+        }
+        if (!$("desk").hidden) {
+          const [x, z] = map.plan.desk,
+            [x0, y0] = px(x - 1.1, 3.4, z),
+            [x1, y1] = px(x + 1.1, 0, z + 0.6);
+          Object.assign($("desk").style, {
+            transform: `translate(${x0}px,${y0}px)`,
+            width: Math.max(44, x1 - x0) + "px",
+            height: Math.max(44, y1 - y0) + "px",
+          });
+          deskPhones[tall].rotation.z =
+            !still && $("desk").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.05 : 0;
+        }
       }
     } else {
       camera.position.set(midX + drift.x * 0.5, EYE - drift.y * 0.25, far);
@@ -1542,8 +1608,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           height: y1 - y0 + "px",
         });
         // the way back to the map: a board on a pole, standing in the grass beside the booth
-        const [sa, sb] = strip ? px(0.95, -0.35, 0) : px(-0.95, 2.75, -1.2),
-          [, sc] = px(0, strip ? -2.3 : -0.15, -1.2);
+        // (on an upright phone the booth fills the width, so it stands in front of it)
+        const [sa, sb] = strip ? px(0.95, -0.35, 0) : px(-0.95, 3.85, -2.1),
+          [, sc] = px(0, strip ? -2.5 : -1.05, strip ? -1.2 : -2.1);
         $("back").style.transform = `translate(${sa}px,${sb}px) translate(-50%,0)`;
         $("back").style.height = sc - sb + "px";
         // it rings a little when pointed at
@@ -1566,7 +1633,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         height: Math.max(44, y1 - y0) + "px",
       });
       if (view === "station" && !manner) {
-        // room over its head: under the beam, and left of the booth's roof
+        // room over its head: under the name, and left of the booth's roof
         const roofLeft = px(-0.9, 5, 0)[0],
           sky = y0 - root.querySelector("header").getBoundingClientRect().bottom,
           dogRight = x1 + roll * 9 * scale;

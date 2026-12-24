@@ -18,7 +18,10 @@ export const PLANS = {
       education: [-3.7, 8.7],
       internships: [1.7, 8.7],
     },
-    post: [7.6, 8.6],
+    // beside the road: the book sign, the boards that filter, and the table with the telephone
+    post: [6.35, 9.6],
+    boards: [10.9, 7.4],
+    desk: [5.9, 12.6],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
@@ -66,6 +69,7 @@ export const PLANS = {
       internships: [-5.5, 9.4],
     },
     post: [3.7, -12],
+    desk: [-1.4, 15],
     start: [
       [1.3, 2.4],
       {
@@ -535,8 +539,24 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   {
     // The signpost; its words are real text laid over the board
     const [x, z] = plan.post;
-    box(dark, 0.16, 1.5, 0.16, x, 0.75, z);
+    box(dark, 0.18, 2.4, 0.18, x, 1.2, z);
     box(wood, 0.5, 0.12, 0.4, x, 0.06, z);
+  }
+  // The pole for the three boards, and the small table for the telephone
+  const boards = new THREE.Group(),
+    desk = new THREE.Group();
+  scene.add(boards, desk);
+  if (plan.boards) {
+    const [x, z] = plan.boards;
+    box(dark, 0.2, 3.2, 0.2, x, 1.6, z, boards);
+    box(wood, 0.6, 0.14, 0.5, x, 0.07, z, boards);
+  }
+  {
+    const [x, z] = plan.desk;
+    desk.position.set(x, 0, z);
+    box(wood, 2, 0.14, 1.15, 0, 1.15, 0, desk);
+    box(dark, 1.8, 0.24, 0.95, 0, 0.98, 0, desk);
+    for (const a of [-0.85, 0.85]) for (const b of [-0.42, 0.42]) box(dark, 0.14, 1.1, 0.14, a, 0.55, b, desk);
   }
   // Trees, kept clear of the stations, the lines and the river
   const cut = (map, x, z, w, h) => {
@@ -562,6 +582,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       ...plan.riverPoints.map(([x, z]) => [x, z, 1.35]),
       [plan.post[0], plan.post[1] - 0.6, 2.6],
       [plan.post[0], plan.post[1] + 1.6, 2.2],
+      ...[plan.boards, plan.desk].filter(Boolean).flatMap(([x, z]) => [
+        [x, z - 1.2, 2.4],
+        [x, z + 1.4, 2.2],
+      ]),
       ...Object.values(plan.at).flatMap(([x, z]) =>
         tall
           ? [
@@ -620,6 +644,8 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     lines,
     bank,
     clouds,
+    boards,
+    desk,
     choose(id, now) {
       chosen = id;
       if (!now) return;

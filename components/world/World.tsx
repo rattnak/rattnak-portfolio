@@ -62,6 +62,9 @@ export default function World({ stations }: { stations: Station[] }) {
       <nav id="world-nav" aria-label="Main" />
       <div id="world-stops" />
       <p id="world-post">Each book is one piece of work</p>
+      <a id="world-desk" href="/about#contact" hidden>
+        <span>Contact me</span>
+      </a>
       <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
       <div id="world-books" />
       <a id="world-phone" href="/about#contact" aria-label="Contact me" hidden />
@@ -77,10 +80,9 @@ export default function World({ stations }: { stations: Station[] }) {
       </button>
       <button id="world-back" type="button" hidden>
         <span>
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M20 12H4M10 6l-6 6 6 6" />
-          </svg>
-          Back to the map
+          Back to
+          <br />
+          the map
         </span>
       </button>
       <div id="world-lines" role="group" aria-label="Lines" />
