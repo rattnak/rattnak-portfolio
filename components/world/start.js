@@ -97,10 +97,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const rack = new THREE.Group();
   front.add(rack);
   shiba.dog.rotation.y = 0.16;
-  let snug = false, // a narrow window: the shiba parks in front of the booth
-    strip = false, // a phone held upright: the line tags sit in a row above the subtitle
+  let snug = false, // an upright phone: the shiba parks in front of the booth
+    strip = false, // a phone held upright
     boards = false, // the map has room for the three filter boards beside the road
     slides = false, // a phone: the books slide along the shelf
+    field = null, // an upright phone at a booth: where the norry and the mailbox stand in the field in front
     left = 0,
     right = 0,
     wideNow = 0, // how much of the booth scene fits across, in its own units
@@ -186,6 +187,10 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     });
     put(new THREE.PlaneGeometry(0.9, 0.252), drawn("#fff", { map: words }), 0, 0.11, 0.206, false);
   }
+  // On an upright phone it stands on a post of its own, in the field
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.5, 0.13).translate(0, -0.8, 0), drawn("#8A6B52"));
+  pole.add(new THREE.Mesh(pole.geometry, ink(0.014)));
+  rack.add(pole);
   // The same mailbox, on a post beside the house
   const mapBoxes = {};
   function furnish() {
@@ -465,13 +470,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       perch = [Math.max(20, Math.min(cx - w / 2, tip - w)), Math.max(root.querySelector("header").getBoundingClientRect().bottom + 24, y0 - (W < 1100 ? 72 : 54) - h)];
     }
     else if (manner === "beside") perch = [x1 + 40, H - 18 - h];
-    else perch = [Math.min((W - w) / 2, W < 560 ? W : W - 124 - w), ($("lines").offsetTop || H) - 26 - h];
+    else perch = [(W - w) / 2, H - 26 - h];
     const [x, y] = perch;
-    if (view === "station" && manner !== "above") to = [manner === "beside" ? x1 - 4 : x0 + (x1 - x0) * 0.12, y0 + (y1 - y0) * (manner === "beside" ? 0.62 : 0.86)];
+    if (view === "station" && manner !== "above") to = manner === "beside" ? [x1 - 4, y0 + (y1 - y0) * 0.62] : [x1 - (x1 - x0) * 0.1, y1 + 8];
     else if (y > y0 - 10) to = [x > cx ? x1 : x0, (y0 + y1) / 2]; // it is beside or under the norry
     $("cloud").style.transform = `translate(${x}px,${y}px)`;
     // from the nearest edge of the cloud to the shiba, smaller and smaller
-    const from = [Math.max(x + 18, Math.min(x + w - 18, to[0] - (manner === "below" && view === "station" ? 46 : 0))), Math.max(y - 6, Math.min(y + h + 6, to[1]))],
+    const from = [Math.max(x + 18, Math.min(x + w - 18, to[0] + (manner === "below" && view === "station" ? 30 : 0))), Math.max(y - 6, Math.min(y + h + 6, to[1]))],
       gap = Math.hypot(to[0] - from[0], to[1] - from[1]),
       count = Math.max(2, Math.min(5, Math.round(gap / 24)));
     [...$("puffs").children].forEach((c, i) => {
@@ -1230,7 +1235,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     });
   const drift = new THREE.Vector2();
   const PITCH = 0.74;
-  const EYE = 2.75,
+  const ABOVE = 140, // on an upright phone: the name, the menu and the clock
+    BELOW = 132, // and the cloud
+    EYE = 2.75,
     AIM = 2.62;
   let far = 0,
     midX = 0,
@@ -1463,22 +1470,17 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     // The booth is drawn at one size: as tall as the window allows, never more than a set height, and
     // never taller because the window got narrower. Narrower windows crop the scenery at the sides.
     const onPhone = W <= 760 && !low();
-    // Narrower than the booth and the shiba together, the whole scene steps back a little, shiba and all.
+    // An upright phone looks at the shelf from close by. Above the roof there is room for the clock and the
+    // way back, below the booth for the norry, and under that for the cloud.
     scale = onPhone
-      ? // the whole booth, from the telephone to its last post, and never so big that the cloud on the
-        // grass or the clock would have to sit on the shiba
-        Math.min(
-          66,
-          W / 9.2,
-          Math.max((H - (W < 560 ? 364 : 258)) / 8.35, Math.min(W / 10, (H - 258) / 8.35)),
-        )
+      ? Math.min(72, W / 7.4, (H - ABOVE - BELOW) / 8.25)
       : Math.min(H / (22.6 * LENS), 90 * Math.max(1, W / 1600), W / 13.4);
     far = H / scale / LENS;
     const wide = (wideNow = W / scale);
     strip = onPhone;
     slides = snug = onPhone;
     // Center on the station and the norry, then keep the booth's right side in, then its front post.
-    midX = wide > 14.6 ? 1.55 : onPhone ? 4.3 : 8.85 - wide / 2;
+    midX = wide > 14.6 ? 1.55 : onPhone ? 4.7 : 8.85 - wide / 2;
     left = midX - wide / 2;
     right = midX + wide / 2;
     const [mw, mh] = map.plan.size;
@@ -1487,10 +1489,36 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     root.classList.toggle("tall", !!tall);
     root.classList.toggle("tiny", W <= 760 && H < 700);
     if (onPhone && view === "station") {
-      // the roof sits under the name; the space left over is shared between the sky and the grass
-      const top = 84 + 1.15 * scale + Math.max(0, H - 390 - 7 * scale) * 0.4;
+      const spare = H - ABOVE - BELOW - 6.95 * scale, // between the booth and the cloud
+        drop = Math.max(1.3, Math.min(2.8, spare / scale)), // how far below the booth the track runs, in units
+        top = ABOVE + 0.65 * scale + Math.max(0, spare - drop * scale) * 0.35,
+        z = (far * drop) / (EYE - place.GROUND + drop),
+        near = far / (far - z), // things this close look this much bigger
+        broad = Math.min(Math.max(130, Math.min(230, W * 0.42)), ((drop + 3) * scale - 88) / 0.93),
+        size = broad / (3.4 * near * scale);
+      field = {
+        z,
+        size,
+        x: midX + (broad / 2 + W * 0.035 - W / 2) / (near * scale),
+        box: { x: midX + (W / 2 - 24 - W * 0.09) / (near * scale), size: Math.max(54, W * 0.17) / (1.1 * near * scale), up: drop < 2 ? 1.05 : 1.5 },
+      };
+      place.lay(z, size);
       camera.setViewOffset(W, H, 0, H / 2 - (5.3 - AIM) * scale - top, W, H);
-    } else camera.clearViewOffset();
+    } else {
+      field = null;
+      place.lay(0, 1);
+      camera.clearViewOffset();
+    }
+    {
+      const m = field?.box;
+      pole.visible = !!field;
+      mailbox.scale.setScalar(m ? m.size : 1);
+      if (m) mailbox.position.set(m.x, place.GROUND + m.up * m.size, field.z);
+      else mailbox.position.set(0.45, 1.72, -1.72);
+      pole.position.copy(mailbox.position);
+      pole.scale.copy(mailbox.scale);
+      if (m) pole.scale.y *= m.up / 1.5;
+    }
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
     boards = view === "map" && !low();
@@ -1654,12 +1682,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         if (roll < 0.012) roll = 0;
         every = 0;
       }
-      const size = snug ? 0.95 : Math.min(1, wideNow / 12.6),
-        sx = (snug ? 7.3 : Math.max(-3.5, left + 1.75 * size)) - roll * 9;
+      const size = field ? field.size : Math.min(1, wideNow / 12.6),
+        sx = (field ? field.x : Math.max(-3.5, left + 1.75 * size)) - roll * 9;
       seat.position.set(
         sx,
-        (size - 1) * 0.83 - (snug ? 0.95 : 0) + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
-        snug ? 0.2 : 0,
+        (field ? place.GROUND + (0.83 + 0.22) * size : (size - 1) * 0.83) + Math.abs(Math.sin(sx * 5)) * 0.03 * Math.min(1, roll * 5),
+        field ? field.z : 0,
       );
       seat.rotation.set(0, 0, 0);
       seat.scale.setScalar(size);
@@ -1706,12 +1734,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       {
         // the tags hang from the board the books stand on
         const [a, b] = px(Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
-        // (on a phone from the left end of the shelf, so the shiba does not sit in front of them)
-        $("lines").style.transform = strip
-          ? `translate(${px(1.08, 1.9, -3.42)[0]}px,${b + 6}px)`
-          : `translate(${a}px,${b + 6}px) translate(-50%,0)`;
-        const [x0, y0] = px(-0.12, 2.36, -1.6),
-          [x1, y1] = px(1.02, 0.8, -1.6);
+        $("lines").style.transform = `translate(${a}px,${b + 6}px) translate(-50%,0)`;
+        const { x: mx, y: my, z: mz } = mailbox.position,
+          ms = mailbox.scale.x,
+          [x0, y0] = px(mx - 0.57 * ms, my + 0.64 * ms, mz + 0.12),
+          [x1, y1] = px(mx + 0.57 * ms, my - 0.92 * ms, mz + 0.12);
         Object.assign($("mail").style, {
           transform: `translate(${x0}px,${y0}px)`,
           width: Math.max(44, x1 - x0) + "px",
@@ -1738,7 +1765,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         });
         // it wobbles a little when pointed at
         mailbox.rotation.z = !still && $("mail").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
-        const [c, d] = px(0.5, 2.95, -3.4);
+        const [c, d] = [Math.max(26, px(0.5, 2.95, -3.4)[0]), px(0.5, 2.95, -3.4)[1]];
         $("prev").style.transform = `translate(${c}px,${d}px) translate(-50%,-50%)`;
         $("next").style.transform = `translate(${Math.min(W - 26, px(8.5, 2.95, -3.4)[0])}px,${d}px) translate(-50%,-50%)`;
       }

@@ -533,23 +533,27 @@ export function buildScenery({ small }) {
       ).castShadow = false;
     }
 
-  // Track
+  // Track. On an upright phone it runs through the field in front, where the norry has room.
+  const track = new THREE.Group();
+  scene.add(track);
   const gravel = add(
     new THREE.PlaneGeometry(90, 3.7),
     wash("#A59A82", "#857E6C", { scale: 2.6 }),
     0,
-    GROUND + 0.035,
+    0.035,
     0,
+    track,
   );
   gravel.rotation.x = -Math.PI / 2;
   gravel.castShadow = false;
   const old = wash("#7A5E49", "#5F4A3D", { scale: 1.4, grain: [0.6, 3, 4] }),
     iron = wash("#77675C", "#96705A", { scale: 1.8, grain: [0.5, 1, 1] });
   for (let x = -20; x < 24; x += 0.86) {
-    const t = cube(old, 0.3, 0.12, 2.7, x, GROUND + 0.07, 0);
+    const t = cube(old, 0.3, 0.12, 2.7, x, 0.07, 0, track);
     t.rotation.y = rnd() * 0.06 - 0.03;
   }
-  for (const z of [-0.95, 0.95]) cube(iron, 90, 0.1, 0.09, 0, GROUND + 0.17, z);
+  for (const z of [-0.95, 0.95]) cube(iron, 90, 0.1, 0.09, 0, 0.17, z, track);
+  track.position.y = GROUND;
 
   // The station
   const station = (into = new THREE.Group());
@@ -1283,6 +1287,7 @@ export function buildScenery({ small }) {
   into = scene;
   // Grass, in the field and along the track
   const away = { value: 0 },
+    bare = { value: new THREE.Vector2(0, 1.85) }, // no grass on the track: where it is, and half its width
     blades = new THREE.InstancedBufferGeometry(),
     n = small ? 9000 : 20000,
     at = new Float32Array(n * 4),
@@ -1322,9 +1327,9 @@ export function buildScenery({ small }) {
     blades,
     new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
-      uniforms: { t: time, away },
-      vertexShader: `attribute vec4 at; attribute float tone; uniform float t, away; varying float h, k, far, sh;
-    void main(){ h = position.y; k = tone; float gust = sin(t*.9 - at.x*.28 + at.y*.2); float w = gust*.15 + sin(t*2.1 + at.w)*.05 + sin(at.w)*.12; vec3 p = vec3(at.x + position.x*.034*(1. + max(0., -at.y)*.03) + w*h*h, ${GROUND.toFixed(2)} + h*at.z, at.y);
+      uniforms: { t: time, away, bare },
+      vertexShader: `attribute vec4 at; attribute float tone; uniform float t, away; uniform vec2 bare; varying float h, k, far, sh;
+    void main(){ h = position.y; k = tone; float gust = sin(t*.9 - at.x*.28 + at.y*.2); float w = gust*.15 + sin(t*2.1 + at.w)*.05 + sin(at.w)*.12; vec3 p = vec3(at.x + position.x*.034*(1. + max(0., -at.y)*.03) + w*h*h, ${GROUND.toFixed(2)} + h*at.z*step(bare.y, abs(at.y - bare.x)), at.y);
       sh = smoothstep(-.25, .35, sin(at.x*.33 - t*.10 + sin(at.y*.3))) ; vec4 v = viewMatrix*vec4(p, 1.); far = -v.z - away; k += gust*.12*h; gl_Position = projectionMatrix*v; }`,
       fragmentShader: `varying float h, k, far, sh;
     void main(){ vec3 lo = vec3(.10,.17,.075), mid = mix(vec3(.22,.33,.11), vec3(.33,.40,.13), k), hi = mix(vec3(.42,.49,.17), vec3(.74,.64,.27), k*k); vec3 c = h < .5 ? mix(lo, mid, h*2.) : mix(mid, hi, h*2. - 1.); c *= mix(vec3(.66,.72,.84), vec3(1.06,1.02,.95), sh); c = mix(c, vec3(.64,.72,.60), smoothstep(26., 80., far)*.85); gl_FragColor = vec4(c, 1.);
@@ -1398,6 +1403,13 @@ export function buildScenery({ small }) {
     cart,
     back,
     backBoard,
+    GROUND,
+    // move the track toward the viewer, at the size of the norry on it
+    lay(z, size) {
+      track.position.z = z;
+      track.scale.setScalar(size);
+      bare.value.set(z, 1.85 * size);
+    },
     palmMaps,
     leafMaps,
     visit(id) {
