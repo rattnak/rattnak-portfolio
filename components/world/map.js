@@ -580,8 +580,8 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       new THREE.SpriteMaterial({
         map: canvasTexture(128, 128, (g) => {
           const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-          r.addColorStop(0, "rgb(255 214 130 / 0.85)");
-          r.addColorStop(0.35, "rgb(255 190 95 / 0.32)");
+          r.addColorStop(0, "rgb(255 226 150 / 1)");
+          r.addColorStop(0.35, "rgb(255 205 115 / 0.5)");
           r.addColorStop(1, "rgb(255 180 80 / 0)");
           g.fillStyle = r;
           g.fillRect(0, 0, 128, 128);
@@ -591,17 +591,17 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         blending: THREE.AdditiveBlending,
       }),
     ),
-    shine = new THREE.PointLight("#FFB45E", 0, 8, 1.4);
+    shine = new THREE.PointLight("#FFC67A", 0, 11, 1.2);
   lantern.position.y = 3.2;
   boards.add(lantern);
   box(dark, 0.17, 0.16, 0.17, 0, 0.06, 0, lantern);
   add(new THREE.SphereGeometry(0.21, 16, 12), glass, 0, 0.31, 0, lantern).castShadow = false;
   halo.position.set(0, 0.31, 0.3);
-  halo.scale.setScalar(4.6);
+  halo.scale.setScalar(6.4);
   shine.position.set(0, 0.3, 1.1);
   lantern.add(halo, shine);
   const lantern0 = new THREE.Color("#EFE8D2"),
-    lantern1 = new THREE.Color("#FFE3A0").multiplyScalar(1.7);
+    lantern1 = new THREE.Color("#FFE3A0").multiplyScalar(2.1);
   {
     const [x, z] = plan.mail;
     mail.position.set(x, 0, z);
@@ -721,7 +721,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       glass.color.lerpColors(lantern0, lantern1, lit);
       halo.material.opacity = lit;
       halo.visible = lit > 0.01;
-      shine.intensity = lit * 14;
+      shine.intensity = lit * 30;
       chalk.color.set("#FFFDF4").multiplyScalar(1 + l.night * 0.9); // still white after dark
       glowing();
     },

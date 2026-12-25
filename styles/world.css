@@ -994,39 +994,38 @@
     }
     button[aria-pressed="true"]::before {
       inset: -1px -3px;
-      background: #fffdf4;
+      background: #ffe7a3;
+    }
+    button[aria-pressed="true"] {
+      filter: brightness(max(1, var(--shade, 1))) drop-shadow(0 0 5px rgb(255 226 130 / 0.9));
     }
     &:has([aria-pressed="true"]) button[aria-pressed="false"] {
       filter: brightness(var(--shade, 1)) saturate(0.3);
     }
-    /* on the square corner of the chosen board, away from its point */
+    /* small, and always on the top right corner of the chosen board */
     button.clear {
       position: absolute;
-      left: -12px;
+      right: -12px;
       top: -20px;
       width: 44px;
       padding: 0;
       rotate: none;
       svg {
-        width: 16px;
-        height: 16px;
+        width: 9px;
+        height: 9px;
         fill: none;
         stroke: var(--red);
-        stroke-width: 3;
+        stroke-width: 4.5;
         stroke-linecap: round;
       }
     }
-    [data-line="design"] + .clear {
-      left: auto;
-      right: -12px;
-    }
     button.clear::before {
-      inset: 8px;
+      inset: 13px;
       z-index: -1;
       border-radius: 50%;
       clip-path: none;
       background: #f6edd4;
-      border: 2px solid #5a4636;
+      border: 1.5px solid #5a4636;
     }
     button.clear::after {
       content: none;
@@ -1145,7 +1144,7 @@
   }
   /* the bulb on the pole lights its boards after dark */
   &.boards.lit #world-lines {
-    --shade: 0.92;
+    --shade: 1.12;
   }
   &.boards #world-lines {
     z-index: 1;
