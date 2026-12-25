@@ -1339,7 +1339,7 @@ export function buildScenery({ small }) {
       uniforms: { t: time, away, bare },
       vertexShader: `attribute vec4 at; attribute float tone; uniform float t, away; uniform vec2 bare; varying float h, k, far, sh;
     void main(){ h = position.y; k = tone; float gust = sin(t*.9 - at.x*.28 + at.y*.2); float w = gust*.15 + sin(t*2.1 + at.w)*.05 + sin(at.w)*.12; vec3 p = vec3(at.x + position.x*.034*(1. + max(0., -at.y)*.03) + w*h*h, ${GROUND.toFixed(2)} + h*at.z*step(bare.y, abs(at.y - bare.x)), at.y);
-      sh = smoothstep(-.25, .35, sin(at.x*.33 - t*.10 + sin(at.y*.3))) ; vec4 v = viewMatrix*vec4(p, 1.); far = -v.z - away; k += gust*.12*h; gl_Position = projectionMatrix*v; }`,
+      sh = smoothstep(-.25, .35, sin(at.x*.33 - t*.10 + sin(at.y*.3))) ; vec4 v = modelViewMatrix*vec4(p, 1.); far = -v.z - away; k += gust*.12*h; gl_Position = projectionMatrix*v; }`,
       fragmentShader: `varying float h, k, far, sh;
     void main(){ vec3 lo = vec3(.10,.17,.075), mid = mix(vec3(.22,.33,.11), vec3(.33,.40,.13), k), hi = mix(vec3(.42,.49,.17), vec3(.74,.64,.27), k*k); vec3 c = h < .5 ? mix(lo, mid, h*2.) : mix(mid, hi, h*2. - 1.); c *= mix(vec3(.66,.72,.84), vec3(1.06,1.02,.95), sh); c = mix(c, vec3(.64,.72,.60), smoothstep(26., 80., far)*.85); gl_FragColor = vec4(c, 1.);
       #include <colorspace_fragment>
@@ -1374,6 +1374,39 @@ export function buildScenery({ small }) {
     petal.setColorAt(i, new THREE.Color(g % 3 === 0 ? "#F3EBD6" : g % 3 === 1 ? "#E3B25A" : "#D98E8A"));
   }
   scene.add(petal);
+  // A clump of the same grass with a few flowers, to stand in front of the foot of a post
+  const clump = () => {
+    const g = new THREE.Group(),
+      leaves = blades.clone(),
+      count = 130,
+      spots = new Float32Array(count * 4),
+      tones = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const x = (rnd() + rnd() - 1) * 0.75;
+      spots.set([x, 0.12 + rnd() * 0.4, (0.62 - Math.abs(x) * 0.4) * (0.65 + rnd() * 0.45), rnd() * 6.28], i * 4);
+      tones[i] = rnd();
+    }
+    leaves.setAttribute("at", new THREE.InstancedBufferAttribute(spots, 4));
+    leaves.setAttribute("tone", new THREE.InstancedBufferAttribute(tones, 1));
+    leaves.instanceCount = count;
+    const look = grass.material.clone();
+    look.uniforms = { t: time, away, bare: { value: new THREE.Vector2(0, -1) } };
+    const tuft = new THREE.Mesh(leaves, look);
+    tuft.frustumCulled = false;
+    g.add(tuft);
+    const heads = new THREE.InstancedMesh(petal.geometry, petal.material, 16);
+    for (let i = 0; i < 16; i++) {
+      const x = (i / 15 - 0.5) * 1.1 + (rnd() - 0.5) * 0.12;
+      o.position.set(x, GROUND + 0.2 + rnd() * 0.34 * (1 - Math.abs(x)), 0.54 + rnd() * 0.06);
+      o.scale.setScalar(0.6 + rnd() * 0.5);
+      o.updateMatrix();
+      heads.setMatrixAt(i, o.matrix);
+      heads.setColorAt(i, new THREE.Color(i % 3 ? "#D98E8A" : "#F3EBD6"));
+    }
+    heads.frustumCulled = false;
+    g.add(heads);
+    return g;
+  };
 
   // The norry, parked
   const bamboo = wash("#F0D395", "#D9B470", { scale: 1.8, grain: [2, 2, 0.4] }),
@@ -1413,6 +1446,7 @@ export function buildScenery({ small }) {
     back,
     backBoard,
     GROUND,
+    clump,
     // raise the shelf the books stand on, lower the bottom one, and shrink what stands there to fit under the filters
     part(up, down, size) {
       shelves[0].position.y = -0.1 - down;
