@@ -1093,6 +1093,11 @@
     button:not(.clear)::after {
       content: none;
     }
+    /* once one is chosen, the ones beside it step back a little */
+    &:has([aria-pressed="true"]) button[aria-pressed="false"] {
+      color: #2b241b;
+      filter: brightness(calc(var(--shade, 1) * 0.84));
+    }
     button[aria-pressed="false"]:hover::before {
       background: #f5ebd0;
     }
