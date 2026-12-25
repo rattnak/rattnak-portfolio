@@ -1466,12 +1466,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     $("mailbox").style.setProperty("--size", (size * unit * 0.172).toFixed(1) + "px");
     fitSeek();
   }
-  // The search sign looks over the mailbox from behind. Where the mailbox has no room above it, or is not
-  // there, the sign stands in the field beside the clock, or above it.
+  // The search sign stands at the bottom right: in the field between the house and the clock when there is
+  // room, or else beside the clock, or above it.
   function fitSeek() {
-    const n = $("seek"),
-      w = n.offsetWidth,
-      h = n.offsetHeight,
+    const n = $("seek");
+    n.classList.remove("short");
+    let w = n.offsetWidth;
+    const h = n.offsetHeight,
       clock = $("clock").getBoundingClientRect(),
       taken = [...Object.values(board), $("lines"), $("post"), $("clock"), $("nav"), root.querySelector("header")].map((e) =>
         e.getBoundingClientRect(),
@@ -1491,29 +1492,56 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       x + w / 2 < W - 6 &&
       y < H - 6 &&
       !taken.some((q) => x - w / 2 < q.right + 4 && q.left - 4 < x + w / 2 && y - h < q.bottom + 4 && q.top - 4 < y);
-    const spots = [];
-    if (map.mail.visible && !tall) {
-      const box = mapBoxes[tall],
-        [mx, my] = px(...box.localToWorld(new THREE.Vector3(0, 0.74, 0)).toArray());
-      // a step aside is fine when the house is close
-      for (const aside of [0, -10, 10, -20, 20, -30, -40])
-        spots.push([mx + aside, my - 5, [map.mail.position.x + aside / (H / (high * LENS)), map.mail.position.z - 0.5]]);
+    const beside = () => {
+      const spots = [];
+      // rows between the porch and the road's end, starting in the middle, each as wide as the field is there
+      const [x, z] = map.plan.at.home,
+        [porch, base] = px(x + 1.9, 0, z - setBack("home", tall) + 1),
+        [dot, level] = px(x + 0.95, 0, z),
+        middle = (base + level + h) / 2;
+      for (let k = 0; k < 14; k++) {
+        const y = middle + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 7,
+          from = y - h < base + 5 ? porch : dot,
+          to = y > clock.top - 6 ? clock.left : W - 10;
+        if (to - from < w + 8) continue;
+        spots.push([(from + to) / 2, y]);
+        spots.push([Math.min(porch + 8 + w / 2, to - w / 2 - 4), y]); // tight, but clear of the porch
+      }
+      return spots.find(([x, y]) => free(x, y));
+    };
+    let spot = !tall && beside();
+    if (!spot && !tall && W > 1100) {
+      // a narrow field: the sign leaves out the shortcut
+      n.classList.add("short");
+      w = n.offsetWidth;
+      spot = beside();
+      if (!spot) {
+        n.classList.remove("short");
+        w = n.offsetWidth;
+      }
     }
+    const spots = [];
     spots.push([clock.left - 22 - w / 2, clock.bottom - 34], [(clock.left + clock.right) / 2, clock.top - 26]);
     for (let x = clock.left - 22 - w / 2; x > w / 2; x -= 16) spots.push([x, H - 14]);
-    const spot = spots.find(([x, y]) => free(x, y));
+    spot ||= spots.find(([x, y]) => free(x, y));
     n.classList.toggle("nowhere", !spot);
     map.seek.visible = !!spot;
     if (!spot) return;
-    const [x, y, behind] = spot;
-    // the point on the ground under the sign
-    const ray = new THREE.Vector3((x / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
-      k = -camera.position.y / ray.y,
-      [gx, gz] = behind ?? [camera.position.x + ray.x * k, camera.position.z + ray.z * k],
-      y0 = px(gx, 0, gz)[1],
-      y1 = px(gx, 1, gz)[1];
-    map.seek.position.set(gx, 0, gz);
-    map.seek.scale.y = Math.max(0.2, (y0 - y) / (y0 - y1));
+    const [x, y] = spot;
+    // The point on the ground under the sign. Near the edges a pole leans outward, so its foot is moved
+    // until its top is where the sign belongs.
+    let foot = x;
+    for (let i = 0; i < 4; i++) {
+      const ray = new THREE.Vector3((foot / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
+        k = -camera.position.y / ray.y,
+        gx = camera.position.x + ray.x * k,
+        gz = camera.position.z + ray.z * k,
+        y0 = px(gx, 0, gz)[1],
+        y1 = px(gx, 1, gz)[1];
+      map.seek.position.set(gx, 0, gz);
+      map.seek.scale.y = Math.max(0.2, (y0 - y) / (y0 - y1));
+      foot += x - px(gx, map.seek.scale.y, gz)[0];
+    }
   }
   function resize() {
     // A window can be almost nothing for a moment while it is dragged or folded away. Drawing for that

@@ -1,6 +1,6 @@
 // components/SearchSign.tsx
-// A small wooden sign that opens the search box: on the map it stands behind
-// the mailbox, on the other pages it is at the bottom. The shortcut is written
+// A small wooden sign that opens the search box: on the map it stands
+// beside the house, on the other pages it is at the bottom. The shortcut is written
 // the way the visitor's own keyboard has it.
 "use client";
 import { useEffect, useState } from "react";
