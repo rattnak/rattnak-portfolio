@@ -54,7 +54,7 @@ export const PLANS = {
     // around the split: the book sign, the boards that filter, and the mailbox by the house
     post: [1.15, 8.1],
     boards: [2.3, 6.2],
-    mail: [6, 7.3],
+    mail: [5.75, 7.3],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
@@ -131,6 +131,8 @@ export const PLANS = {
 // On the tall map each booth stands to the right of its stop. The left tracks are three wide and lean in
 // toward the booths near the bottom, so theirs stand further off.
 export const aside = (x) => (x < 0 ? 3.45 : 2.75);
+// How far behind its stop a booth stands. The house has a stair in front, so it stands further back.
+export const setBack = (id, tall) => (tall ? 0.35 : id === "home" ? 2.3 : 2.05);
 export const LINE_COLORS = { develop: "#2F6F86", design: "#D9982F", leadership: "#B5483F", story: "#6E5A48" };
 const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
@@ -436,7 +438,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       1,
     );
     for (const k of [-1, 1]) box(tile, 2.35, 0.12, 2.2, k * 0.83, 2.78, -0.15, hut).rotation.z = -k * 0.62;
-    for (let i = 0; i < 4; i++) box(wood, 0.6, 0.07, 0.24, -0.55, 0.7 - i * 0.2, 1.12 + i * 0.2, hut);
+    for (let i = 0; i < 4; i++) box(wood, 0.6, 0.07, 0.24, -0.55, 0.7 - i * 0.2, 1.1 + i * 0.13, hut);
     for (const px of [-1.35, 1.3]) {
       add(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), pot, px, 1.04, 0.8, hut);
       add(new THREE.IcosahedronGeometry(0.24, 1), leaf, px, 1.32, 0.8, hut);
@@ -448,7 +450,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   for (const [id, [x, z]] of Object.entries(plan.at)) {
     const hut = new THREE.Group();
-    hut.position.set(x + (tall ? aside(x) : 0), 0, z - (tall ? 0.35 : 2.05));
+    hut.position.set(x + (tall ? aside(x) : 0), 0, z - setBack(id, tall));
     if (tall) hut.scale.setScalar(0.92);
     scene.add(hut);
     huts[id] = { group: hut, base: hut.scale.x, on: 0 };

@@ -3,7 +3,7 @@ import { sort, NAMES } from "./sorting.js";
 import { Brush, drawn, ink, time, mood, sunDirection, canvasTexture } from "./paint.js";
 import { buildScenery, lookAt, HOME } from "./scenery.js";
 import { createShiba } from "./shiba.js";
-import { buildMap, route, aside, PLANS, LINE_COLORS } from "./map.js";
+import { buildMap, route, aside, setBack, PLANS, LINE_COLORS } from "./map.js";
 
 export const LINES = { develop: "Development", design: "Design", leadership: "Leadership", story: "Story" };
 
@@ -1100,7 +1100,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           ? Object.keys(board).map((id) => {
               const [x, z] = map.plan.at[id],
                 hx = x + (tall ? aside(x) : 0),
-                hz = z - (tall ? 0.35 : 2.05);
+                hz = z - setBack(id, tall);
               return [px(hx - 2.6, 3, hz - 1.6), px(hx + 2.6, 3, hz - 1.6)];
             })
           : [],
@@ -1344,8 +1344,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       side = Math.max(signRight, px(ox + 2.3, 2.5, oz - 1.5)[0] + 8), // right of the sign and its booth
       [cx, cy] = px(hx + 3.9, 0, 0.6),
       // the slope of the house's roof, from its ridge to its right edge
-      [ridge, top] = px(hx, 4.25, hz - 2),
-      [edge, foot] = px(hx + 2.7, 2.4, hz - 1),
+      [ridge, top] = px(hx, 4.25, hz - setBack("home")),
+      [edge, foot] = px(hx + 2.7, 2.4, hz + 1.05 - setBack("home")),
       roofAt = (x) => (x > edge ? H : top + (foot - top) * Math.max(0, (x - ridge) / (edge - ridge))) - 6,
       { offsetWidth: w0, offsetHeight: h0 } = $("clock"),
       most = Math.min(1.25, Math.max(0.72, H / (high * LENS) / 46));
@@ -1379,7 +1379,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       for (const id of Object.keys(board)) {
         const [x, z] = map.plan.at[id],
           hx = x + (tall ? aside(x) : 0),
-          hz = z - (tall ? 0.35 : 2.05),
+          hz = z - setBack(id, tall),
           n = board[id],
           [a, b] = px(...signAt(id));
         for (const k of [-2, 2]) hold(...px(hx + k, 2.8, hz - 1));

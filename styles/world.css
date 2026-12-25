@@ -1094,11 +1094,17 @@
     button[aria-pressed="false"]:hover::before {
       background: #f5ebd0;
     }
+    /* the chosen one keeps its bright paper, day and night, and its border lights up */
     button[aria-pressed="true"]::before {
-      background: repeating-linear-gradient(1deg, #c3b086 0 7px, #baa67b 7px 10px, #c8b68e 10px 17px);
+      background: #fff8e2;
+      border-color: #ffe08a;
+      box-shadow:
+        0 0 0 2.5px var(--edge),
+        0 0 16px 7px rgb(255 226 130 / 0.85);
     }
     button[aria-pressed="true"] {
       color: #2f271d;
+      filter: none;
     }
     /* two small sticks come out from under the shelf, in its shadow, and hold the banner */
     span::before {
