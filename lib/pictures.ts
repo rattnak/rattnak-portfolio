@@ -67,6 +67,10 @@ const PICTURES: Record<string, Picture[]> = {
     "projects/wattwise",
     ["cover.png", "Three phone screens of WattWise: scanning an energy label, the home page, and scanning an electricity bill."],
   ),
+  rewind: list(
+    "projects/rewind",
+    ["cover.jpg", "Four phone screens of Rewind: scanning a bottle of medicine, the suggested card, the cart, and the purchase history."],
+  ),
   "ncae-cybergames-2025-west-region": list(
     "achievements/ncae-cybergames-2025-west-region",
     ["scoreboard.jpeg", "The competition scoreboard: a bar chart of team scores above a table of captured flags."],

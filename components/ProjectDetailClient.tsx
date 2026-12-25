@@ -2,7 +2,6 @@
 "use client";
 import Image from "next/image";
 import DeckEmbed from "./DeckEmbed";
-import Tag from "./Tag";
 import WorkHead from "./WorkHead";
 import { WORK_CATEGORY_META, projectCategories, type ProjectType } from "@/lib/database";
 
@@ -62,7 +61,6 @@ function projectLinks(project: Project) {
 }
 
 export default function ProjectDetailClient({ project }: Props) {
-  const tagsWithColors = project.tagList || [];
   const dateLabel = new Date(project.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   const endLabel = project.endDate
     ? new Date(project.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
@@ -88,15 +86,8 @@ export default function ProjectDetailClient({ project }: Props) {
             {project.featured && <span className="work-pick">Featured</span>}
           </>
         }
-      >
-        {tagsWithColors.length > 0 && (
-          <div className="work-tags">
-            {tagsWithColors.map((tag) => (
-              <Tag key={tag.id} size="sm" color={tag.color}>{tag.name}</Tag>
-            ))}
-          </div>
-        )}
-      </WorkHead>
+        skills={(project.tagList ?? []).map((tag) => tag.name)}
+      />
 
       <div className="work-sheet painted-in">
         {/* TLDR: a distinct callout, not just the first paragraph of body copy.

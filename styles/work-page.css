@@ -26,11 +26,26 @@
   font-weight: 600;
   color: var(--red);
 }
+.work-gained {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 22px;
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+}
 .work-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .painted {
   .breadcrumb-bar {
@@ -215,6 +230,21 @@ html:has(.work-head) {
   }
   img {
     max-width: 100%;
+  }
+  /* a leadership page's pictures, each whole, like photos laid on the sheet */
+  .work-pictures {
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    margin-block: 2.5rem;
+    img {
+      width: auto;
+      height: auto;
+      max-height: min(78vh, 620px);
+      padding: 8px;
+      background: #fffaf0;
+      box-shadow: 0 6px 16px -6px var(--shade);
+    }
   }
 }
 /* a little lighter on the blue of the night */

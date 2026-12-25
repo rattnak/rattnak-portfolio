@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { STICKERS, stickerKind, stickerWords } from "@/lib/stickers";
 import Breadcrumb, { type Crumb } from "./Breadcrumb";
+import Tag from "./Tag";
 import "@/styles/stickers.css";
 import "@/styles/work-page.css";
 
@@ -16,10 +17,10 @@ type Props = {
   links: { label: string; url: string }[];
   /** The small line above the title: categories, dates, results. */
   meta: ReactNode;
-  children?: ReactNode;
+  skills?: string[];
 };
 
-export default function WorkHead({ trail, title, links, meta, children }: Props) {
+export default function WorkHead({ trail, title, links, meta, skills = [] }: Props) {
   const [gone, setGone] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
@@ -66,7 +67,18 @@ export default function WorkHead({ trail, title, links, meta, children }: Props)
         <h1>{title}</h1>
         <div className="work-meta">{meta}</div>
         {stickers()}
-        {children}
+        {skills.length > 0 && (
+          <div className="work-gained">
+            <h2>Skills I gained</h2>
+            <ul className="work-tags">
+              {skills.map((skill) => (
+                <li key={skill}>
+                  <Tag size="sm">{skill}</Tag>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div ref={end} />
       </div>
       {gone && (

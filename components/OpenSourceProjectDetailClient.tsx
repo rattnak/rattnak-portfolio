@@ -1,6 +1,5 @@
 // components/OpenSourceProjectDetailClient.tsx
 "use client";
-import Tag from "./Tag";
 import WorkHead from "./WorkHead";
 import { WORK_CATEGORY_META } from "@/lib/database";
 
@@ -58,28 +57,10 @@ export default function OpenSourceProjectDetailClient({ group, repoInfo }: Props
             </span>
           </>
         }
+        skills={group.skills}
       />
 
       <div className="work-sheet painted-in">
-        {/* Same Tag component and palette the project and achievement pages
-            use, so a skill is the same colour everywhere it appears. */}
-        {group.skills.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-              marginBottom: '1.5rem',
-            }}
-          >
-            {group.skills.map((skill) => (
-              <Tag key={skill} size="sm">
-                {skill}
-              </Tag>
-            ))}
-          </div>
-        )}
-
         {repoInfo && (
           <p
             className="instrument"

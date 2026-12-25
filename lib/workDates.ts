@@ -4,7 +4,7 @@
 
 // Work Chanrattnak has confirmed is still going, by slug. A missing end date
 // alone does not prove it, so work outside this list shows its plain date.
-const ONGOING = new Set<string>([]);
+const ONGOING = new Set<string>(["fhsu-curriculum-mapping"]);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

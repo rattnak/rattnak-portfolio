@@ -558,6 +558,52 @@ html:has(.work-beam) {
     font-size: 14.5px;
     line-height: 1.45;
     color: var(--soft);
+    position: relative;
+  }
+  /* "2 more" opens a small note with the other skills. It lies above the title's link, which covers the card. */
+  .work-more {
+    position: relative;
+    z-index: 2;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+    cursor: help;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -12px -10px;
+    }
+  }
+  .work-note {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    bottom: calc(100% + 4px);
+    max-width: 100%;
+    padding: 9px 14px;
+    font-size: 15px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--design) 16%, var(--paper));
+    border-radius: 2px 4px 3px 5px;
+    box-shadow:
+      0 0 0 1px rgb(90 70 54 / 0.25),
+      0 6px 14px -4px var(--shade);
+    rotate: -0.6deg;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 4px;
+    transition: opacity 0.15s, translate 0.15s, visibility 0.15s;
+  }
+  .work-more:hover + .work-note,
+  .work-more:focus + .work-note,
+  .work-note:hover {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
   }
   .work-foot {
     margin-top: auto;
@@ -742,12 +788,6 @@ html:has(.work-beam) {
     font-size: 14px;
     color: var(--soft);
   }
-}
-.painted-tools {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding-bottom: 28px;
 }
 .painted .site-footer {
   background: none;

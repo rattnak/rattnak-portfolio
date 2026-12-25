@@ -28,7 +28,22 @@ export default function WorkCard({ item, lines }: { item: WorkItem; lines: { key
       {item.skills.length > 0 && (
         <p className="work-skills">
           {item.skills.slice(0, MAX_SKILLS).join(", ")}
-          {more > 0 && ` and ${more} more`}
+          {more > 0 && (
+            <>
+              {" and "}
+              <button
+                type="button"
+                className="work-more"
+                aria-describedby={`skills-${item.key}`}
+                onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
+              >
+                {more} more
+              </button>
+              <span role="tooltip" id={`skills-${item.key}`} className="work-note">
+                {item.skills.slice(MAX_SKILLS).join(", ")}
+              </span>
+            </>
+          )}
         </p>
       )}
       <p className="work-foot">

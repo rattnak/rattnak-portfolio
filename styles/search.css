@@ -166,6 +166,15 @@
       linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
   }
 }
+/* in the footer, beside the links to her other pages */
+.work-tools-foot {
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .work-tools-foot {
+    margin-left: 0;
+  }
+}
 @media (min-width: 761px) {
   .work-tools-title {
     display: none;
