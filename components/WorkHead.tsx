@@ -1,6 +1,6 @@
 // components/WorkHead.tsx
 // The top of every page about one piece of work: where you are, the title,
-// and stickers that lead straight to the code, the live site, a deck or an
+// and wooden boards that lead straight to the code, the live site, a deck or an
 // article. Once it has scrolled away, a slim strip with the same links stays
 // under the menu. The strip is laid over the page, so the text never jumps.
 "use client";
