@@ -36,6 +36,12 @@ export default function Breadcrumb({ trail, fallbackHref = "/work", condensed = 
     // so the control stays a plain link to the grid instead.
     if (typeof window === "undefined") return;
     if (window.history.length <= 1) return;
+    // Reached by a link inside the site: the page the browser first loaded was another one.
+    const first = performance.getEntriesByType("navigation")[0]?.name;
+    if (first && new URL(first).pathname !== window.location.pathname) {
+      setCanGoBack(true);
+      return;
+    }
     const ref = document.referrer;
     if (!ref) return;
     try {
@@ -64,7 +70,7 @@ export default function Breadcrumb({ trail, fallbackHref = "/work", condensed = 
           {backIcon}
         </button>
       ) : (
-        <Link href={fallbackHref} className="breadcrumb-back" aria-label="Back to work" title="Back to work">
+        <Link href={fallbackHref} className="breadcrumb-back" aria-label="Back to All Work" title="Back to All Work">
           {backIcon}
         </Link>
       )}

@@ -11,6 +11,7 @@
 // icon links to /about#contact, where RevealEmail lives, so no address
 // is ever in server-rendered HTML.
 import Link from "next/link";
+import FooterTools from "./FooterTools";
 import SimplifyToggle from "./SimplifyToggle";
 
 const COMMIT_SHA = process.env.NEXT_PUBLIC_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || "";
@@ -35,6 +36,8 @@ export default function Footer() {
               open to software engineering roles &middot; GMT+7 &middot; replies within a day
             </p>
           </div>
+
+          <FooterTools />
 
           {/* Borderless glyphs on a hairline rail: findable without the
               three boxed targets that dominated the old block. The

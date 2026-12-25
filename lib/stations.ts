@@ -70,20 +70,38 @@ export const CURATED: Station[] = [
     khmer: "បទពិសោធន៍ការងារ",
     books: [
       {
-        id: "txt",
-        title: "TXT e-tech",
-        date: null,
-        where: "Milan, Italy",
-        text: "Backend engineering with FastAPI and PostgreSQL.",
+        id: "fhsu-work",
+        title: "FHSU Developer",
+        date: [2026, 3],
+        ongoing: true,
+        where: "Software Developer and AI Task Force Fellow",
+        text: "I build tools for the teaching and continuing education teams at Fort Hays State, and help lead AI workshops for staff and faculty. I started as a student assistant in February 2025.",
+        projects: [
+          "ed2go-modern-campus-etl",
+          "hubspot-sync",
+          "fhsu-curriculum-mapping",
+          "syncia",
+          "ibtss-26-ai-learning-passport",
+          "fhsu-blackboard-data-queries",
+        ],
         images: [],
-        lines: [],
+        lines: ["develop", "design", "leadership"],
       },
       {
         id: "human",
         title: "Human Managed",
-        date: null,
-        where: "Singapore",
-        text: "Cybersecurity automation.",
+        date: [2025, 4],
+        where: "Junior Software Automation Engineer, Singapore, remote",
+        text: "Explored cybersecurity data, helped automate security work, and connected systems through their APIs.",
+        images: [],
+        lines: [],
+      },
+      {
+        id: "txt",
+        title: "TXT e-tech",
+        date: [2024, 5],
+        where: "Milan, Italy",
+        text: "Backend engineering with FastAPI and PostgreSQL, on a system that negotiates between buyers and sellers.",
         images: [],
         lines: [],
       },
@@ -95,6 +113,25 @@ export const CURATED: Station[] = [
     khmer: "គម្រោង",
     algorithm: "merge",
     books: [
+      {
+        id: "hubspot",
+        title: "HubSpot Sync",
+        date: [2026, 9],
+        text: "Copies student contacts from the registration system into HubSpot, so nobody has to type them twice.",
+        url: "/projects/hubspot-sync",
+        images: [],
+        lines: ["develop"],
+      },
+      {
+        id: "curriculum",
+        title: "Curriculum Mapping",
+        date: [2026, 8],
+        ongoing: true,
+        text: "A map of FHSU's courses and learning outcomes that shows where the gaps are. Zoom in, click, and check.",
+        url: "/projects/fhsu-curriculum-mapping",
+        images: [],
+        lines: ["develop", "design"],
+      },
       {
         id: "passport",
         title: "AI Learning Passport",
@@ -126,7 +163,7 @@ export const CURATED: Station[] = [
         id: "ed2go",
         title: "Ed2Go ETL",
         date: [2026, 5],
-        text: "Python ETL pipeline syncing course catalog data between Ed2Go and Modern Campus for FHSU's PCE department.",
+        text: "Keeps 548 online courses in step between Ed2Go and FHSU's own catalog, every day, without retyping.",
         url: "/projects/ed2go-modern-campus-etl",
         images: picturesFor("ed2go-modern-campus-etl"),
         lines: ["develop"],
@@ -204,6 +241,16 @@ export const CURATED: Station[] = [
         lines: ["develop", "design", "leadership"],
       },
       {
+        id: "wattwise",
+        title: "WattWise",
+        date: [2023, 11],
+        where: "1st place, FHSU EPIC Challenge",
+        text: "First place at the FHSU Entrepreneurial Challenge: an app that audits household electricity use by camera.",
+        url: "/projects/wattwise",
+        images: picturesFor("wattwise"),
+        lines: ["design", "leadership"],
+      },
+      {
         id: "medband",
         title: "MedBand",
         date: [2023, 11],
@@ -221,12 +268,29 @@ export const CURATED: Station[] = [
     algorithm: "selection",
     books: [
       {
-        id: "wattwise",
-        title: "WattWise",
+        id: "rewind",
+        title: "Rewind",
+        date: [2026, 10],
+        where: "Cal Hacks 13.0, San Francisco",
+        text: "Point your phone at a product and hear what it is, what it costs, and which card to use.",
+        url: "/projects/rewind",
+        images: picturesFor("rewind"),
+        lines: ["develop", "design"],
+      },
+      {
+        id: "epic",
+        title: "FHSU EPIC Challenge",
         date: [2023, 11],
-        where: "1st place, FHSU Entrepreneurial Challenge",
-        text: "First place at the FHSU Entrepreneurial Challenge: an app that audits household electricity use by camera.",
-        url: "/projects/wattwise",
+        where: "1st place, $2,500 prize",
+        text: "First place in the 2023 challenge, in a team of three from Phnom Penh. The task was a venture for sustainability, and ours was WattWise.",
+        links: [
+          {
+            label: "Press release",
+            url: "https://www.globenewswire.com/en/news-release/2023/11/30/2788908/0/en/Cambodia-based-team-wins-FHSU-Entrepreneurial-Challenge-Competition.html",
+          },
+          { label: "AUPP coverage", url: "https://www.aupp.edu.kh/aupp-itm-students-won-against-fhsu-students/" },
+        ],
+        projects: ["wattwise"],
         images: picturesFor("wattwise"),
         lines: ["design", "leadership"],
       },
@@ -268,6 +332,16 @@ export const CURATED: Station[] = [
     khmer: "កម្មវិធី",
     algorithm: "insertion",
     books: [
+      {
+        id: "universe",
+        title: "GitHub Universe",
+        date: [2026, 10],
+        where: "Conference and two invited days at GitHub",
+        text: "My first GitHub Universe: two days of talks and a workshop on securing MCP, after two invited days at GitHub HQ.",
+        url: "/achievements/github-universe-2026",
+        images: [],
+        lines: ["leadership"],
+      },
       {
         id: "cop28",
         title: "COP28 Dubai",
@@ -571,6 +645,7 @@ export async function getStations(): Promise<Station[]> {
   const pulls = shelfPullRequests(groups);
   return CURATED.map((s) => {
     const live = s.id === "opensource" ? pulls : shelves.get(s.id);
-    return live?.length ? { ...s, books: live } : s;
+    // A book without a page of its own is only known here.
+    return live?.length ? { ...s, books: [...live, ...s.books.filter((b) => !b.url)] } : s;
   });
 }

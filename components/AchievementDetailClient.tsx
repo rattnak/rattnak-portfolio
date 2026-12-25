@@ -10,12 +10,16 @@ import DeckEmbed from "./DeckEmbed";
 import WorkHead from "./WorkHead";
 import remarkGfm from "remark-gfm";
 import Slideshow from "./Slideshow";
+import WorkPictures from "./WorkPictures";
 import ArchDiagram, { parseArchSpec } from "./ArchDiagram";
+import { picturesFor } from "@/lib/pictures";
 import { getAchievementLinks, WORK_CATEGORY_META, type AchievementLink } from "@/lib/database";
 
 type Achievement = {
   id: number;
   name: string;
+  slug: string;
+  imageUrl?: string | null;
   type: string;
   description: string;
   content?: string | null;
@@ -41,6 +45,10 @@ export default function AchievementDetailClient({ achievement }: Props) {
   // single `url` column when `links` isn't set), rendered as the header's
   // action buttons, the slot GitHub/Live occupy on the other two pages.
   const links = getAchievementLinks(achievement);
+  // The cover and the other pictures of this work, without those its text already shows.
+  const [cover, ...others] = picturesFor(achievement.slug, achievement.imageUrl, achievement.name).filter(
+    (p) => !achievement.content?.includes(p.src),
+  );
   const dateLabel = new Date(achievement.date).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -51,7 +59,7 @@ export default function AchievementDetailClient({ achievement }: Props) {
       <WorkHead
         title={achievement.name}
         links={links}
-        trail={[{ label: "Work", href: "/work" }, WORK_CATEGORY_META.leadership, { label: achievement.name }]}
+        trail={[{ label: "All Work", href: "/work" }, WORK_CATEGORY_META.leadership, { label: achievement.name }]}
         meta={
           <>
             {achievement.result && <span className="work-pick">{achievement.result}</span>}
@@ -59,6 +67,7 @@ export default function AchievementDetailClient({ achievement }: Props) {
             <span>{dateLabel}</span>
           </>
         }
+        skills={achievement.tags}
       />
 
       <div className="work-sheet painted-in">
@@ -69,6 +78,8 @@ export default function AchievementDetailClient({ achievement }: Props) {
           <span className="instrument-label project-detail-tldr-mark">TL;DR</span>
           <p style={{ margin: 0 }}>{achievement.description}</p>
         </div>
+
+        {cover && <WorkPictures pictures={[cover]} priority />}
 
         {achievement.content && (
           <article
@@ -236,6 +247,8 @@ export default function AchievementDetailClient({ achievement }: Props) {
             </ReactMarkdown>
           </article>
         )}
+
+        {others.length > 0 && <WorkPictures pictures={others} />}
 
         {achievement.deckUrl && (
           <section style={{ marginTop: '2.5rem' }}>

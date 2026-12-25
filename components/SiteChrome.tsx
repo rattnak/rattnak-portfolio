@@ -9,7 +9,6 @@ import type { ReactNode } from "react";
 import PaintedHeader from "./PaintedHeader";
 import "@/styles/painted.css";
 
-const ThemeToggle = dynamic(() => import("./ThemeToggle").then((mod) => mod.ThemeToggle), { ssr: false });
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
 
 const PAINTED = /^\/(work|about|(projects|achievements|open-source)\/[^/]+)\/?$/;
@@ -24,22 +23,16 @@ export default function SiteChrome({
   children: ReactNode;
 }) {
   const path = usePathname();
-  if (path === "/") return <main>{children}</main>;
+  // When Vercel rebuilds the homepage in the background, Next.js calls it "/index".
+  if (path === "/" || path === "/index") return <main>{children}</main>;
   if (PAINTED.test(path)) {
     return (
       <div className="painted">
         <PaintedHeader />
         <main>{children}</main>
-        {/* Search and the light switch live down here on the pages of single works, so the top matches the map. All
-            Work has them on its beam. About shows neither; the search shortcut still works there. */}
-        {/^\/(work|about)/.test(path) ? (
-          <CommandPalette sign={false} />
-        ) : (
-          <div className="painted-tools">
-            <CommandPalette />
-            <ThemeToggle />
-          </div>
-        )}
+        {/* The search sign and the light switch are in the footer of All Work and of the pages about one piece
+            of work. About shows neither; the search shortcut still works there. */}
+        <CommandPalette sign={false} />
         {footer}
       </div>
     );

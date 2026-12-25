@@ -10,8 +10,40 @@
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
+}
+/* where you are on the left, the ways to the thing itself on the right */
+.work-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 18px;
+  margin-bottom: 10px;
+  .breadcrumb-bar.breadcrumb-bar {
+    margin-bottom: 0;
+  }
   .stickers {
-    margin-top: 20px;
+    margin-left: auto;
+  }
+}
+/* too narrow for both: the links follow the line under the title, as before */
+@media (max-width: 960px) {
+  .work-head {
+    display: flex;
+    flex-direction: column;
+    .stickers {
+      order: 1;
+      margin: 20px 0 0;
+    }
+    .work-gained {
+      order: 2;
+    }
+    .breadcrumb-bar.breadcrumb-bar {
+      margin-bottom: 10px;
+    }
+  }
+  .work-top {
+    display: contents;
   }
 }
 .work-meta {
@@ -26,11 +58,26 @@
   font-weight: 600;
   color: var(--red);
 }
+.work-gained {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 22px;
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+}
 .work-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .painted {
   .breadcrumb-bar {
@@ -164,6 +211,10 @@ html:has(.work-head) {
   scroll-padding-top: calc(var(--bar) + 72px);
 }
 
+/* the paper is turned a little, and its corner must not widen a narrow page */
+main:has(> .work-sheet) {
+  overflow-x: clip;
+}
 .work-sheet {
   position: relative;
   max-width: 1000px;
@@ -215,6 +266,21 @@ html:has(.work-head) {
   }
   img {
     max-width: 100%;
+  }
+  /* a leadership page's pictures, each whole, like photos laid on the sheet */
+  .work-pictures {
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    margin-block: 2.5rem;
+    img {
+      width: auto;
+      height: auto;
+      max-height: min(78vh, 620px);
+      padding: 8px;
+      background: #fffaf0;
+      box-shadow: 0 6px 16px -6px var(--shade);
+    }
   }
 }
 /* a little lighter on the blue of the night */

@@ -29,10 +29,10 @@ export default async function WorkGrid() {
         <div className="work-recent">
           <h2>Recent activity on GitHub</h2>
           <ul>
-            {activity.map((item, i) => (
-              <li key={i}>
+            {activity.map((item) => (
+              <li key={item.url}>
                 <a href={item.url} target="_blank" rel="noopener noreferrer">
-                  {item.kind === "pr" ? "Pull request" : "Push"}, {item.repo}: {item.title}
+                  {item.repo} #{item.number}: {item.title ?? "pull request"}
                 </a>
                 <span>{relativeTime(item.date)}</span>
               </li>

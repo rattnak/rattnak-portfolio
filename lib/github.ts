@@ -29,12 +29,26 @@ export async function getRepoInfo(repoUrl: string | null): Promise<RepoInfo | nu
 }
 
 export type ActivityItem = {
-  kind: "pr" | "push";
   repo: string;
-  title: string;
+  number: number;
+  title: string | null;
   url: string;
   date: string;
 };
+
+// The events feed gives a pull request's number but not its title, so each
+// title is asked for on its own. Without one, the number still tells them apart.
+async function getPullTitle(repo: string, number: number): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/pulls/${number}`, {
+      next: { revalidate: 86400 },
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    return res.ok ? ((await res.json()).title ?? null) : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function getRecentActivity(username = "rattnak"): Promise<ActivityItem[]> {
   try {
@@ -49,29 +63,22 @@ export async function getRecentActivity(username = "rattnak"): Promise<ActivityI
     const events = await res.json();
     if (!Array.isArray(events)) return [];
 
-    const items: ActivityItem[] = [];
-    for (const e of events) {
-      if (items.length >= 5) break;
-      if (e?.type === "PullRequestEvent" && e.payload?.action === "opened") {
-        items.push({
-          kind: "pr",
-          repo: e.repo?.name ?? "",
-          title: e.payload.pull_request?.title ?? "Pull request",
-          url: e.payload.pull_request?.html_url ?? `https://github.com/${e.repo?.name ?? ""}`,
+    const opened = events
+      .filter((e) => e?.type === "PullRequestEvent" && e.payload?.action === "opened" && e.payload.number && e.repo?.name)
+      .slice(0, 5);
+    return Promise.all(
+      opened.map(async (e) => {
+        const repo: string = e.repo.name;
+        const number: number = e.payload.number;
+        return {
+          repo: repo.replace(`${username}/`, ""),
+          number,
+          title: await getPullTitle(repo, number),
+          url: `https://github.com/${repo}/pull/${number}`,
           date: e.created_at,
-        });
-      } else if (e?.type === "PushEvent" && e.payload?.commits?.length) {
-        const last = e.payload.commits[e.payload.commits.length - 1];
-        items.push({
-          kind: "push",
-          repo: e.repo?.name ?? "",
-          title: String(last?.message ?? "Push").split("\n")[0].slice(0, 90),
-          url: `https://github.com/${e.repo?.name ?? ""}`,
-          date: e.created_at,
-        });
-      }
-    }
-    return items;
+        };
+      })
+    );
   } catch {
     return [];
   }

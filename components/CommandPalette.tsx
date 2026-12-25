@@ -41,7 +41,7 @@ function fuzzyScore(query: string, target: string): number | null {
 }
 
 /** On the map the sign stands in the scenery, so the palette brings no button of its own there.
-    All Work has its own sign too, on the beam. */
+    All Work and the pages about one piece of work have their own sign, in the footer. */
 export default function CommandPalette({ onMap = false, sign = !onMap }: { onMap?: boolean; sign?: boolean }) {
   const router = useRouter();
   const { toggleTheme } = useTheme();

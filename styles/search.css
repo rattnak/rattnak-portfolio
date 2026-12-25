@@ -1,8 +1,7 @@
 /* styles/search.css
    The wooden search sign, and the search box as a sheet of paper. */
 /* Three bright planks with dark words, the same wood as the "Back to map" boards. */
-.search-sign,
-.work-tools {
+.search-sign {
   --burnt: #35200f;
   --plank:
     linear-gradient(transparent 22%, rgb(78 47 23 / 0.5) 22% 25%, rgb(255 232 184 / 0.35) 25% 28%, transparent 28% 76%, rgb(78 47 23 / 0.5) 76% 79%, rgb(255 232 184 / 0.35) 79% 82%, transparent 82%),
@@ -108,7 +107,8 @@
 }
 .world:not([data-view="map"]) :is(#world-seek, #world-seek-pole),
 .world.moving :is(#world-seek, #world-seek-pole) {
-  display: none;
+  /* not display: none, because the sign is also measured while it cannot be seen */
+  visibility: hidden;
 }
 
 /* it swings on its pole, like the filter boards */
@@ -123,17 +123,31 @@
   }
 }
 
-/* ---------- Search and the light switch on All Work ---------- */
-.work-tools {
+/* ---------- Search and the light switch in the footer ---------- */
+/* as quiet as the links to her other pages beside them */
+.work-tools-foot {
   display: flex;
-  gap: 10px;
-  > span {
-    position: relative;
-  }
-  /* in front of the sticks they hang from */
+  gap: 2px;
+  margin-left: auto;
+  margin-right: -1.5rem;
   .search-sign,
   .btn-icon {
-    position: relative;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: none;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .search-sign {
+    padding: 0 10px;
+    font-weight: 400;
+    font-size: 16px;
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      stroke-width: 2.2;
+    }
   }
   .btn-icon {
     width: 44px;
@@ -141,59 +155,31 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: var(--burnt);
-    background: var(--plank);
-    border: 2.5px solid #9c6a3a;
-    border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
-    box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
+    svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
   }
+  .search-sign:hover,
   .btn-icon:hover {
-    filter: brightness(1.08);
+    filter: none;
+    color: var(--accent-primary);
+    background: var(--background-secondary);
   }
 }
-.work-tools-beam {
-  justify-self: end;
-  margin-top: 26px;
-  height: 44px;
-  /* two sticks each, like the other signs on the beam */
-  > span::before {
-    content: "";
-    position: absolute;
-    inset: -6px 18% auto;
-    height: 14px;
-    background:
-      linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 0 0 / 5px 100% no-repeat,
-      linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
+/* too narrow for one line: her name first, then everything else in one row */
+@media (max-width: 900px) {
+  .footer-signature:has(.work-tools-foot) .footer-signature-main {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .work-tools-foot {
+    margin-left: -10px;
+    margin-right: 0;
   }
 }
-@media (min-width: 761px) {
-  .work-tools-title {
-    display: none;
-  }
-}
-@media (max-width: 760px) {
-  .work-tools-beam {
-    display: none;
-  }
-}
-/* a narrower beam: the glass alone, and no counts */
-@media (min-width: 761px) and (max-width: 1000px) {
-  .work-tools-beam .search-sign {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-    span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    kbd {
-      display: none;
-    }
-  }
-}
+
+/* All Work on a narrower beam: no counts, so the filters stay in the middle */
 @media (min-width: 761px) and (max-width: 880px) {
   .work-lines small {
     display: none;

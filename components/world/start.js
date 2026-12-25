@@ -925,6 +925,20 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     n.append(words);
     return n;
   };
+  const toProjects = (made) =>
+    made.map(({ booth, project }) =>
+      sticker(
+        "project",
+        el("button", {
+          type: "button",
+          ariaLabel: `See the project ${project.title}, in the ${booth.name} booth`,
+          onclick: () => openAt(booth, project),
+        }),
+        `See ${project.title}`,
+      ),
+    );
+  // A book without pictures and with many projects shows them on its left page.
+  const fillsLeft = (b) => !b.images.length && madeIn(b).length > 2;
   // Stickers on the page: to the project's own book, or straight to the code, the live site, a deck or an article.
   function stickers(b) {
     const list = [...(b.links ?? [])];
@@ -933,22 +947,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       if (pull) list.push({ label: "Pull request", url: b.url }, { label: "Project on GitHub", url: repo });
       else list.push({ label: "Link", url: b.url });
     }
-    const made = madeIn(b);
+    const made = fillsLeft(b) ? [] : madeIn(b);
     if (!list.length && !made.length) return null;
     return el(
       "div",
       { className: "stickers" },
-      ...made.map(({ booth, project }) =>
-        sticker(
-          "project",
-          el("button", {
-            type: "button",
-            ariaLabel: `See the project ${project.title}, in the ${booth.name} booth`,
-            onclick: () => openAt(booth, project),
-          }),
-          `See ${project.title}`,
-        ),
-      ),
+      ...toProjects(made),
       ...list.map(({ label, url }) => {
         const words = stickerWords(label, url);
         return sticker(
@@ -963,6 +967,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   function leftPage(b) {
     const leaf = el("div", { className: "leaf left" }),
       total = b.images.length;
+    if (fillsLeft(b)) {
+      leaf.append(
+        el("h3", { textContent: "What I made here" }),
+        el("div", { className: "stickers" }, ...toProjects(madeIn(b))),
+      );
+      return leaf;
+    }
     if (!total) {
       leaf.append(drawing());
       return leaf;
@@ -1006,12 +1017,16 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       turnTo = (side) => {
         page.dataset.side = side;
         flip.textContent =
-          side === "left" ? "Read the words" : b.images.length > 1 ? `See the ${b.images.length} pictures` : "See the picture";
+          side === "left"
+            ? "Read the words"
+            : fillsLeft(b)
+              ? `See the ${madeIn(b).length} projects`
+              : b.images.length > 1 ? `See the ${b.images.length} pictures` : "See the picture";
       },
       flip = el("button", {
         type: "button",
         className: "flip",
-        hidden: !b.images.length,
+        hidden: !b.images.length && !fillsLeft(b),
         onclick: () => turnTo(page.dataset.side === "left" ? "right" : "left"),
       }),
       shut = arrow("M6 6l12 12M18 6L6 18", "Close the book", () => close());

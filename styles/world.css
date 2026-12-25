@@ -556,6 +556,15 @@
   .leaf > * {
     flex: none;
   }
+  .leaf.left h3 {
+    color: inherit;
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .leaf.left .stickers {
+    flex-direction: column;
+    align-items: center;
+  }
   #world-page h2 {
     font-size: 30px;
     line-height: 1.2;
