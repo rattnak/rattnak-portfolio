@@ -815,7 +815,7 @@
     .stickers.stickers {
       gap: 7px 8px;
       margin-top: 12px;
-      a {
+      :is(a, button) {
         gap: 6px;
         padding: 0 9px 0 7px;
         font-size: 14.5px;

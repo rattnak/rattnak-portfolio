@@ -894,7 +894,38 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // The opened book: pictures taped on the left page, words on the right.
   // A phone shows one page at a time, words first, and a button turns the page.
   const PER_PAGE = 3;
-  // Stickers on the page: straight to the code, the live site, a deck or an article.
+  // The projects that came out of a program, a competition or a job, wherever their books stand.
+  const madeIn = (b) =>
+    (b.projects ?? []).flatMap((slug) => {
+      for (const s of STATIONS) {
+        const found = s.books.find((o) => o !== b && o.url === `/projects/${slug}`);
+        if (found) return [{ booth: s, project: found }];
+      }
+      return [];
+    });
+  // Leave this booth, ride to the one where the project stands, and open its book there.
+  async function openAt(booth, b) {
+    if (busy || moving) return;
+    if (section !== booth) {
+      if (line && !b.lines.includes(line)) {
+        line = null; // the filter would hide it among the others
+        map.highlight(null);
+      }
+      await go(booth.id);
+      if (signal.aborted || view !== "station" || section !== booth) return;
+      reach(b);
+      await wait(calm.matches ? 60 : 500);
+      if (signal.aborted || open || section !== booth) return;
+    }
+    show(b);
+  }
+  const sticker = (kind, n, words) => {
+    n.className = kind;
+    n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STICKERS[kind]}"/></svg>`;
+    n.append(words);
+    return n;
+  };
+  // Stickers on the page: to the project's own book, or straight to the code, the live site, a deck or an article.
   function stickers(b) {
     const list = [...(b.links ?? [])];
     if (/^https?:/.test(b.url ?? "") && !list.some((l) => l.url === b.url)) {
@@ -902,17 +933,29 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       if (pull) list.push({ label: "Pull request", url: b.url }, { label: "Project on GitHub", url: repo });
       else list.push({ label: "Link", url: b.url });
     }
-    if (!list.length) return null;
+    const made = madeIn(b);
+    if (!list.length && !made.length) return null;
     return el(
       "div",
       { className: "stickers" },
+      ...made.map(({ booth, project }) =>
+        sticker(
+          "project",
+          el("button", {
+            type: "button",
+            ariaLabel: `See the project ${project.title}, in the ${booth.name} booth`,
+            onclick: () => openAt(booth, project),
+          }),
+          `See ${project.title}`,
+        ),
+      ),
       ...list.map(({ label, url }) => {
-        const kind = stickerKind(label, url),
-          words = stickerWords(label, url),
-          a = el("a", { href: url, target: "_blank", rel: "noopener noreferrer", className: kind, ariaLabel: `${words}, opens in a new tab` });
-        a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STICKERS[kind]}"/></svg>`;
-        a.append(words);
-        return a;
+        const words = stickerWords(label, url);
+        return sticker(
+          stickerKind(label, url),
+          el("a", { href: url, target: "_blank", rel: "noopener noreferrer", ariaLabel: `${words}, opens in a new tab` }),
+          words,
+        );
       }),
     );
   }

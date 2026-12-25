@@ -1,7 +1,7 @@
 // lib/stickers.ts
-// The stickers that lead out of the site, in the books on the map and on the
+// The stickers that lead to the thing itself, in the books on the map and on the
 // page of each piece of work: which picture a link gets, and the pictures.
-export type StickerKind = "code" | "site" | "deck" | "link";
+export type StickerKind = "code" | "site" | "deck" | "link" | "project";
 
 export function stickerKind(label: string, url: string): StickerKind {
   if (/^https?:\/\/(www\.)?github\.com\//.test(url)) return "code";
@@ -20,4 +20,5 @@ export const STICKERS: Record<StickerKind, string> = {
   site: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
   deck: "M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3",
   link: "M8 16L17 7M9 7h8v8",
+  project: "M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z",
 };

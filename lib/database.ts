@@ -686,6 +686,7 @@ export type WorkItem = {
   skills: string[];
   sortDate: string; // the date shown
   links: WorkLink[]; // the code first, then every labeled link
+  projects: string[]; // slugs of the projects its text links to
 };
 
 // Cover fallback: a short result ("Top 3") works as a typographic cover;
@@ -748,6 +749,13 @@ function extractJoinedSkills(row: unknown): string[] {
     .map((j) => j?.Tag?.name)
     .filter((n): n is string => typeof n === 'string' && n.length > 0)
     .sort();
+}
+
+// The projects a text links to, by slug. A picture lives under the same path
+// (/projects/<slug>/cover.jpg), so only links that end at the slug count.
+function projectsIn(content: string | null, self: string): string[] {
+  const found = [...(content ?? '').matchAll(/\/projects\/([a-z0-9-]+)\/?(?=["')\s#?]|$)/g)].map((m) => m[1]);
+  return [...new Set(found)].filter((slug) => slug !== self);
 }
 
 // The Work row as the grid reads it. Work merged Project and Achievement,
@@ -817,6 +825,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
       ongoing: date.ongoing,
       skills: w.skills ?? [],
       sortDate: date.iso,
+      projects: projectsIn(w.content, w.slug),
       links: [...(w.githubUrl ? [{ label: 'GitHub', url: w.githubUrl }] : []), ...(w.links ?? [])],
     };
   });
@@ -844,6 +853,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
       ongoing: false,
       skills: g.skills,
       sortDate: g.latestDate,
+      projects: [],
       links: g.githubUrl ? [{ label: 'GitHub', url: g.githubUrl }] : [],
     }));
 
