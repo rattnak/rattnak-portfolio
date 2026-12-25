@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Station } from "@/lib/stations";
+import "@/styles/stickers.css";
 import "@/styles/world.css";
 
 const QUARTERS = [
