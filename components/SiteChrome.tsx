@@ -12,7 +12,7 @@ import "@/styles/painted.css";
 const ThemeToggle = dynamic(() => import("./ThemeToggle").then((mod) => mod.ThemeToggle), { ssr: false });
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
 
-const PAINTED = ["/work", "/about"];
+const PAINTED = /^\/(work|about|(projects|achievements|open-source)\/[^/]+)\/?$/;
 
 export default function SiteChrome({
   navbar,
@@ -25,7 +25,7 @@ export default function SiteChrome({
 }) {
   const path = usePathname();
   if (path === "/") return <main>{children}</main>;
-  if (PAINTED.includes(path)) {
+  if (PAINTED.test(path)) {
     return (
       <div className="painted">
         <PaintedHeader />

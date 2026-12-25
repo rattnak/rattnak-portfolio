@@ -5,20 +5,13 @@
 // differs, because achievements carry markdown content where projects
 // carry an HTML overview and open source carries a PR list.
 "use client";
-import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import DeckEmbed from "./DeckEmbed";
-import Breadcrumb from "./Breadcrumb";
+import WorkHead from "./WorkHead";
 import remarkGfm from "remark-gfm";
 import Slideshow from "./Slideshow";
 import ArchDiagram, { parseArchSpec } from "./ArchDiagram";
 import { getAchievementLinks, WORK_CATEGORY_META, type AchievementLink } from "@/lib/database";
-
-const ExternalIcon = () => (
-  <svg className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-  </svg>
-);
 
 type Achievement = {
   id: number;
@@ -53,99 +46,22 @@ export default function AchievementDetailClient({ achievement }: Props) {
     year: "numeric",
   });
 
-  // Condensed sticky header, identical mechanism to Project and Open
-  // Source: a zero-height sentinel marks the header's natural position,
-  // and the header switches to its slim pinned form once that scrolls
-  // under the navbar.
-  const [condensed, setCondensed] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setCondensed(!entry.isIntersecting),
-      { rootMargin: "-64px 0px 0px 0px", threshold: 0 }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  const actions = links.length > 0 && (
-    <div className="flex flex-wrap project-detail-actions" style={{ gap: condensed ? "0.5rem" : "0.75rem" }}>
-      {links.map((link, i) => (
-        <a
-          key={link.url}
-          href={link.url}
-          target="_blank"
-          rel="noreferrer"
-          // First link is the primary action, matching how the other
-          // detail pages weight Live Website over View on GitHub.
-          className={
-            condensed
-              ? "btn-icon"
-              : `btn ${i === 0 ? "btn-primary" : "btn-secondary"} group btn-icon-mobile`
-          }
-          aria-label={condensed ? link.label : undefined}
-          title={condensed ? link.label : undefined}
-        >
-          <ExternalIcon />
-          {!condensed && <span className="btn-icon-mobile-label">{link.label}</span>}
-        </a>
-      ))}
-    </div>
-  );
-
   return (
-    <div style={{ minHeight: "calc(100vh - 4rem)" }}>
-      <div className={`project-detail-sticky ${condensed ? "project-detail-sticky-condensed" : ""}`}>
-        <div className="container project-detail-sticky-inner">
-          <Breadcrumb
-            condensed={condensed}
-            trail={[
-              { label: "Work", href: "/work" },
-              WORK_CATEGORY_META.leadership,
-              { label: achievement.name },
-            ]}
-          />
+    <>
+      <WorkHead
+        title={achievement.name}
+        links={links}
+        trail={[{ label: "Work", href: "/work" }, WORK_CATEGORY_META.leadership, { label: achievement.name }]}
+        meta={
+          <>
+            {achievement.result && <span className="work-pick">{achievement.result}</span>}
+            {achievement.organizer && <span>{achievement.organizer}</span>}
+            <span>{dateLabel}</span>
+          </>
+        }
+      />
 
-          {/* Meta line: result in accent, then organizer and date. */}
-          {!condensed && (
-            <div
-              className="instrument flex items-center flex-wrap"
-              style={{
-                gap: "0.5rem",
-                fontSize: "var(--text-xs)",
-                color: "var(--text-muted)",
-                marginBottom: "1rem",
-              }}
-            >
-              <span style={{ color: "var(--accent-primary)", fontWeight: 600 }}>
-                {achievement.result}
-              </span>
-              {achievement.organizer && (
-                <>
-                  <span aria-hidden="true">&middot;</span>
-                  <span>{achievement.organizer}</span>
-                </>
-              )}
-              <span aria-hidden="true">&middot;</span>
-              <span>{dateLabel}</span>
-            </div>
-          )}
-
-          <div className="project-detail-title-row">
-            <h1 className={condensed ? "project-detail-title-condensed" : "project-detail-title"}>
-              {achievement.name}
-            </h1>
-            {actions}
-          </div>
-        </div>
-      </div>
-
-      <div ref={sentinelRef} style={{ height: 0 }} />
-
-      <div className="container" style={{ paddingTop: "2rem", paddingBottom: "4rem" }}>
+      <div className="work-sheet painted-in">
         {/* Same TL;DR callout the project page uses, so the one-line
             summary reads as a distinct element rather than as the first
             paragraph of the body. */}
@@ -328,6 +244,6 @@ export default function AchievementDetailClient({ achievement }: Props) {
           </section>
         )}
       </div>
-    </div>
+    </>
   );
 }
