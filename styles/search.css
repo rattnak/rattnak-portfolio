@@ -23,7 +23,7 @@
   cursor: pointer;
   color: var(--burnt);
   background: var(--plank);
-  border: 1.5px solid #5e3d20;
+  border: 2.5px solid #5e3d20;
   border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
   box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   svg {
@@ -62,24 +62,12 @@
   font: inherit;
   font-size: clamp(13px, calc(var(--unit) * 0.27), 15px);
   line-height: 1;
-  color: var(--burnt);
-  background: var(--plank);
-  border: 1.5px solid #5e3d20;
-  /* the top of its pole */
-  &::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 1.5px);
-    width: clamp(6px, calc(var(--unit) * 0.14), 10px);
-    height: 6px;
-    translate: -50% 0;
-    border-radius: 2px 1px 0 0;
-    background: linear-gradient(90deg, #8a5f48 40%, #6b4535 60%);
-  }
-  .world[data-hour="night"] &::before {
-    background: linear-gradient(90deg, #6a4840 40%, #4c332f 60%);
-  }
+  /* the pale, quiet wood of the "Each book" sign */
+  color: #3a2e20;
+  background: repeating-linear-gradient(1.5deg, #c0a583 0 5px, #b59a79 5px 7px, #c5ab8a 7px 12px, #b99f7e 12px 14px);
+  border: 0;
+  border-radius: 2px 4px 2px 5px / 4px 2px 5px 2px;
+  box-shadow: 0 1px 2px rgb(50 35 25 / 0.35);
   /* easier to hit than it looks */
   &::after {
     content: "";
@@ -93,6 +81,24 @@
     visibility: hidden;
   }
 }
+/* The top of its pole. It reaches down behind the board, which swings while the pole stands still. */
+.world #world-seek-pole {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: clamp(6px, calc(var(--unit) * 0.14), 10px);
+  height: 18px;
+  border-radius: 2px 1px 0 0;
+  background: linear-gradient(90deg, #8a5f48 40%, #6b4535 60%);
+  pointer-events: none;
+  &.nowhere {
+    visibility: hidden;
+  }
+}
+.world[data-hour="night"] #world-seek-pole {
+  background: linear-gradient(90deg, #6a4840 40%, #4c332f 60%);
+}
 @media (hover: none) {
   .world #world-seek {
     height: 34px;
@@ -100,8 +106,8 @@
     padding: 0 10px;
   }
 }
-.world:not([data-view="map"]) #world-seek,
-.world.moving #world-seek {
+.world:not([data-view="map"]) :is(#world-seek, #world-seek-pole),
+.world.moving :is(#world-seek, #world-seek-pole) {
   display: none;
 }
 
@@ -137,7 +143,7 @@
     padding: 0;
     color: var(--burnt);
     background: var(--plank);
-    border: 1.5px solid #5e3d20;
+    border: 2.5px solid #5e3d20;
     border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
     box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   }

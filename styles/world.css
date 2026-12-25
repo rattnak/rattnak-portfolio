@@ -981,25 +981,22 @@
         repeating-linear-gradient(
           1.5deg,
           var(--paint) 0 6px,
-          color-mix(in srgb, var(--paint) 86%, #4a3428) 6px 9px,
-          color-mix(in srgb, var(--paint) 94%, #fff) 9px 15px
+          color-mix(in srgb, var(--paint) 88%, #4a3428) 6px 9px,
+          color-mix(in srgb, var(--paint) 97%, #fff) 9px 15px
         );
     }
     [data-line="develop"] {
-      --paint: #4b6878;
-      --ink: #efe4c9;
+      --ink: #fff8e6;
       rotate: -1.5deg;
     }
     [data-line="design"] {
-      --paint: #b8924f;
       --ink: #2f271d;
       --tip: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
       padding: 0 12px 0 24px;
       rotate: 1deg;
     }
     [data-line="leadership"] {
-      --paint: #92533f;
-      --ink: #efe4c9;
+      --ink: #fff8e6;
       rotate: -0.6deg;
     }
     button:hover,

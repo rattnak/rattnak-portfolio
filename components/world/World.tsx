@@ -72,6 +72,7 @@ export default function World({ stations }: { stations: Station[] }) {
         <a id="world-mailbox" href="/about#contact" hidden>
           <span>Contact me</span>
         </a>
+        <i id="world-seek-pole" aria-hidden="true" />
         <SearchSign id="world-seek" />
         <button id="world-shiba" type="button" aria-label="Say hello to the shiba" />
         <div id="world-books" />

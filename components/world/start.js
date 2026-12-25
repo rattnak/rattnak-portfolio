@@ -666,6 +666,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       ...keys.map((k) => {
         const n = el("button", { type: "button", onclick: () => (choose(k), sway(k)) }, swatch(k), LINES[k]);
         n.dataset.line = k;
+        n.style.setProperty("--paint", LINE_COLORS[k]);
         n.setAttribute("aria-pressed", line === k);
         // the cross that clears the filter is nailed to the corner of the chosen board
         return el("span", {}, n, ...(line === k ? [clear] : []));
@@ -1526,6 +1527,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     for (let x = clock.left - 22 - w / 2; x > w / 2; x -= 16) spots.push([x, H - 14]);
     spot ||= spots.find(([x, y]) => free(x, y));
     n.classList.toggle("nowhere", !spot);
+    $("seek-pole").classList.toggle("nowhere", !spot);
     map.seek.visible = !!spot;
     if (!spot) return;
     const [x, y] = spot;
@@ -1548,6 +1550,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     map.seek.position.set(gx, 0, gz);
     map.seek.rotation.z = lean;
     map.seek.scale.y = top;
+    map.seek.userData.high = n.offsetHeight;
     map.seek.userData.board = [gx - Math.sin(lean) * up, Math.cos(lean) * up, gz];
   }
   function resize() {
@@ -1762,6 +1765,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           const [a, b] = px(...(map.seek.userData.board || [0, 0, 0]));
           // not a transform, so that the board can swing around its own middle
           $("seek").style.translate = `calc(${a}px - 50%) calc(${b + 2}px - 100%)`;
+          // the top of the pole stands still behind the board
+          $("seek-pole").style.translate = `calc(${a}px - 50%) ${b - 4 - (map.seek.userData.high || 0)}px`;
         }
         if (!$("mailbox").hidden) {
           // the button is the box itself; its words sit on the front

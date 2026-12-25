@@ -254,11 +254,23 @@ html:has(.work-beam) {
     height: 100%;
     filter: drop-shadow(0 2px 2px rgb(50 35 25 / 0.45));
   }
+  svg {
+    overflow: visible;
+  }
+  svg path {
+    vector-effect: non-scaling-stroke;
+  }
+  /* as thick as the borders of the signs beside it */
   .edge {
-    fill: #5e3d20;
+    fill: none;
     stroke: #5e3d20;
-    stroke-width: 3;
+    stroke-width: 2.5;
     stroke-linejoin: round;
+  }
+  .seam {
+    fill: none;
+    stroke: rgb(78 47 23 / 0.6);
+    stroke-width: 1.3;
   }
   .grain path {
     fill: none;
