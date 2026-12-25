@@ -63,6 +63,41 @@
   }
 }
 
+/* Here the links are boards of the same wood as "Back to map", nailed up at both ends */
+.work-head,
+.work-strip {
+  .stickers.stickers a {
+    position: relative;
+    gap: 9px;
+    padding: 0 22px;
+    font-weight: 600;
+    font-size: 17px;
+    color: #35200f;
+    background:
+      radial-gradient(circle at 9px 50%, #4a3220 0 2px, transparent 2.6px),
+      radial-gradient(circle at calc(100% - 9px) 50%, #4a3220 0 2px, transparent 2.6px),
+      linear-gradient(transparent 48%, rgb(94 61 32 / 0.6) 48% 51%, transparent 51%),
+      repeating-linear-gradient(1.3deg, rgb(107 63 28 / 0.2) 0 1px, transparent 1px 5px, rgb(255 226 170 / 0.16) 5px 6px, transparent 6px 11px),
+      linear-gradient(#e0aa67, #cc9250) #d6a05c;
+    border: 2px solid #5e3d20;
+    border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+    box-shadow: 0 3px 5px -1px var(--shade);
+    rotate: -0.8deg;
+  }
+  .stickers.stickers a:nth-child(even) {
+    rotate: 0.7deg;
+  }
+  .stickers.stickers a:hover,
+  .stickers.stickers a:focus-visible {
+    rotate: 0deg;
+    filter: brightness(1.06);
+  }
+}
+.dark .work-head .stickers a,
+.dark .work-strip .stickers a {
+  filter: brightness(0.86);
+}
+
 /* Laid over the page under the menu, once the title has scrolled away */
 .work-strip {
   position: fixed;
@@ -91,9 +126,12 @@
 }
 /* Without room for the words, the pictures stand alone; screen readers still get the words. */
 @media (max-width: 1000px) {
-  .work-strip .stickers a {
+  .work-strip .stickers.stickers a {
     width: 44px;
     padding: 0;
+    background:
+      linear-gradient(transparent 48%, rgb(94 61 32 / 0.35) 48% 51%, transparent 51%),
+      linear-gradient(#e0aa67, #cc9250) #d6a05c;
     justify-content: center;
     span {
       display: none;
