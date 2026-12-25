@@ -39,8 +39,9 @@ function fuzzyScore(query: string, target: string): number | null {
   return qi === q.length ? score : null;
 }
 
-/** On the map the sign stands in the scenery, so the palette brings no button of its own there. */
-export default function CommandPalette({ onMap = false }: { onMap?: boolean }) {
+/** On the map the sign stands in the scenery, so the palette brings no button of its own there.
+    All Work has its own sign too, on the beam. */
+export default function CommandPalette({ onMap = false, sign = !onMap }: { onMap?: boolean; sign?: boolean }) {
   const router = useRouter();
   const { toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -201,7 +202,7 @@ export default function CommandPalette({ onMap = false }: { onMap?: boolean }) {
       {/* One small trigger design at every width: icon + "Search" always,
           the ⌘K hint hides itself below a breakpoint via CSS rather than
           swapping to a different, separately-styled mobile variant. */}
-      {!onMap && <SearchSign />}
+      {sign && <SearchSign />}
 
       <dialog
         ref={dialogRef}

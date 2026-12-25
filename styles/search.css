@@ -87,6 +87,80 @@
   display: none;
 }
 
+/* ---------- Search and the light switch on All Work ---------- */
+.work-tools {
+  display: flex;
+  gap: 10px;
+  > span {
+    position: relative;
+  }
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: #35220f;
+    background:
+      repeating-linear-gradient(1.4deg, rgb(74 48 26 / 0.16) 0 1px, transparent 1px 4px, rgb(255 236 200 / 0.09) 4px 5px, transparent 5px 9px),
+      linear-gradient(#a98a66, #9c7d5a) #a28360;
+    border: 1.5px solid #6d5138;
+    border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+    box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
+  }
+  .btn-icon:hover {
+    filter: brightness(1.08);
+  }
+}
+.work-tools-beam {
+  justify-self: end;
+  margin-top: 26px;
+  height: 44px;
+  /* two sticks each, like the other signs on the beam */
+  > span::before {
+    content: "";
+    position: absolute;
+    inset: -6px 18% auto;
+    height: 14px;
+    background:
+      linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 0 0 / 5px 100% no-repeat,
+      linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
+  }
+}
+@media (min-width: 761px) {
+  .work-tools-title {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .work-tools-beam {
+    display: none;
+  }
+}
+/* a narrower beam: the glass alone, and no counts */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .work-tools-beam .search-sign {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    kbd {
+      display: none;
+    }
+  }
+}
+@media (min-width: 761px) and (max-width: 880px) {
+  .work-lines small {
+    display: none;
+  }
+}
+
 /* On the map the box is always paper; elsewhere it follows the page. */
 .search-paper {
   --paper: #fdf8ea;
