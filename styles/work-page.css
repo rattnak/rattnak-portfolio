@@ -76,7 +76,7 @@
     background:
       radial-gradient(circle at 9px 50%, #4a3220 0 2px, transparent 2.6px),
       radial-gradient(circle at calc(100% - 9px) 50%, #4a3220 0 2px, transparent 2.6px),
-      linear-gradient(transparent 48%, rgb(94 61 32 / 0.6) 48% 51%, transparent 51%),
+      linear-gradient(transparent 48%, rgb(94 61 32 / 0.32) 48% 51%, transparent 51%),
       repeating-linear-gradient(1.3deg, rgb(107 63 28 / 0.2) 0 1px, transparent 1px 5px, rgb(255 226 170 / 0.16) 5px 6px, transparent 6px 11px),
       linear-gradient(#e0aa67, #cc9250) #d6a05c;
     border: 2px solid #5e3d20;
@@ -91,6 +91,16 @@
   .stickers.stickers a:focus-visible {
     rotate: 0deg;
     filter: brightness(1.06);
+  }
+}
+@media (max-width: 480px) {
+  .work-head .stickers.stickers {
+    gap: 10px 8px;
+    a {
+      gap: 6px;
+      padding: 0 16px;
+      font-size: 15.5px;
+    }
   }
 }
 .dark .work-head .stickers a,
