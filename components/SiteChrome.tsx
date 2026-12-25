@@ -29,8 +29,8 @@ export default function SiteChrome({
       <div className="painted">
         <PaintedHeader />
         <main>{children}</main>
-        {/* The search sign and the light switch are on the beam of All Work, and in the footer of the pages about one
-            piece of work. About shows neither; the search shortcut still works there. */}
+        {/* The search sign and the light switch are in the footer of All Work and of the pages about one piece
+            of work. About shows neither; the search shortcut still works there. */}
         <CommandPalette sign={false} />
         {footer}
       </div>

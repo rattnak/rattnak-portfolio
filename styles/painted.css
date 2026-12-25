@@ -306,10 +306,6 @@ html:has(.work-beam) {
 
 /* ---------- All Work ---------- */
 .painted-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-block: 18px 26px;
   h1 {
     margin: 0;
@@ -323,6 +319,7 @@ html:has(.work-beam) {
   height: 20px;
   margin-bottom: 62px;
   display: grid;
+  /* the empty column on the right keeps the filters in the middle */
   grid-template-columns: 1fr auto 1fr;
   gap: 14px;
   /* the wall behind it, so the shelves pass out of sight under the filters */
@@ -471,7 +468,7 @@ html:has(.work-beam) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 44px var(--gap);
   overflow-x: clip;
-  li {
+  > li {
     position: relative;
     display: flex;
     padding-bottom: 20px;
@@ -488,7 +485,7 @@ html:has(.work-beam) {
     }
   }
 }
-.dark .work-shelves li::before {
+.dark .work-shelves > li::before {
   filter: brightness(0.62);
 }
 @media (max-width: 1020px) {
@@ -554,11 +551,33 @@ html:has(.work-beam) {
     color: var(--ink);
   }
   .work-skills {
-    margin-top: 6px;
-    font-size: 14.5px;
-    line-height: 1.45;
-    color: var(--soft);
     position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+  /* each skill is gone over with a marker: a stroke a little lower than the words, with uneven ends */
+  .work-skills mark {
+    --marker: rgb(240 193 74 / 0.55);
+    padding: 1px 7px 2px;
+    margin-left: -3px;
+    color: var(--ink);
+    background: linear-gradient(
+      177deg,
+      transparent 12%,
+      var(--marker) 14% 88%,
+      transparent 90%
+    );
+    border-radius: 9px 4px 11px 5px / 5px 10px 4px 9px;
+  }
+  .dark & .work-skills mark {
+    --marker: rgb(236 193 115 / 0.26);
   }
   /* "2 more" opens a small note with the other skills. It lies above the title's link, which covers the card. */
   .work-more {

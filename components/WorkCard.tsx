@@ -26,11 +26,14 @@ export default function WorkCard({ item, lines }: { item: WorkItem; lines: { key
       </h2>
       {item.pitch && <p className="work-pitch">{item.pitch}</p>}
       {item.skills.length > 0 && (
-        <p className="work-skills">
-          {item.skills.slice(0, MAX_SKILLS).join(", ")}
+        <ul className="work-skills" aria-label="Skills">
+          {item.skills.slice(0, MAX_SKILLS).map((skill) => (
+            <li key={skill}>
+              <mark>{skill}</mark>
+            </li>
+          ))}
           {more > 0 && (
-            <>
-              {" and "}
+            <li>
               <button
                 type="button"
                 className="work-more"
@@ -42,9 +45,9 @@ export default function WorkCard({ item, lines }: { item: WorkItem; lines: { key
               <span role="tooltip" id={`skills-${item.key}`} className="work-note">
                 {item.skills.slice(MAX_SKILLS).join(", ")}
               </span>
-            </>
+            </li>
           )}
-        </p>
+        </ul>
       )}
       <p className="work-foot">
         <span className="work-ribbons">
