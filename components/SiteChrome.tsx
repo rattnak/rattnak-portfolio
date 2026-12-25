@@ -1,9 +1,18 @@
 // components/SiteChrome.tsx
 // The navbar and footer belong to every page except the painted homepage,
-// which fills the screen and carries its own navigation.
+// which fills the screen and carries its own navigation. Pages drawn in the
+// style of that world keep the footer, under the same header as the map.
 "use client";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import PaintedHeader from "./PaintedHeader";
+import "@/styles/painted.css";
+
+const ThemeToggle = dynamic(() => import("./ThemeToggle").then((mod) => mod.ThemeToggle), { ssr: false });
+const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
+
+const PAINTED = ["/work"];
 
 export default function SiteChrome({
   navbar,
@@ -14,12 +23,27 @@ export default function SiteChrome({
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const home = usePathname() === "/";
+  const path = usePathname();
+  if (path === "/") return <main>{children}</main>;
+  if (PAINTED.includes(path)) {
+    return (
+      <div className="painted">
+        <PaintedHeader />
+        <main>{children}</main>
+        {/* Search and the light switch live down here, so the top matches the map. */}
+        <div className="painted-tools">
+          <CommandPalette />
+          <ThemeToggle />
+        </div>
+        {footer}
+      </div>
+    );
+  }
   return (
     <>
-      {!home && navbar}
+      {navbar}
       <main>{children}</main>
-      {!home && footer}
+      {footer}
     </>
   );
 }
