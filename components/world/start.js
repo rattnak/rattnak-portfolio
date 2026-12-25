@@ -193,6 +193,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   const pole = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.5, 0.13).translate(0, -0.8, 0), drawn("#8A6B52"));
   pole.add(new THREE.Mesh(pole.geometry, ink(0.014)));
   rack.add(pole);
+  const clump = place.clump(); // hides the foot of the post
+  rack.add(clump);
   // The same mailbox, on a post beside the house
   const mapBoxes = {};
   function furnish() {
@@ -1502,7 +1504,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     }
     {
       const m = field?.box;
-      pole.visible = !!field;
+      pole.visible = clump.visible = !!field;
       mailbox.scale.setScalar(m ?? 1);
       // at the left end of the booth, below the filters
       if (m) mailbox.position.set(left + 0.62 * m + 10 / scale, Math.min(place.GROUND + 1.3 * m, 2.3 - 58 / scale - 0.75 * m), -1.72);
@@ -1510,6 +1512,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       pole.position.copy(mailbox.position);
       pole.scale.copy(mailbox.scale);
       if (m) pole.scale.y = (mailbox.position.y - place.GROUND) / 1.55;
+      clump.position.set(mailbox.position.x, 0, mailbox.position.z);
     }
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
