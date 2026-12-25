@@ -1196,6 +1196,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     (view === "map" ? map : place).light(light);
     bank.material.color.setRGB(1 - 0.74 * light.night, 1 - 0.7 * light.night, 1 - 0.56 * light.night);
     root.classList.toggle("night", !!(e > 0.5 ? b : a).night);
+    root.classList.toggle("lit", light.glow > 4); // the lamps are on, evening and night
   }
   function shine(slowly) {
     const q = hour(),
@@ -1318,7 +1319,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       return px(x + (tall ? 4.75 : 2), 2.8, z - 2.6)[0] > dial.left - 8 && px(x, 3.4, z - (tall ? 1 : 3))[1] < dial.bottom + 6;
     };
     fitIn(box);
-    if (clockInFields(dial) || !meets()) return;
+    if (clockInFields() || !meets()) return;
     const below = { ...box, t: dial.bottom + 4 },
       left = { ...box, r: Math.min(box.r, dial.left - 8) };
     high = from;
@@ -1330,23 +1331,36 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     high = from;
     fitIn(below);
   }
-  function clockInFields({ width: w, height: h }) {
+  // It changes size with the map, and shrinks further when the field is small, down to where its four
+  // quarters are still easy to press. Returns false when even that does not fit.
+  function clockInFields() {
     if (tall || W <= 760 || low()) return false;
     const [hx, hz] = map.plan.at.home,
+      [ox, oz] = map.plan.at.opensource,
       sign = board.opensource,
       [a, b] = px(...signAt("opensource")),
+      signRight = a + sign.offsetWidth / 2 + 12,
+      signFoot = b + sign.offsetHeight + 10,
+      side = Math.max(signRight, px(ox + 2.3, 2.5, oz - 1.5)[0] + 8), // right of the sign and its booth
       [cx, cy] = px(hx + 3.9, 0, 0.6),
-      right = a + sign.offsetWidth / 2 + 14,
-      x = Math.min(Math.max(cx - w / 2, right), W - 18 - w),
       // the slope of the house's roof, from its ridge to its right edge
-      [ridge, top] = px(hx + 0.3, 3.7, hz - 2),
-      [edge, foot] = px(hx + 2.7, 2.2, hz - 1),
-      roof = x > edge ? H : top + (foot - top) * Math.max(0, (x - ridge) / (edge - ridge)),
-      y = Math.min(cy - h / 2, roof - 10 - h);
-    if (x < right && y < b + sign.offsetHeight + 8) return false;
-    if (y < b - h) return false; // no open field left between the two
-    Object.assign($("clock").style, { top: y + "px", right: W - x - w + "px" });
-    return true;
+      [ridge, top] = px(hx, 4.25, hz - 2),
+      [edge, foot] = px(hx + 2.7, 2.4, hz - 1),
+      roofAt = (x) => (x > edge ? H : top + (foot - top) * Math.max(0, (x - ridge) / (edge - ridge))) - 6,
+      { offsetWidth: w0, offsetHeight: h0 } = $("clock"),
+      most = Math.min(1.25, Math.max(0.72, H / (high * LENS) / 46));
+    for (let s = most; s >= 0.56; s -= 0.02) {
+      const w = w0 * s,
+        h = h0 * s,
+        x = Math.min(Math.max(cx - w / 2, signRight), W - 14 - w),
+        // beside the sign it may stand as high as the sign; under it, only below it
+        ceiling = x >= side ? b - h * 0.6 : x >= signRight ? b - 4 : signFoot,
+        y = Math.min(Math.max(cy - h / 2, ceiling), roofAt(x) - h);
+      if (y < ceiling) continue;
+      Object.assign($("clock").style, { top: y + "px", right: W - x - w + "px", transform: `scale(${s})` });
+      return true;
+    }
+    return false;
   }
   function fitIn(box) {
     const pole = map.plan.boards,
@@ -1480,7 +1494,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
     boards = view === "map" && !low();
-    $("clock").style.top = $("clock").style.right = "";
+    $("clock").style.top = $("clock").style.right = $("clock").style.transform = "";
     root.classList.toggle("boards", boards);
     map.boards.visible = boards;
     map.mail.visible = boards && (!tall || H >= 620);

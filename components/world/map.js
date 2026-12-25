@@ -571,7 +571,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
     box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
   }
-  // A light bulb on top of that pole, switched on when night falls
+  // A light bulb on top of that pole, switched on in the evening
   const lantern = new THREE.Group(),
     glass = new THREE.MeshBasicMaterial({ color: "#EFE8D2" }),
     halo = new THREE.Sprite(
@@ -715,10 +715,11 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         m.material.color.setRGB(1 - 0.62 * l.night, 1 - 0.58 * l.night, 1 - 0.42 * l.night),
       );
       night = l.glow;
-      glass.color.lerpColors(lantern0, lantern1, l.night);
-      halo.material.opacity = l.night;
-      halo.visible = l.night > 0.01;
-      shine.intensity = l.night * 14;
+      const lit = Math.min(1, l.glow / 10); // with the other lamps, from the evening on
+      glass.color.lerpColors(lantern0, lantern1, lit);
+      halo.material.opacity = lit;
+      halo.visible = lit > 0.01;
+      shine.intensity = lit * 14;
       chalk.color.set("#FFFDF4").multiplyScalar(1 + l.night * 0.9); // still white after dark
       glowing();
     },

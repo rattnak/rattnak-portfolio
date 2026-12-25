@@ -1138,7 +1138,7 @@
     }
   }
   /* the bulb on the pole lights its boards after dark */
-  &.boards.night #world-lines {
+  &.boards.lit #world-lines {
     --shade: 0.92;
   }
   &.boards #world-lines {
