@@ -204,11 +204,15 @@
     z-index: 2;
     display: grid;
     place-content: center;
-    padding-left: 0.9em;
+    padding-left: 0.6em;
     line-height: 1;
     white-space: nowrap;
     font-weight: 600;
-    color: #f0e4c8;
+    color: #35200f; /* burnt into the wood */
+    transform-origin: 51.7% 50%; /* where the board is nailed to its pole */
+  }
+  &[data-hour="night"] #world-back {
+    color: #f6ead0;
   }
   #world-prev,
   #world-next {
@@ -1087,23 +1091,55 @@
     button:not(.clear)::after {
       content: none;
     }
-    button:not(.clear):hover::before,
-    button[aria-pressed="true"]::before {
+    button[aria-pressed="false"]:hover::before {
       background: #f5ebd0;
     }
-    button[aria-pressed="true"] {
-      font-weight: 600;
-      padding-right: 36px;
+    button[aria-pressed="true"]::before {
+      background: repeating-linear-gradient(1deg, #c3b086 0 7px, #baa67b 7px 10px, #c8b68e 10px 17px);
     }
-    /* the cross is on the banner it takes away */
+    button[aria-pressed="true"] {
+      color: #2f271d;
+    }
+    /* two small sticks come out from under the shelf, in its shadow, and hold the banner */
+    span::before {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: -6px; /* the lower edge of the shelf */
+      height: 15px;
+      z-index: -1;
+      --shadow: linear-gradient(rgb(52 34 20 / 0.75), transparent 8px);
+      background:
+        var(--shadow) 0 0 / 5px 100% no-repeat,
+        var(--shadow) 100% 0 / 5px 100% no-repeat,
+        linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 0 0 / 5px 100% no-repeat,
+        linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
+      filter: brightness(var(--shade, 1));
+      pointer-events: none;
+    }
+    /* a small cross on the top right corner of the banner it clears; the banner keeps its size */
     button.clear {
       left: auto;
-      right: -4px;
-      top: 0;
+      right: -10px;
+      top: -14px;
+      justify-content: flex-end;
+      padding-right: 4.5px;
+      svg {
+        width: 11px;
+        height: 11px;
+        stroke-width: 4;
+      }
     }
     button.clear::before {
-      content: none;
+      inset: 12px 0 12px auto;
+      width: 20px;
+      border-width: 1.5px;
     }
+  }
+  /* the bulb on the pole lights its boards after dark */
+  &.boards.night #world-lines {
+    --shade: 0.92;
   }
   &.boards #world-lines {
     z-index: 1;
@@ -1119,6 +1155,20 @@
       padding-inline: 18px 8px;
     }
   }
+  /* on the phone map there is a wide field beside the road, so the signs can grow with the window */
+  &.boards.tall #world-lines button:not(.clear) {
+    width: clamp(94px, calc(var(--unit) * 3.5), 160px);
+    min-height: clamp(30px, calc(var(--unit) * 1.05), 46px);
+    font-size: clamp(12.5px, calc(var(--unit) * 0.4), 17px);
+  }
+  &.tall #world-post {
+    width: clamp(106px, calc(var(--unit) * 3.3), 150px);
+    font-size: clamp(11px, calc(var(--unit) * 0.33), 15px);
+  }
+  /* a board pointed at swings on its nail */
+  html:not([data-simplified]) &.boards #world-lines button:not(.clear):is(:hover, :focus-visible) {
+    animation: world-swing 1.1s ease-in-out infinite;
+  }
   @media (max-width: 1000px), (max-height: 680px) {
     &:not(.boards) #world-lines button {
       font-size: 15px;
@@ -1131,15 +1181,6 @@
         padding: 0 clamp(4px, 1.6vw, 12px);
         font-size: clamp(10.5px, 3vw, 14px);
         letter-spacing: -0.2px;
-      }
-      button[aria-pressed="true"] {
-        padding-right: 24px;
-      }
-      button.clear {
-        right: -10px;
-      }
-      button.clear svg {
-        width: 13px;
       }
     }
   }
@@ -1160,9 +1201,6 @@
       button:not(.clear) {
         padding: 0 7px;
         font-size: 12px;
-      }
-      button[aria-pressed="true"] {
-        padding-right: 28px;
       }
     }
     &[data-view="map"] #world-lines {
@@ -1205,5 +1243,14 @@
 @keyframes world-appear {
   from {
     opacity: 0;
+  }
+}
+@keyframes world-swing {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 3.5deg;
   }
 }

@@ -52,9 +52,9 @@ export const PLANS = {
       internships: [-2.6, 8.7],
     },
     // around the split: the book sign, the boards that filter, and the mailbox by the house
-    post: [0.5, 8.2],
-    boards: [1.9, 6.2],
-    mail: [6.7, 8.5],
+    post: [1.15, 8.1],
+    boards: [2.3, 6.2],
+    mail: [6, 7.3],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
@@ -87,18 +87,18 @@ export const PLANS = {
     size: [13.4, 31],
     look: [0, -3],
     at: {
-      programs: [-5.5, 11.3],
-      competitions: [-5.5, 3.7],
-      projects: [-5.5, -6.7],
-      opensource: [-5.5, -17],
+      programs: [-6.2, 11.3],
+      competitions: [-6.2, 3.7],
+      projects: [-6.2, -6.7],
+      opensource: [-6.2, -17],
       home: [1.3, -17],
       education: [1.3, 11.3],
       internships: [1.3, 3.7],
     },
-    post: [3.9, -2.8],
-    boards: [4.6, -5.6],
-    mail: [0.45, -9.3],
-    start: [[-5.5, -1.9], { projects: [], competitions: [] }],
+    post: [3.6, -2.8],
+    boards: [4.3, -5.6],
+    mail: [0.2, -9.3],
+    start: [[-6.2, -1.9], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
@@ -110,24 +110,27 @@ export const PLANS = {
     },
     lines: {
       develop: [
-        [-5.5 - G, 11.3],
-        [-5.5 - G, -8.4],
-        [-5.5, -11],
-        [-5.5, -17],
+        [-6.2 - G, 11.3],
+        [-6.2 - G, -8.4],
+        [-6.2, -11],
+        [-6.2, -17],
       ],
       design: [
-        [-5.5, 11.3],
-        [-5.5, -6.7],
+        [-6.2, 11.3],
+        [-6.2, -6.7],
       ],
       leadership: [
-        [-5.5 + G, 11.3],
-        [-5.5 + G, -6.7],
+        [-6.2 + G, 11.3],
+        [-6.2 + G, -6.7],
       ],
-      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-5.5 + G, -6.7]],
-      house: [[1.3, -17], ...back(TALL_TO_HOUSE), [-5.5 + G, -6.7]],
+      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-6.2 + G, -6.7]],
+      house: [[1.3, -17], ...back(TALL_TO_HOUSE), [-6.2 + G, -6.7]],
     },
   },
 };
+// On the tall map each booth stands to the right of its stop. The left tracks are three wide and lean in
+// toward the booths near the bottom, so theirs stand further off.
+export const aside = (x) => (x < 0 ? 3.45 : 2.75);
 export const LINE_COLORS = { develop: "#2F6F86", design: "#D9982F", leadership: "#B5483F", story: "#6E5A48" };
 const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
@@ -445,7 +448,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   for (const [id, [x, z]] of Object.entries(plan.at)) {
     const hut = new THREE.Group();
-    hut.position.set(x + (tall ? 2.75 : 0), 0, z - (tall ? 0.35 : 2.05));
+    hut.position.set(x + (tall ? aside(x) : 0), 0, z - (tall ? 0.35 : 2.05));
     if (tall) hut.scale.setScalar(0.92);
     scene.add(hut);
     huts[id] = { group: hut, base: hut.scale.x, on: 0 };
@@ -563,11 +566,42 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     post.rotation.z = 0.07; // an old sign that has started to lean
   }
   // The pole for the three boards, and the post of the mailbox
+  const pole = plan === PLANS.tall ? 0 : -0.5;
   if (plan.boards) {
     boards.position.set(plan.boards[0], 0, plan.boards[1]);
-    box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
-    box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
+    // a little off the middle on the wide map, so its bulb stands clear of the Projects sign
+    box(dark, 0.2, 3.2, 0.2, pole, 1.6, 0, boards);
+    box(wood, 0.6, 0.14, 0.5, pole, 0.07, 0, boards);
   }
+  // A light bulb on top of that pole, switched on when night falls
+  const lantern = new THREE.Group(),
+    glass = new THREE.MeshBasicMaterial({ color: "#EFE8D2" }),
+    halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: canvasTexture(128, 128, (g) => {
+          const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+          r.addColorStop(0, "rgb(255 214 130 / 0.85)");
+          r.addColorStop(0.35, "rgb(255 190 95 / 0.32)");
+          r.addColorStop(1, "rgb(255 180 80 / 0)");
+          g.fillStyle = r;
+          g.fillRect(0, 0, 128, 128);
+        }),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    ),
+    shine = new THREE.PointLight("#FFB45E", 0, 8, 1.4);
+  lantern.position.set(pole, 3.2, 0);
+  boards.add(lantern);
+  box(dark, 0.17, 0.16, 0.17, 0, 0.06, 0, lantern);
+  add(new THREE.SphereGeometry(0.21, 16, 12), glass, 0, 0.31, 0, lantern).castShadow = false;
+  halo.position.set(0, 0.31, 0.3);
+  halo.scale.setScalar(4.6);
+  shine.position.set(0, 0.3, 1.1);
+  lantern.add(halo, shine);
+  const lantern0 = new THREE.Color("#EFE8D2"),
+    lantern1 = new THREE.Color("#FFE3A0").multiplyScalar(1.7);
   {
     const [x, z] = plan.mail;
     mail.position.set(x, 0, z);
@@ -606,8 +640,8 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       ...Object.values(plan.at).flatMap(([x, z]) =>
         tall
           ? [
-              [x + 2.7, z - 0.4, 2.6],
-              [x + 2.7, z + 1.8, 2.3],
+              [x + aside(x), z - 0.4, 2.6],
+              [x + aside(x), z + 1.8, 2.3],
             ]
           : [
               [x, z - 2, 2.7],
@@ -663,6 +697,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     clouds,
     post,
     boards,
+    lantern,
     mail,
     choose(id, now) {
       chosen = id;
@@ -682,6 +717,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         m.material.color.setRGB(1 - 0.62 * l.night, 1 - 0.58 * l.night, 1 - 0.42 * l.night),
       );
       night = l.glow;
+      glass.color.lerpColors(lantern0, lantern1, l.night);
+      halo.material.opacity = l.night;
+      halo.visible = l.night > 0.01;
+      shine.intensity = l.night * 14;
       chalk.color.set("#FFFDF4").multiplyScalar(1 + l.night * 0.9); // still white after dark
       glowing();
     },

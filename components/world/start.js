@@ -3,7 +3,7 @@ import { sort, NAMES } from "./sorting.js";
 import { Brush, drawn, ink, time, mood, sunDirection, canvasTexture } from "./paint.js";
 import { buildScenery, lookAt, HOME } from "./scenery.js";
 import { createShiba } from "./shiba.js";
-import { buildMap, route, PLANS, LINE_COLORS } from "./map.js";
+import { buildMap, route, aside, PLANS, LINE_COLORS } from "./map.js";
 
 export const LINES = { develop: "Development", design: "Design", leadership: "Leadership", story: "Story" };
 
@@ -1099,7 +1099,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         view === "map"
           ? Object.keys(board).map((id) => {
               const [x, z] = map.plan.at[id],
-                hx = x + (tall ? 2.75 : 0),
+                hx = x + (tall ? aside(x) : 0),
                 hz = z - (tall ? 0.35 : 2.05);
               return [px(hx - 2.6, 3, hz - 1.6), px(hx + 2.6, 3, hz - 1.6)];
             })
@@ -1209,6 +1209,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     now4 = was + ((turn - was + 540) % 360) - 180;
     $("hand").style.transform = `rotate(${now4}deg)`;
     $("hour").textContent = q[0].toUpperCase() + q.slice(1);
+    root.dataset.hour = q;
     for (const b of $("dial").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.q === q);
   }
   for (const b of $("dial").querySelectorAll("button"))
@@ -1288,7 +1289,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // Where a booth's sign hangs on the map
   const signAt = (id) => {
     const [x, z] = map.plan.at[id];
-    if (tall) return [x + 2.75, 0, z + (id === "home" ? 1.5 : 0.85)];
+    if (tall) return [x + aside(x), 0, z + (id === "home" ? 1.5 : 0.85)];
     return [x, 0, z + (["home", "opensource", "education", "internships"].includes(id) ? 0.7 : 1)];
   };
   // Step back until every booth, stop and sign fits between the header, the lines and the edges.
@@ -1323,7 +1324,6 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     high = from;
     fitIn(below);
     const size = high;
-    if (tall) return;
     high = from;
     fitIn(left);
     if (high <= size) return;
@@ -1364,7 +1364,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         };
       for (const id of Object.keys(board)) {
         const [x, z] = map.plan.at[id],
-          hx = x + (tall ? 2.75 : 0),
+          hx = x + (tall ? aside(x) : 0),
           hz = z - (tall ? 0.35 : 2.05),
           n = board[id],
           [a, b] = px(...signAt(id));
@@ -1402,13 +1402,23 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     };
     const over = tall ? "home" : "projects",
       [, top] = px(...signAt(over)),
-      plan = map.plan,
-      [, foot] = lower(map.boards, plan.boards, $("lines"), top + board[over].offsetHeight + 5, 7.4);
-    lower(map.post, plan.post, $("post"), foot - 4, tall ? 0 : 8.3);
+      plan = { ...map.plan };
+    if (tall) {
+      // the signs stand in the middle of the field between the road and the edge of the window
+      const [x, z] = plan.boards,
+        [a] = px(x, 1, z),
+        x1 = x + ((px(2.2, 0, z)[0] + W - 10) / 2 - a) / (px(x + 1, 1, z)[0] - a);
+      plan.boards = [x1, z];
+      plan.post = [x1 - 0.4, plan.post[1]];
+    }
+    const [, foot] = lower(map.boards, plan.boards, $("lines"), top + board[over].offsetHeight + (tall ? 18 : 5), 7.4);
+    lower(map.post, plan.post, $("post"), foot - 4, tall ? 0.6 : 8.3);
     // With no grass left to stand further down on, the old note hangs lower on its own pole.
     const short = foot - 2 + $("post").offsetHeight - px(plan.post[0], 1, map.post.position.z + 0.1)[1];
     map.post.scale.y = Math.min(1, Math.max(0.35, 1 - Math.max(0, short) / (unit * Math.cos(PITCH))));
     map.boards.scale.y = Math.max(0.6, (0.75 + $("lines").offsetHeight / (unit * Math.cos(PITCH))) / 3.2);
+    const lamp = Math.max(1, 34 / unit); // the bulb stays round, and big enough to see on a phone
+    map.lantern.scale.set(lamp, lamp / map.boards.scale.y, lamp);
     const size = Math.max(1.3, 60 / unit);
     mapBoxes[tall]?.scale.setScalar(size);
     $("mailbox").style.setProperty("--size", (size * unit * 0.172).toFixed(1) + "px");
@@ -1587,24 +1597,24 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         board[id].style.transform = `translate(${a}px,${b}px) translate(-50%,0)`;
       }
       {
-        const [a, b] = px(map.plan.post[0], map.post.scale.y, map.post.position.z + 0.1);
+        const [a, b] = px(map.post.position.x, map.post.scale.y, map.post.position.z + 0.1);
         $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-100%) rotate(-4deg)`;
         if (boards) {
-          const [c, d] = px(map.plan.boards[0], 1, map.boards.position.z + 0.1);
+          const [c, d] = px(map.boards.position.x, 1, map.boards.position.z + 0.1);
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
         }
         if (!$("mailbox").hidden) {
           // the button is the box itself; its words sit on the front
-          const box = mapBoxes[tall],
-            half = 0.62 * box.scale.x * (H / (high * LENS)),
+          const box = mapBoxes[tall];
+          if (now - painted > every)
+            box.rotation.z = !still && $("mailbox").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.05 : 0;
+          const half = 0.62 * box.scale.x * (H / (high * LENS)),
             [x, y] = px(...box.localToWorld(new THREE.Vector3(0, 0.11, 0.21)).toArray());
           Object.assign($("mailbox").style, {
-            transform: `translate(${x - half}px,${y - 24}px)`,
+            transform: `translate(${x - half}px,${y - 24}px) rotate(${-box.rotation.z}rad)`,
             width: half * 2 + "px",
             height: "48px",
           });
-          mapBoxes[tall].rotation.z =
-            !still && $("mailbox").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.05 : 0;
         }
       }
     } else {
@@ -1670,8 +1680,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         const [a, b] = px(Math.min(4.7, (Math.max(left, 1) + Math.min(right, 8.4)) / 2), 1.9, -3.42);
         // (on a phone from the left end of the shelf, so the shiba does not sit in front of them)
         $("lines").style.transform = strip
-          ? `translate(${px(1.08, 1.9, -3.42)[0]}px,${b - 3}px)`
-          : `translate(${a}px,${b}px) translate(-50%,0)`;
+          ? `translate(${px(1.08, 1.9, -3.42)[0]}px,${b + 6}px)`
+          : `translate(${a}px,${b + 6}px) translate(-50%,0)`;
         const [x0, y0] = px(-0.12, 2.36, -1.6),
           [x1, y1] = px(1.02, 0.8, -1.6);
         Object.assign($("mail").style, {
@@ -1685,17 +1695,19 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         place.back.scale.set(size, size, 1);
         if (strip) place.back.position.set(left + 1.42 * size - 0.4, 7.05, -5.6);
         else place.back.position.set(-0.98 - (size - 1), 3.55, -3.1);
+        // The words are nailed to the board: both tilt together, and only when the scenery is repainted.
+        if (now - painted > every)
+          place.backBoard.rotation.z = !still && $("back").matches(":hover, :focus-visible") ? Math.sin(clock * 5) * 0.03 : 0;
         const at = place.back.position,
           [bx, by] = px(at.x - 1.25 * size, at.y + 0.36 * size, at.z),
           [ex, ey] = px(at.x + 1.17 * size, at.y - 0.36 * size, at.z),
           tallEnough = Math.max(44, ey - by);
         Object.assign($("back").style, {
-          transform: `translate(${bx}px,${(by + ey - tallEnough) / 2}px)`,
+          transform: `translate(${bx}px,${(by + ey - tallEnough) / 2}px) rotate(${-place.backBoard.rotation.z}rad)`,
           width: ex - bx + "px",
           height: tallEnough + "px",
-          fontSize: ((ex - bx) / 2.42) * 0.33 + "px",
+          fontSize: ((ex - bx) / 2.42) * 0.315 + "px",
         });
-        place.backBoard.rotation.z = !still && $("back").matches(":hover, :focus-visible") ? Math.sin(clock * 5) * 0.03 : 0;
         // it wobbles a little when pointed at
         mailbox.rotation.z = !still && $("mail").matches(":hover, :focus-visible") ? Math.sin(clock * 26) * 0.035 : 0;
         const [c, d] = px(0.5, 2.95, -3.4);

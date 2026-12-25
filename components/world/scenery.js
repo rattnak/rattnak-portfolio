@@ -589,12 +589,56 @@ export function buildScenery({ small }) {
   for (const y of [-0.1, 1.98, 4.3]) cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02);
   into = scene;
   // The way back to the map: a wooden arrow on a pole, behind the rails and everything that waits there.
-  const back = new THREE.Group(),
+  const planks = canvasTexture(1024, 256, (g, w, h) => {
+      const tones = ["#E9B26C", "#CC8F4B", "#DEA45E"],
+        rand = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+      tones.forEach((tone, i) => {
+        const y0 = (i * h) / 3,
+          ph = h / 3,
+          kx = [0.77, 0.3, 0.9][i] * w, // a knot, which the grain bends around
+          ky = y0 + ph * [0.45, 0.6, 0.5][i];
+        g.fillStyle = tone;
+        g.fillRect(0, y0, w, ph);
+        for (let j = 0; j < 11; j++) {
+          const gy = y0 + ((j + rand(j + i * 31)) / 11) * ph,
+            push = (gy < ky ? -1 : 1) * 11 * Math.max(0, 1 - Math.abs(gy - ky) / 30);
+          g.strokeStyle = j % 4 === 1 ? "rgb(255 226 170 / 0.5)" : `rgb(92 52 20 / ${0.35 + 0.45 * rand(j * 3 + i)})`;
+          g.lineWidth = 2 + 4 * rand(j * 7 + i);
+          g.beginPath();
+          for (let x = 0; x <= w; x += 16) {
+            const y = gy + Math.sin(x / 95 + j * 0.5 + i * 2) * 2.5 + push * Math.exp(-(((x - kx) / 48) ** 2));
+            x ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+        g.fillStyle = "#6B3F1C";
+        g.beginPath();
+        g.ellipse(kx, ky, 15, 8, 0.1, 0, 7);
+        g.fill();
+        // the gap between two planks, with light on the edge below it
+        g.fillStyle = "#4E2F17";
+        if (i) g.fillRect(0, y0 - 6, w, 11);
+        g.fillStyle = "rgb(255 232 184 / 0.55)";
+        g.fillRect(0, y0 + 5, w, 5);
+        // the nails into the pole
+        g.fillStyle = "#3D2A1C";
+        for (const x of i === 1 ? [] : [0.5, 0.55]) {
+          g.beginPath();
+          g.arc(x * w, y0 + ph * 0.24, 5, 0, 7);
+          g.fill();
+        }
+      });
+    }),
+    back = new THREE.Group(),
     arrow = new THREE.Shape(
-      [[-1.25, 0], [-0.95, 0.31], [1.15, 0.29], [1.13, -0.3], [-0.95, -0.31]].map((q) => new THREE.Vector2(...q)),
+      // three planks, none sawn to quite the same length
+      [[-1.25, 0], [-0.95, 0.31], [1.12, 0.3], [1.13, 0.1], [1.18, 0.1], [1.17, -0.1], [1.1, -0.1], [1.12, -0.31], [-0.95, -0.31]].map((q) => new THREE.Vector2(...q)),
     ),
-    aged = wash("#94724A", "#7A5B3A", { scale: 1.6, grain: [0.5, 5, 1] }),
+    aged = new THREE.MeshLambertMaterial({ map: planks }),
     backBoard = add(new THREE.ExtrudeGeometry(arrow, { depth: 0.09, bevelEnabled: false }), aged, 0, 0, 0, back);
+  // the drawing covers the board once, from its point to its tail
+  planks.repeat.set(1 / 2.43, 1 / 0.62);
+  planks.offset.set(1.25 / 2.43, 0.5);
   scene.add(back);
   add(new THREE.ExtrudeGeometry(arrow, { depth: 0.05, bevelEnabled: false }), wash("#5E4A38", "#4E3D2F"), 0, 0, -0.03, backBoard).scale.set(1.045, 1.17, 1);
   cube(wash("#8A6F50", "#6F573F", { scale: 1.6 }), 0.17, 7, 0.17, 0.05, -3.4, -0.14, back);
