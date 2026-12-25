@@ -308,7 +308,11 @@
   }
   button[aria-pressed="true"] {
     color: #2b2319;
-    background: repeating-linear-gradient(1deg, #c3b086 0 7px, #baa67b 7px 10px, #c8b68e 10px 17px);
+    background: #fff8e2;
+    border-color: #ffd873;
+    box-shadow:
+      0 0 0 2.5px var(--edge),
+      0 0 16px 6px rgb(255 205 90 / 0.85);
   }
   .clear {
     position: absolute;
@@ -341,7 +345,7 @@
     --edge: #a35546;
   }
 }
-.dark .work-lines button:not(.clear) {
+.dark .work-lines button[aria-pressed="false"] {
   filter: brightness(0.9);
 }
 .work-count {
