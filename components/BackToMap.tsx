@@ -11,7 +11,7 @@ const GRAIN = [
 export default function BackToMap() {
   return (
     <Link href="/" className="back-sign">
-      <svg viewBox="0 0 216 62" aria-hidden="true">
+      <svg viewBox="0 0 216 62" preserveAspectRatio="none" aria-hidden="true">
         <path className="edge" d="M2 31 28 2H204V20H214V41H202V60H28Z" />
         <path fill="#e2ab66" d="M27 5H201V21H12Z" />
         <path fill="#cc8f4b" d="M10 23H211V39H10L4 31Z" />
@@ -22,7 +22,10 @@ export default function BackToMap() {
           ))}
         </g>
       </svg>
-      <span>Back to map</span>
+      <span>
+        <i>Back to </i>
+        <b>map</b>
+      </span>
     </Link>
   );
 }
