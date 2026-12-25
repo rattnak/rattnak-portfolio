@@ -27,9 +27,15 @@
     background: linear-gradient(#1f2850, #333f74 45%, rgb(51 63 116 / 0));
   }
   .room-frame,
-  .thing img,
-  .mailbox {
+  .thing img {
     filter: brightness(0.86);
+  }
+  .envelope > svg,
+  .envelope::before {
+    filter: brightness(0.66);
+  }
+  .envelope-seal {
+    filter: brightness(0.8);
   }
 }
 
@@ -178,24 +184,7 @@
     box-shadow: 0 8px 12px -4px rgb(42 23 12 / 0.53);
   }
 }
-.room-call {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  color: inherit;
-  text-decoration: none;
-}
-.mailbox {
-  display: block;
-  width: 104px;
-  height: auto;
-}
-.room-call:hover .mailbox,
-.room-call:focus-visible .mailbox {
-  animation: painted-sway 0.5s ease-in-out infinite;
-}
 .room-window:hover .room-tag,
-.room-call:hover .room-tag,
 .thing:hover .room-tag {
   border-color: var(--red);
 }
@@ -206,7 +195,7 @@
 .room-shelf {
   margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   &::before {
     content: "";
     grid-area: 1 / 1 / 2 / -1;
@@ -229,6 +218,8 @@
     padding: 0;
     border: 0;
     background: none;
+    color: inherit;
+    text-decoration: none;
     cursor: pointer;
   }
   .thing img {
@@ -388,14 +379,10 @@
 .room-contact {
   scroll-margin-top: 24px;
   display: grid;
-  grid-template-columns: 130px minmax(0, 700px);
-  gap: 40px;
+  grid-template-columns: minmax(0, 430px) minmax(0, 700px);
+  gap: clamp(28px, 3.4vw, 48px);
   justify-content: center;
   align-items: start;
-  > .mailbox {
-    width: 130px;
-    margin-top: 26px;
-  }
   .contact-form {
     margin-top: 20px;
     gap: 16px;
@@ -422,6 +409,192 @@
     box-shadow: 0 4px 6px rgb(42 23 12 / 0.33);
   }
 }
+/* The envelope: its flap stands open above the letter, its pocket holds the lower end */
+.envelope {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  > svg {
+    display: block;
+    width: 100%;
+    path {
+      fill: #e6d6ae;
+      stroke: #9a7a4c;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .lining {
+      fill: #7f9c9c;
+      stroke: none;
+    }
+    .fold {
+      fill: none;
+      stroke-width: 1.5;
+      opacity: 0.6;
+    }
+  }
+  /* the inside, behind the letter */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 109px 0 40px;
+    background: #d3bf92;
+    border: solid #9a7a4c;
+    border-width: 0 2px;
+    box-shadow: 0 14px 26px -8px rgb(42 23 12 / 0.5);
+  }
+  .room-paper {
+    margin: -34px clamp(9px, 2.4%, 18px) 0;
+    padding-bottom: 128px;
+  }
+  .envelope-flap {
+    height: 112px;
+  }
+  .envelope-pocket {
+    position: relative;
+    height: 150px;
+    margin-top: -108px;
+    pointer-events: none;
+    filter: drop-shadow(0 -2px 3px rgb(42 23 12 / 0.28));
+  }
+}
+/* the broken wax seal on the tip of the flap */
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 34px;
+  height: 33px;
+  translate: -50% 0;
+  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  background: radial-gradient(circle, transparent 9px, rgb(90 30 24 / 0.45) 9px 10.5px, transparent 11px), radial-gradient(circle at 35% 30%, #c8604f, #a04a3e 60%);
+  box-shadow: 0 2px 3px rgb(42 23 12 / 0.45);
+}
+/* The desk, with an open laptop on it */
+.room-desk {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding-top: 78px; /* the laptop starts level with the letter */
+}
+.laptop {
+  position: relative;
+  z-index: 1;
+  width: 90%;
+  max-width: 440px;
+  margin: 0 auto -5px;
+}
+.laptop-lid {
+  margin: 0 6%;
+  padding: 11px 11px 14px;
+  background: #c9bfae;
+  border: 2px solid #5a3b2a;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+.laptop-screen {
+  padding: 18px 16px 20px;
+  background: #37647a linear-gradient(160deg, #3f6f86, #2f586c);
+  box-shadow: inset 0 0 0 2px #2b3338;
+  h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    line-height: 1.3;
+    text-align: center;
+    color: #fff8e6;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  li {
+    margin: 0;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 6px 14px;
+    color: #3a3530;
+    text-decoration: none;
+    background: #fff8e6;
+    border-radius: 4px 6px 4px 7px;
+    transition: translate 0.2s;
+  }
+  a:hover,
+  a:focus-visible {
+    background: #fffdf6;
+    translate: 0 -2px;
+  }
+  svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: #2f586c;
+  }
+  span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  b {
+    display: block;
+    font-weight: 600;
+    font-size: 19px;
+    color: inherit;
+  }
+  small {
+    display: block;
+    font-size: 15px;
+    color: #5f564a;
+    overflow-wrap: anywhere;
+  }
+  i {
+    font-style: normal;
+    font-size: 20px;
+  }
+}
+.laptop-base {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.desk-top {
+  height: 26px;
+  background: url("/world/shelf.webp") 0 50% / 1800px 100%;
+  border-radius: 2px;
+  box-shadow: 0 12px 16px -5px rgb(42 23 12 / 0.53);
+}
+.desk-legs {
+  flex: 1; /* down to the lower edge of the paper */
+  min-height: 56px;
+  margin: 0 5%;
+  background:
+    linear-gradient(rgb(42 23 12 / 0.45), transparent 34px),
+    url("/world/walnut.webp") 0 0 / 300px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 20px) 100%, calc(100% - 20px) 24px, 20px 24px, 20px 100%, 0 100%);
+}
+.dark {
+  .laptop-lid,
+  .laptop-base,
+  .desk-top,
+  .desk-legs {
+    filter: brightness(0.72);
+  }
+  .laptop-lid {
+    filter: none;
+    background: #8f887c;
+    box-shadow: 0 0 44px 6px rgb(120 170 190 / 0.28); /* the light of the screen on the wall */
+  }
+  .laptop-screen {
+    background: #29495b linear-gradient(160deg, #2f586c, #223f50);
+  }
+}
 @media (min-width: 620px) {
   .room-contact .contact-form {
     display: grid;
@@ -444,10 +617,15 @@
   }
   .room-side {
     grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 300px) auto;
+    grid-template-columns: minmax(0, 300px);
     justify-content: center;
-    align-items: end;
-    gap: 60px;
+  }
+  /* the desk stands above the form */
+  .room-contact {
+    grid-template-columns: minmax(0, 700px);
+  }
+  .room-desk {
+    padding-top: 0;
   }
 }
 @media (max-width: 700px) {
@@ -505,12 +683,22 @@
       margin-top: 0;
     }
   }
-  .room-contact {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    > .mailbox {
-      width: 100px;
-      margin: 0 auto;
+  .laptop {
+    width: 100%;
+  }
+  .envelope {
+    &::before {
+      inset-block: 79px 30px;
+    }
+    .room-paper {
+      padding-bottom: 96px;
+    }
+    .envelope-flap {
+      height: 82px;
+    }
+    .envelope-pocket {
+      height: 112px;
+      margin-top: -82px;
     }
   }
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SearchSign, { OPEN_SEARCH } from "./SearchSign";
+import { GITHUB, LINKEDIN } from "@/lib/social";
 import { useTheme } from "./ThemeProvider";
 import type { SearchItem } from "@/app/api/search-index/route";
 
@@ -122,12 +123,12 @@ export default function CommandPalette({ onMap = false, sign = !onMap }: { onMap
     {
       id: "github",
       label: "Open GitHub",
-      run: () => window.open("https://github.com/rattnak", "_blank", "noopener,noreferrer"),
+      run: () => window.open(GITHUB, "_blank", "noopener,noreferrer"),
     },
     {
       id: "linkedin",
       label: "Open LinkedIn",
-      run: () => window.open("https://linkedin.com/in/mongchanrattnak", "_blank", "noopener,noreferrer"),
+      run: () => window.open(LINKEDIN, "_blank", "noopener,noreferrer"),
     },
     // The resume is not a download: people ask for it, by email or on LinkedIn.
     {
@@ -142,7 +143,7 @@ export default function CommandPalette({ onMap = false, sign = !onMap }: { onMap
       label: "Resume: message me on LinkedIn",
       sublabel: "LinkedIn",
       keywords: "download resume cv",
-      run: () => window.open("https://linkedin.com/in/mongchanrattnak", "_blank", "noopener,noreferrer"),
+      run: () => window.open(LINKEDIN, "_blank", "noopener,noreferrer"),
     },
     {
       id: "simplify",

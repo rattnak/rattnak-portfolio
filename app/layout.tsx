@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { Viewport } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { GITHUB, LINKEDIN } from "@/lib/social";
 import SiteChrome from "@/components/SiteChrome";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
@@ -68,8 +69,8 @@ const personJsonLd = {
   jobTitle: "Full-Stack Software Engineer",
   description: DESCRIPTION,
   sameAs: [
-    "https://github.com/rattnak",
-    "https://linkedin.com/in/mongchanrattnak",
+    GITHUB,
+    LINKEDIN,
     "https://x.com/rattnakmong",
   ],
 };
