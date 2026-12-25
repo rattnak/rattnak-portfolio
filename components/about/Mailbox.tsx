@@ -1,10 +1,14 @@
-// The mailbox from the map, drawn flat.
-export default function Mailbox() {
+// The mailbox from the map, drawn flat: on its post, or hung on the wall.
+export default function Mailbox({ hung = false }: { hung?: boolean }) {
   return (
-    <svg className="mailbox" viewBox="0 0 120 130" aria-hidden="true">
-      <path fill="#6b5140" d="M53 74h15v50H53z" />
-      <path fill="#8a6950" d="M53 74h8v50h-8z" />
-      <path fill="#a98360" d="M36 121h48v8H36z" />
+    <svg className="mailbox" viewBox={hung ? "8 12 104 70" : "0 0 120 130"} aria-hidden="true">
+      {!hung && (
+        <>
+          <path fill="#6b5140" d="M53 74h15v50H53z" />
+          <path fill="#8a6950" d="M53 74h8v50h-8z" />
+          <path fill="#a98360" d="M36 121h48v8H36z" />
+        </>
+      )}
       <path fill="#7c332b" d="M34 16h54c14 0 22 10 22 24v38H34z" />
       <path fill="#a04a3e" d="M12 40c0-14 8-24 21-24s21 10 21 24v38H12z" />
       <path fill="#b65d4e" d="M18 41c0-11 6-18 15-18 6 0 11 3 13 9-14-3-22 3-24 15z" />

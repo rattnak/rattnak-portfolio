@@ -3,7 +3,7 @@ import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
 import RevealEmail from "@/components/RevealEmail";
 import Gallery, { type Photo } from "@/components/about/Gallery";
-import Mailbox from "@/components/about/Mailbox";
+import Laptop from "@/components/about/Laptop";
 import RoomWindow from "@/components/about/RoomWindow";
 import Shelf, { type Thing } from "@/components/about/Shelf";
 import "@/styles/about.css";
@@ -84,6 +84,7 @@ const THINGS: Thing[] = [
       </ul>
     ),
   },
+  { id: "laptop", name: "Contact me", picture: "/world/laptop.webp", width: 342, height: 237, href: "#contact" },
 ];
 
 // The descriptions say only what can be seen, never who somebody is.
@@ -132,10 +133,6 @@ export default function AboutPage() {
 
         <div className="room-side">
           <RoomWindow />
-          <a href="#contact" className="room-call">
-            <Mailbox />
-            <span className="room-tag">Contact me</span>
-          </a>
         </div>
       </div>
 
@@ -172,12 +169,12 @@ export default function AboutPage() {
 
       {/* /contact and the mailbox on the map both lead here. */}
       <section id="contact" className="room-contact">
-        <Mailbox />
+        <Laptop />
         <div className="room-paper">
-          <h2>Tell me what&apos;s slowing you down.</h2>
+          <h2>Think we&apos;d work well together?</h2>
           <p>
-            Have a project in mind or want to collaborate? I&apos;m always open to discussing new opportunities and
-            interesting ideas.
+            I&apos;m open to software engineering roles, and always happy to talk about a project or an idea. Message me
+            on LinkedIn, or send me an email with the form here.
           </p>
           <ContactForm />
           <RevealEmail />
