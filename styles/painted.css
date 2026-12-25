@@ -245,8 +245,7 @@ html:has(.work-beam) {
   width: 176px;
   height: 52px;
   flex: none;
-  color: #281808;
-  text-shadow: 0 1px 0 rgb(255 236 200 / 0.28);
+  color: #35200f;
   text-decoration: none;
   svg {
     position: absolute;
@@ -255,22 +254,17 @@ html:has(.work-beam) {
     height: 100%;
     filter: drop-shadow(0 2px 2px rgb(50 35 25 / 0.45));
   }
-  svg path {
-    vector-effect: non-scaling-stroke;
-  }
   .edge {
-    fill: none;
-    stroke: #6d5138;
-    stroke-width: 1.5;
+    fill: #5e3d20;
+    stroke: #5e3d20;
+    stroke-width: 3;
     stroke-linejoin: round;
   }
   .grain path {
     fill: none;
-    stroke: rgb(74 48 26 / 0.22);
-    stroke-width: 1;
-  }
-  .grain .seam {
-    stroke: rgb(60 38 20 / 0.35);
+    stroke: #6b3f1c;
+    stroke-opacity: 0.38;
+    stroke-width: 1.4;
   }
   span {
     position: relative;
@@ -346,7 +340,7 @@ html:has(.work-beam) {
     width: 100%;
     height: 100%;
     span {
-      font-size: 17px;
+      font-size: 18px;
     }
   }
 }

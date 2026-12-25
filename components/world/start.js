@@ -1472,7 +1472,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const n = $("seek");
     n.classList.remove("short");
     let w = n.offsetWidth;
-    const h = n.offsetHeight,
+    const nub = 7, // of the pole, above the board; drawn in search.css
+      h = n.offsetHeight + nub,
       clock = $("clock").getBoundingClientRect(),
       taken = [...Object.values(board), $("lines"), $("post"), $("clock"), $("nav"), root.querySelector("header")].map((e) =>
         e.getBoundingClientRect(),
@@ -1528,20 +1529,26 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     map.seek.visible = !!spot;
     if (!spot) return;
     const [x, y] = spot;
-    // The point on the ground under the sign. Near the edges a pole leans outward, so its foot is moved
-    // until its top is where the sign belongs.
-    let foot = x;
-    for (let i = 0; i < 4; i++) {
-      const ray = new THREE.Vector3((foot / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
-        k = -camera.position.y / ray.y,
-        gx = camera.position.x + ray.x * k,
-        gz = camera.position.z + ray.z * k,
-        y0 = px(gx, 0, gz)[1],
-        y1 = px(gx, 1, gz)[1];
-      map.seek.position.set(gx, 0, gz);
-      map.seek.scale.y = Math.max(0.2, (y0 - y) / (y0 - y1));
-      foot += x - px(gx, map.seek.scale.y, gz)[0];
+    // The point on the ground under the sign.
+    const ray = new THREE.Vector3((x / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
+      k = -camera.position.y / ray.y,
+      gx = camera.position.x + ray.x * k,
+      gz = camera.position.z + ray.z * k,
+      y0 = px(gx, 0, gz)[1],
+      tall1 = y0 - px(gx, 1, gz)[1],
+      up = Math.max(0.2, (y0 - y) / tall1), // the board's lower edge
+      top = (y0 - y + h / 2) / tall1; // out of sight behind it
+    // Near the edges of the picture a pole seems to lean outward, so it is tilted until it looks upright.
+    let lean = 0;
+    for (let i = 0; i < 5; i++) {
+      const off = px(gx - Math.sin(lean) * top, Math.cos(lean) * top, gz)[0] - x,
+        one = px(gx + 1, top, gz)[0] - px(gx, top, gz)[0];
+      lean += off / one / top;
     }
+    map.seek.position.set(gx, 0, gz);
+    map.seek.rotation.z = lean;
+    map.seek.scale.y = top;
+    map.seek.userData.board = [gx - Math.sin(lean) * up, Math.cos(lean) * up, gz];
   }
   function resize() {
     // A window can be almost nothing for a moment while it is dragged or folded away. Drawing for that
@@ -1752,8 +1759,9 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
         }
         {
-          const [a, b] = px(map.seek.position.x, map.seek.scale.y, map.seek.position.z);
-          $("seek").style.transform = `translate(${a}px,${b + 2}px) translate(-50%,-100%)`;
+          const [a, b] = px(...(map.seek.userData.board || [0, 0, 0]));
+          // not a transform, so that the board can swing around its own middle
+          $("seek").style.translate = `calc(${a}px - 50%) calc(${b + 2}px - 100%)`;
         }
         if (!$("mailbox").hidden) {
           // the button is the box itself; its words sit on the front

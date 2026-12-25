@@ -1,5 +1,14 @@
 /* styles/search.css
    The wooden search sign, and the search box as a sheet of paper. */
+/* Three bright planks with dark words, the same wood as the "Back to map" boards. */
+.search-sign,
+.work-tools {
+  --burnt: #35200f;
+  --plank:
+    linear-gradient(transparent 22%, rgb(78 47 23 / 0.5) 22% 25%, rgb(255 232 184 / 0.35) 25% 28%, transparent 28% 76%, rgb(78 47 23 / 0.5) 76% 79%, rgb(255 232 184 / 0.35) 79% 82%, transparent 82%),
+    repeating-linear-gradient(1.3deg, rgb(107 63 28 / 0.18) 0 1px, transparent 1px 5px, rgb(255 226 170 / 0.16) 5px 6px, transparent 6px 9px),
+    linear-gradient(#e2ab66 23%, #d0944f 23% 77%, #dca35e 77%) #d6a05c;
+}
 .search-sign {
   display: inline-flex;
   align-items: center;
@@ -7,20 +16,14 @@
   min-height: 44px;
   padding: 0 12px;
   font:
-    600 16px/1 "Klee One",
+    600 18px/1 "Klee One",
     "Comic Neue",
     cursive;
   white-space: nowrap;
   cursor: pointer;
-  /* old boards, with the words burnt into them */
-  --plank:
-    linear-gradient(transparent calc(50% - 0.5px), rgb(60 38 20 / 0.35) 0 calc(50% + 0.5px), transparent 0),
-    repeating-linear-gradient(1.4deg, rgb(74 48 26 / 0.16) 0 1px, transparent 1px 4px, rgb(255 236 200 / 0.09) 4px 5px, transparent 5px 9px),
-    linear-gradient(#a98a66, #9c7d5a) #a28360;
-  color: #281808;
-  text-shadow: 0 1px 0 rgb(255 236 200 / 0.28);
+  color: var(--burnt);
   background: var(--plank);
-  border: 1.5px solid #6d5138;
+  border: 1.5px solid #5e3d20;
   border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
   box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   svg {
@@ -57,11 +60,26 @@
   padding: 0 clamp(6px, calc(var(--unit) * 0.15), 8px);
   gap: 5px;
   font: inherit;
-  font-size: clamp(12.5px, calc(var(--unit) * 0.25), 14px);
+  font-size: clamp(13px, calc(var(--unit) * 0.27), 15px);
   line-height: 1;
-  color: #281808;
+  color: var(--burnt);
   background: var(--plank);
-  border: 1.5px solid #6d5138;
+  border: 1.5px solid #5e3d20;
+  /* the top of its pole */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 1.5px);
+    width: clamp(6px, calc(var(--unit) * 0.14), 10px);
+    height: 6px;
+    translate: -50% 0;
+    border-radius: 2px 1px 0 0;
+    background: linear-gradient(90deg, #8a5f48 40%, #6b4535 60%);
+  }
+  .world[data-hour="night"] &::before {
+    background: linear-gradient(90deg, #6a4840 40%, #4c332f 60%);
+  }
   /* easier to hit than it looks */
   &::after {
     content: "";
@@ -87,6 +105,18 @@
   display: none;
 }
 
+/* it swings on its pole, like the filter boards */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-simplified]) .world #world-seek:focus-visible {
+    animation: world-swing 1.1s ease-in-out infinite;
+  }
+  @media (hover: hover) {
+    html:not([data-simplified]) .world #world-seek:hover {
+      animation: world-swing 1.1s ease-in-out infinite;
+    }
+  }
+}
+
 /* ---------- Search and the light switch on All Work ---------- */
 .work-tools {
   display: flex;
@@ -105,11 +135,9 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: #281808;
-    background:
-      repeating-linear-gradient(1.4deg, rgb(74 48 26 / 0.16) 0 1px, transparent 1px 4px, rgb(255 236 200 / 0.09) 4px 5px, transparent 5px 9px),
-      linear-gradient(#a98a66, #9c7d5a) #a28360;
-    border: 1.5px solid #6d5138;
+    color: var(--burnt);
+    background: var(--plank);
+    border: 1.5px solid #5e3d20;
     border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
     box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   }
