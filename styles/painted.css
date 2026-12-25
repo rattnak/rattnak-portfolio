@@ -18,7 +18,7 @@
 .painted {
   --page: #f3ead3;
   --sky: linear-gradient(#a9cdd1, #cfe0d6 55%, #f3ead3);
-  --clouds: url("/world/clouds.webp");
+  --strip: linear-gradient(#b4d3d4, #cfe0d6);
   --paper: #fdf8ea;
   --ink: #3a3530;
   --soft: #5f564a;
@@ -75,7 +75,7 @@
 .dark .painted {
   --page: #28325a;
   --sky: linear-gradient(#1f2850, #333f74 60%, #28325a);
-  --clouds: url("/world/clouds-night.webp");
+  --strip: linear-gradient(#232c55, #2f3a69);
   --paper: #343e63;
   --ink: #f4ecd8;
   --soft: #d3cdc4;
@@ -123,15 +123,6 @@ html:has(.work-beam) {
   height: clamp(150px, 15vw, 190px);
   background: var(--sky);
   overflow: hidden;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 150px;
-    background: var(--clouds) 50% 100% / 1200px 150px repeat-x;
-    mask: linear-gradient(transparent, #000 45%, #000 60%, transparent);
-    pointer-events: none;
-  }
 }
 /* It takes no height of its own, so nothing below moves when it changes. */
 .painted-header {
@@ -145,9 +136,7 @@ html:has(.work-beam) {
     position: absolute;
     inset: 0 0 auto;
     height: var(--bar);
-    background:
-      var(--clouds) 50% 0 / 1200px 150px repeat-x,
-      var(--sky);
+    background: var(--strip);
     box-shadow: 0 2px 8px -2px var(--shade);
     opacity: 0;
     pointer-events: none;
