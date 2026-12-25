@@ -23,7 +23,7 @@
   cursor: pointer;
   color: var(--burnt);
   background: var(--plank);
-  border: 2.5px solid #5e3d20;
+  border: 2.5px solid #9c6a3a;
   border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
   box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   svg {
@@ -143,7 +143,7 @@
     padding: 0;
     color: var(--burnt);
     background: var(--plank);
-    border: 2.5px solid #5e3d20;
+    border: 2.5px solid #9c6a3a;
     border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
     box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
   }

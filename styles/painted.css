@@ -260,16 +260,16 @@ html:has(.work-beam) {
   svg path {
     vector-effect: non-scaling-stroke;
   }
-  /* as thick as the borders of the signs beside it */
+  /* as thick and as light as the borders of the signs beside it */
   .edge {
     fill: none;
-    stroke: #5e3d20;
+    stroke: #9c6a3a;
     stroke-width: 2.5;
     stroke-linejoin: round;
   }
   .seam {
     fill: none;
-    stroke: rgb(78 47 23 / 0.6);
+    stroke: rgb(78 47 23 / 0.45);
     stroke-width: 1.3;
   }
   .grain path {

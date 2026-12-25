@@ -134,7 +134,7 @@ export const aside = (x) => (x < 0 ? 3.45 : 2.75);
 // How far behind its stop a booth stands. The house has a stair in front, so it stands further back.
 export const setBack = (id, tall) => (tall ? 0.35 : id === "home" ? 2.3 : 2.05);
 // the tracks, and the filter signs painted to match them
-export const LINE_COLORS = { develop: "#27789C", design: "#E8A431", leadership: "#C2493A", story: "#6E5A48" };
+export const LINE_COLORS = { develop: "#3F6F86", design: "#C9973F", leadership: "#A9503F", story: "#6E5A48" };
 const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
 function smooth(points, r = 1.3) {
