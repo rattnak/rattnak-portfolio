@@ -1,11 +1,11 @@
 /* styles/stickers.css
-   Links that leave the site, on the map and on the page of each piece of work. */
+   Links to the thing itself, on the map and on the page of each piece of work. */
 /* cut out with a white edge and stuck on by hand */
 .stickers.stickers {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 14px;
-  a {
+  :is(a, button) {
     --tint: #a35546;
     min-height: 44px;
     display: inline-flex;
@@ -23,14 +23,18 @@
     rotate: -1.6deg;
     transition: translate 0.18s, rotate 0.18s, box-shadow 0.18s;
   }
-  a:nth-child(even) {
+  :is(a, button):nth-child(even) {
     rotate: 1.4deg;
   }
-  a:hover,
-  a:focus-visible {
+  :is(a, button):hover,
+  :is(a, button):focus-visible {
     translate: 0 -3px;
     rotate: 0deg;
     box-shadow: 0 7px 11px -2px rgb(50 40 30/0.45);
+  }
+  .project {
+    --tint: #55713f;
+    cursor: pointer;
   }
   .code {
     --tint: #39342f;

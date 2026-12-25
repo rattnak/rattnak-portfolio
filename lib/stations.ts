@@ -29,6 +29,8 @@ export type Book = {
   url?: string;
   /** Ways straight to the thing itself: the code, the live site, a pitch deck. */
   links?: { label: string; url: string }[];
+  /** Slugs of the projects that came out of this program, competition or job. Links in its text are added to these. */
+  projects?: string[];
   images: Picture[];
   lines: LineId[];
 };
@@ -293,6 +295,7 @@ export const CURATED: Station[] = [
         where: "Techo Startup Center",
         text: "Founded a startup through the Techo Startup Center incubation track, from model to go-to-market.",
         url: "/achievements/founder-safesangkum",
+        projects: ["safesangkum-app"],
         images: picturesFor("founder-safesangkum"),
         lines: ["design", "leadership"],
       },
@@ -313,6 +316,7 @@ export const CURATED: Station[] = [
         where: "Founding cohort",
         text: "Founding cohort of a 9-month full-stack bootcamp, shipping finance and delivery applications.",
         url: "/work",
+        projects: ["philipbank", "foodpanda"],
         images: picturesFor("student-representative-speaker-dichi-academy-launch"),
         lines: ["develop", "design", "leadership"],
       },
@@ -504,6 +508,7 @@ function fromWork(item: WorkItem, known?: Book): Book {
     text: item.pitch || known?.text || "",
     url: item.href ?? known?.url,
     links: item.links,
+    projects: [...new Set([...(known?.projects ?? []), ...item.projects])],
     images: item.pictures,
     lines: LINE_IDS.filter((l) => item.categories.includes(l)),
   };
