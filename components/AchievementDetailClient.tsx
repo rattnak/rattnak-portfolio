@@ -59,7 +59,7 @@ export default function AchievementDetailClient({ achievement }: Props) {
       <WorkHead
         title={achievement.name}
         links={links}
-        trail={[{ label: "Work", href: "/work" }, WORK_CATEGORY_META.leadership, { label: achievement.name }]}
+        trail={[{ label: "All Work", href: "/work" }, WORK_CATEGORY_META.leadership, { label: achievement.name }]}
         meta={
           <>
             {achievement.result && <span className="work-pick">{achievement.result}</span>}

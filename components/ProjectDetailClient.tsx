@@ -75,7 +75,7 @@ export default function ProjectDetailClient({ project }: Props) {
         title={project.name}
         links={projectLinks(project)}
         // The middle step uses the first category; the line below the title lists them all.
-        trail={[{ label: "Work", href: "/work" }, WORK_CATEGORY_META[categories[0]], { label: project.name }]}
+        trail={[{ label: "All Work", href: "/work" }, WORK_CATEGORY_META[categories[0]], { label: project.name }]}
         meta={
           <>
             <span>{categories.map((c) => WORK_CATEGORY_META[c].label).join(", ")}</span>

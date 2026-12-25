@@ -48,7 +48,7 @@ export default function OpenSourceProjectDetailClient({ group, repoInfo }: Props
       <WorkHead
         title={group.projectName}
         links={links}
-        trail={[{ label: "Work", href: "/work" }, WORK_CATEGORY_META.opensource, { label: group.projectName }]}
+        trail={[{ label: "All Work", href: "/work" }, WORK_CATEGORY_META.opensource, { label: group.projectName }]}
         meta={
           <>
             {group.organization && <span>{group.organization}</span>}

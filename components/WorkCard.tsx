@@ -7,6 +7,17 @@ import CardPictures from "./CardPictures";
 
 const MAX_SKILLS = 3;
 
+// Puts the note right above the pointer, or above the button for keyboard and
+// touch, and keeps it inside the card.
+function placeNote(button: HTMLElement, x?: number) {
+  const note = button.nextElementSibling as HTMLElement;
+  const list = button.closest("ul")!.getBoundingClientRect();
+  const b = button.getBoundingClientRect();
+  const middle = (x ?? b.left + b.width / 2) - list.left - note.offsetWidth / 2;
+  note.style.left = `${Math.max(0, Math.min(middle, list.width - note.offsetWidth))}px`;
+  note.style.bottom = `${list.bottom - b.top + 4}px`;
+}
+
 export default function WorkCard({ item, lines }: { item: WorkItem; lines: { key: string; label: string }[] }) {
   const more = item.skills.length - MAX_SKILLS;
   return (
@@ -38,6 +49,8 @@ export default function WorkCard({ item, lines }: { item: WorkItem; lines: { key
                 type="button"
                 className="work-more"
                 aria-describedby={`skills-${item.key}`}
+                onPointerEnter={(e) => placeNote(e.currentTarget, e.clientX)}
+                onFocus={(e) => !e.currentTarget.matches(":hover") && placeNote(e.currentTarget)}
                 onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               >
                 {more} more

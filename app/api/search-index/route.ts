@@ -17,7 +17,7 @@ export type SearchItem = {
 
 const PAGES: SearchItem[] = [
   { id: "home", label: "Home", href: "/", kind: "page" },
-  { id: "work", label: "Work", sublabel: "Projects, open source, achievements", href: "/work", kind: "page" },
+  { id: "work", label: "All Work", sublabel: "Projects, open source, achievements", href: "/work", kind: "page" },
   { id: "about", label: "About", href: "/about", kind: "page" },
   { id: "contact", label: "Contact", href: "/about#contact", kind: "page" },
 ];

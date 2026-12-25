@@ -179,6 +179,10 @@ html:has(.work-head) {
   scroll-padding-top: calc(var(--bar) + 72px);
 }
 
+/* the paper is turned a little, and its corner must not widen a narrow page */
+main:has(> .work-sheet) {
+  overflow-x: clip;
+}
 .work-sheet {
   position: relative;
   max-width: 1000px;
