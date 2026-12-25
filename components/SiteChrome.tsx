@@ -12,7 +12,7 @@ import "@/styles/painted.css";
 const ThemeToggle = dynamic(() => import("./ThemeToggle").then((mod) => mod.ThemeToggle), { ssr: false });
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
 
-const PAINTED = ["/work"];
+const PAINTED = ["/work", "/about"];
 
 export default function SiteChrome({
   navbar,

@@ -1,8 +1,12 @@
 // app/about/page.tsx
 import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
-import ImageSlider from "@/components/ImageSlider";
 import RevealEmail from "@/components/RevealEmail";
+import Gallery, { type Photo } from "@/components/about/Gallery";
+import Mailbox from "@/components/about/Mailbox";
+import RoomWindow from "@/components/about/RoomWindow";
+import Shelf, { type Thing } from "@/components/about/Shelf";
+import "@/styles/about.css";
 
 export const metadata = {
   title: "About",
@@ -36,132 +40,152 @@ const SKILLS = [
   "Event-driven systems",
 ];
 
+const THINGS: Thing[] = [
+  {
+    id: "railway",
+    name: "Why a railway?",
+    picture: "/world/norry.webp",
+    width: 341,
+    height: 193,
+    story: (
+      <p>
+        The little cart on the map is a norry, a bamboo train. Each stop on the line is a part of my work, and each
+        book is one thing I made or took part in.
+      </p>
+    ),
+  },
+  {
+    id: "education",
+    name: "Education",
+    picture: "/world/books.webp",
+    width: 254,
+    height: 147,
+    story: (
+      <>
+        <p>
+          <a href="https://www.fhsu.edu/">Fort Hays State University</a>
+        </p>
+        <p>Computer Science degree, Magna Cum Laude. Finished one semester early with a 3.89 GPA.</p>
+        <p className="when">Dec 2025</p>
+      </>
+    ),
+  },
+  {
+    id: "skills",
+    name: "Skills",
+    picture: "/world/toolbox.webp",
+    width: 308,
+    height: 222,
+    story: (
+      <ul className="room-skills">
+        {SKILLS.map((skill) => (
+          <li key={skill}>{skill}</li>
+        ))}
+      </ul>
+    ),
+  },
+];
+
+// The descriptions say only what can be seen, never who somebody is.
+const PHOTOS: Photo[] = [
+  { src: "/about/snowflake-founder.jpeg", alt: "Four people standing together outdoors beside tall grass and flowers.", width: 2924, height: 1817 },
+  { src: "/about/seed-panelist.jpeg", alt: "Six people seated on a stage under a large screen that introduces the panelists.", width: 1060, height: 706 },
+  { src: "/about/dubai.jpeg", alt: "Chanrattnak jumping with her arms raised in the desert.", width: 768, height: 1024 },
+  { src: "/about/seed-speech.jpeg", alt: "A row of people on a stage holding certificates, in front of a screen that says 2023 Certificate of Completion.", width: 1086, height: 724 },
+  { src: "/about/techpreneur-speech.JPG", alt: "Chanrattnak speaking at a podium in front of a screen that reads Student Representative.", width: 2048, height: 1366 },
+  { src: "/about/huawei-speech.jpeg", alt: "Chanrattnak speaking at a podium beside a screen of photos.", width: 1086, height: 724 },
+  { src: "/about/seed-dubai.jpeg", alt: "A large group outdoors in front of a screen that says Talent & Green Summit.", width: 1086, height: 725 },
+];
+
 export default function AboutPage() {
   return (
-    <div style={{ minHeight: "calc(100vh - 4rem)" }}>
-      <div className="container page-container">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", marginBottom: "3rem" }}>
-          <div style={{ flexShrink: 0 }}>
-            <Image
-              src="/about/Chanrattnak_Mong.jpg"
-              alt="Chanrattnak Mong"
-              width={200}
-              height={200}
-              style={{ borderRadius: "0.5rem", objectFit: "cover", width: "12rem", height: "12rem" }}
-            />
-          </div>
-
-          <div style={{ flex: "1 1 28rem", maxWidth: "40rem" }}>
-            <h1 style={{ fontSize: "var(--text-3xl)", marginBottom: "1.25rem" }}>
-              I build software that takes the busywork off people.
-            </h1>
-
-            <div style={{ color: "var(--text-secondary)", lineHeight: "1.7", fontSize: "var(--text-md)" }}>
-              <p style={{ marginBottom: "1rem" }}>
-                I&apos;m drawn to the parts of a system that are repetitive, fragmented, or held
-                together by habit rather than design. Most of my work sits in that space: full
-                stack products, APIs, integrations, automation, and lately, agentic AI that takes
-                over the parts of a job that shouldn&apos;t need a human every time.
-              </p>
-              <p style={{ marginBottom: "1rem" }}>
-                Not every problem needs an AI solution. I&apos;d rather write a clear script or fix
-                the underlying process than bolt a model onto something that just needed better
-                plumbing. I care about accessibility and open source because good tools should
-                work for the people who actually use them, not just the people who built them.
-              </p>
-              <p style={{ marginBottom: "1.5rem" }}>
-                <strong>Humans come first. Technology should make their work better.</strong>
-              </p>
-            </div>
-          </div>
+    <div className="room">
+      <div className="room-top">
+        <div className="room-frame portrait" data-wood="oak">
+          <Image
+            src="/about/Chanrattnak_Mong.jpg"
+            alt="Chanrattnak Mong"
+            width={1280}
+            height={1220}
+            sizes="(max-width: 700px) 250px, 300px"
+            priority
+          />
         </div>
 
-        {EXPERIENCE.length > 0 && (
-          <section style={{ marginBottom: "3rem" }}>
-            <div className="ledger-rule">
-              <span className="instrument-label ledger-rule-label">experience</span>
-            </div>
-            <div className="about-experience-table">
-              {EXPERIENCE.map((entry, i) => (
-                <div key={i} className="about-experience-row">
-                  <div className="instrument about-experience-dates">{entry.dates}</div>
-                  <div className="about-experience-body">
-                    <h3 style={{ fontSize: "var(--text-base)", marginBottom: "0.5rem" }}>
-                      {entry.role} &middot; {entry.company}
-                    </h3>
-                    <ul style={{ margin: 0 }}>
-                      {entry.bullets.map((b, j) => (
-                        <li key={j}>{b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="instrument about-experience-outcome">{entry.outcome}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <div className="room-paper">
+          <h1>I build software that takes the busywork off people.</h1>
+          <p>
+            I&apos;m drawn to the parts of a system that are repetitive, fragmented, or held together by habit rather
+            than design. Most of my work sits in that space: full stack products, APIs, integrations, automation, and
+            lately, agentic AI that takes over the parts of a job that shouldn&apos;t need a human every time.
+          </p>
+          <p>
+            Not every problem needs an AI solution. I&apos;d rather write a clear script or fix the underlying process
+            than bolt a model onto something that just needed better plumbing. I care about accessibility and open
+            source because good tools should work for the people who actually use them, not just the people who built
+            them.
+          </p>
+          <p>
+            <strong>Humans come first. Technology should make their work better.</strong>
+          </p>
+        </div>
 
-        <section style={{ marginBottom: "3rem" }}>
-          <div className="ledger-rule">
-            <span className="instrument-label ledger-rule-label">skills</span>
-          </div>
-          <div className="instrument about-skills-row">
-            {SKILLS.map((skill) => (
-              <span key={skill} className="about-skill-tag">
-                {skill}
-              </span>
+        <div className="room-side">
+          <RoomWindow />
+          <a href="#contact" className="room-call">
+            <Mailbox />
+            <span className="room-tag">Contact me</span>
+          </a>
+        </div>
+      </div>
+
+      <Shelf things={THINGS} first="education" />
+
+      {EXPERIENCE.length > 0 && (
+        <section>
+          <h2 className="room-board">Experience</h2>
+          <div className="room-paper about-experience-table">
+            {EXPERIENCE.map((entry, i) => (
+              <div key={i} className="about-experience-row">
+                <div className="instrument about-experience-dates">{entry.dates}</div>
+                <div className="about-experience-body">
+                  <h3>
+                    {entry.role} &middot; {entry.company}
+                  </h3>
+                  <ul>
+                    {entry.bullets.map((b, j) => (
+                      <li key={j}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="instrument about-experience-outcome">{entry.outcome}</div>
+              </div>
             ))}
           </div>
         </section>
+      )}
 
-        {/* Merged in from the old standalone /contact page; /contact 301s
-            here. The heading is the line the footer used to carry: it
-            belongs next to the form that answers it, not repeated on
-            every page.
+      <section>
+        <h2 className="room-board">People I have met</h2>
+        <Gallery photos={PHOTOS} />
+      </section>
 
-            RevealEmail sits under the form inside the left column, not
-            as a full-width band above the grid (which split the section
-            in two and pushed the form down). The form is the primary
-            channel; the address is the fallback for people who would
-            rather use their own mail client, so it follows the submit
-            button in reading order. */}
-        <section id="contact" style={{ scrollMarginTop: "5rem" }}>
-          <div className="ledger-rule">
-            <span className="instrument-label ledger-rule-label">get in touch</span>
-          </div>
-
-          <h2 className="contact-title">Tell me what&apos;s slowing you down.</h2>
-
-          <p style={{ fontSize: "var(--text-md)", color: "var(--text-secondary)", lineHeight: "1.6", marginBottom: "1.75rem" }}>
-            Have a project in mind or want to collaborate? I&apos;m always open to discussing new
-            opportunities and interesting ideas.
+      {/* /contact and the mailbox on the map both lead here. */}
+      <section id="contact" className="room-contact">
+        <Mailbox />
+        <div className="room-paper">
+          <h2>Tell me what&apos;s slowing you down.</h2>
+          <p>
+            Have a project in mind or want to collaborate? I&apos;m always open to discussing new opportunities and
+            interesting ideas.
           </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <div>
-              <ContactForm />
-              <RevealEmail />
-              <p className="contact-signoff">
-                Thanks for stopping by. If something here is broken, I&apos;d genuinely like to know.
-              </p>
-            </div>
-
-            <ImageSlider
-              images={[
-                "/about/snowflake-founder.jpeg",
-                "/about/seed-panelist.jpeg",
-                "/about/seed-speech.jpeg",
-                "/about/techpreneur-speech.JPG",
-                "/about/huawei-speech.jpeg",
-                "/about/seed-dubai.jpeg",
-                "/about/dubai.jpeg",
-              ]}
-              interval={4000}
-            />
-          </div>
-        </section>
-      </div>
+          <ContactForm />
+          <RevealEmail />
+          <p className="contact-signoff">
+            Thanks for stopping by. If something here is broken, I&apos;d genuinely like to know.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
