@@ -590,7 +590,8 @@ export function buildScenery({ small }) {
   // Shelf
   cube(panel, 7.3, 4.62, 0.1, 4.7, 1.96, -4.5);
   for (const x of [1.0, 8.4]) cube(plank, 0.18, 4.7, 1.15, x, 2, -4.05);
-  for (const y of [-0.1, 1.98, 4.3]) cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02);
+  const stock = []; // what stands on the bottom shelf, one group for each booth
+  const shelves = [-0.1, 1.98, 4.3].map((y) => cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02));
   into = scene;
   // The way back to the map: a wooden arrow on a pole, behind the rails and everything that waits there.
   const planks = canvasTexture(1024, 256, (g, w, h) => {
@@ -1103,7 +1104,15 @@ export function buildScenery({ small }) {
             p,
           ).rotation.y = ((i % 3) - 1) * 0.07;
         });
-    let p = sets.competitions.roof;
+    // everything on the bottom shelf of a booth, so it can move and shrink with the shelf
+    const goods = (id) => {
+      const g = new THREE.Group();
+      g.userData.base = [Y, Z];
+      sets[id].roof.add(g);
+      stock.push(g);
+      return g;
+    };
+    let p = goods("competitions");
     [
       ["#E8B64C", "#C48A2E", 1.3, 4.7],
       ["#C9CBC6", "#9DA3A3", 1.15, 3.3],
@@ -1120,7 +1129,7 @@ export function buildScenery({ small }) {
       cone(wash("#E8B64C", "#C48A2E", { scale: 3 }), 0.24, 0.24, 0.06, x, 1.05, Z + 0.12, p, 26).rotation.x =
         Math.PI / 2;
     }
-    p = sets.programs.roof;
+    p = goods("programs");
     globe(3, 0.98, p);
     const card = (x, c1, c2, c3, t) => {
       const g = new THREE.Group();
@@ -1141,7 +1150,7 @@ export function buildScenery({ small }) {
     };
     card(4.9, "#E9B87E", "#C98B57", "#FFF3D0", 0.03);
     card(6.5, "#8FBAC8", "#6F9150", "#FFF3D0", -0.04);
-    p = sets.education.roof;
+    p = goods("education");
     pile(2.4, ["#5C7A90", "#D3A65E", "#B25B4A", "#6F8F80"], p);
     globe(4.7, 1.25, p);
     pile(7, ["#8B7190", "#C28A66", "#4C6B71"], p);
@@ -1152,7 +1161,7 @@ export function buildScenery({ small }) {
       [0.1, "#F1E6CC"],
     ])
       cone(wash(c, c), 0.025, 0.025, 0.5, 5.9 + q, Y + 0.5, Z, p).rotation.z = -q * 2;
-    p = sets.internships.roof;
+    p = goods("internships");
     cube(iron, 1.5, 0.06, 0.9, 4.7, Y + 0.03, Z + 0.1, p);
     const lid = cube(iron, 1.5, 1, 0.05, 4.7, Y + 0.55, Z - 0.3, p);
     lid.rotation.x = -0.16;
@@ -1185,12 +1194,12 @@ export function buildScenery({ small }) {
       cone(clay, 0.24, 0.18, 0.36, x, Y + 0.18, Z, p);
       p.add(cutout(leafMaps[0], x, Y + 0.26, Z + 0.05, 1, 0.95, 0.3));
     };
-    p = sets.projects.roof;
+    p = goods("projects");
     pile(2.3, ["#6F8F80", "#D3A65E", "#5C7A90"], p);
     globe(4.4, 0.95, p);
     plant(6, p);
     pile(7.4, ["#B25B4A", "#D9C08D"], p, 1.05);
-    p = sets.opensource.roof;
+    p = goods("opensource");
     plant(2, p);
     pile(3.7, ["#4C6B71", "#C28A66", "#748B5C", "#D9C08D"], p);
     cone(wash("#6F8F80", "#54746A"), 0.2, 0.17, 0.38, 5.5, Y + 0.19, Z + 0.1, p);
@@ -1404,6 +1413,16 @@ export function buildScenery({ small }) {
     back,
     backBoard,
     GROUND,
+    // raise the shelf the books stand on, lower the bottom one, and shrink what stands there to fit under the filters
+    part(up, down, size) {
+      shelves[0].position.y = -0.1 - down;
+      shelves[1].position.y = 1.98 + up;
+      for (const g of stock) {
+        const [y, z] = g.userData.base;
+        g.scale.setScalar(size);
+        g.position.set(4.7 * (1 - size), y * (1 - size) - down, z * (1 - size));
+      }
+    },
     // move the track toward the viewer, at the size of the norry on it
     lay(z, size) {
       track.position.z = z;
