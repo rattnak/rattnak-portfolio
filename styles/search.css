@@ -13,7 +13,7 @@
   white-space: nowrap;
   cursor: pointer;
   color: #35200f;
-  background: repeating-linear-gradient(1.2deg, #d9a663 0 7px, #cc9550 7px 10px, #dcab6a 10px 18px, #c98f4b 18px 20px);
+  background: repeating-linear-gradient(1.2deg, #d9a663 0 7px, #cc9550 7px 10px, #dcab6a 10px 18px, #c98f4b 18px 20px) #d29d58;
   border: 2px solid #5e3d20;
   border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
   box-shadow: 0 2px 4px -1px rgb(50 35 25 / 0.5);
@@ -57,7 +57,7 @@
   font-size: clamp(12.5px, calc(var(--unit) * 0.29), 16px);
   line-height: 1;
   color: #35200f;
-  background: repeating-linear-gradient(1.2deg, #d9a663 0 7px, #cc9550 7px 10px, #dcab6a 10px 18px, #c98f4b 18px 20px);
+  background: repeating-linear-gradient(1.2deg, #d9a663 0 7px, #cc9550 7px 10px, #dcab6a 10px 18px, #c98f4b 18px 20px) #d29d58;
   border: 2px solid #5e3d20;
   /* easier to hit than it looks */
   &::after {
