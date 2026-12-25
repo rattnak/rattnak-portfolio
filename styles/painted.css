@@ -351,6 +351,10 @@
 .dark .work-lines button[aria-pressed="false"] {
   filter: brightness(0.9);
 }
+.painted .work-lines:has([aria-pressed="true"]) button[aria-pressed="false"] {
+  color: #2b241b;
+  filter: brightness(0.82);
+}
 .work-count {
   margin: 0 0 22px;
   text-align: center;
