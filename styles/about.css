@@ -10,12 +10,6 @@
   .painted-sky {
     background: linear-gradient(#a9cdd1, #cfe0d6 45%, rgb(207 224 214 / 0));
   }
-  .painted-tools {
-    margin: 0;
-    padding: 26px 0 14px;
-    background: var(--paper);
-    box-shadow: 0 -4px 10px -2px var(--shade);
-  }
   .site-footer {
     background: var(--paper);
     margin-top: 0;

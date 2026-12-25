@@ -666,6 +666,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
       ...keys.map((k) => {
         const n = el("button", { type: "button", onclick: () => (choose(k), sway(k)) }, swatch(k), LINES[k]);
         n.dataset.line = k;
+        n.style.setProperty("--paint", LINE_COLORS[k]);
         n.setAttribute("aria-pressed", line === k);
         // the cross that clears the filter is nailed to the corner of the chosen board
         return el("span", {}, n, ...(line === k ? [clear] : []));
@@ -1037,6 +1038,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   }
   $("shade").onclick = () => close();
   on("keydown", (e) => {
+    if (e.target.closest?.("dialog")) return; // the search box has the keyboard
     if (e.key === "Escape" && !open && line) return choose(line);
     if (!open) return;
     if (e.key === "Escape") return close();
@@ -1463,6 +1465,93 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const size = Math.max(1.3, 60 / unit);
     mapBoxes[tall]?.scale.setScalar(size);
     $("mailbox").style.setProperty("--size", (size * unit * 0.172).toFixed(1) + "px");
+    fitSeek();
+  }
+  // The search sign stands at the bottom right: in the field between the house and the clock when there is
+  // room, or else beside the clock, or above it.
+  function fitSeek() {
+    const n = $("seek");
+    n.classList.remove("short");
+    let w = n.offsetWidth;
+    const nub = 7, // of the pole, above the board; drawn in search.css
+      h = n.offsetHeight + nub,
+      clock = $("clock").getBoundingClientRect(),
+      taken = [...Object.values(board), $("lines"), $("post"), $("clock"), $("nav"), root.querySelector("header")].map((e) =>
+        e.getBoundingClientRect(),
+      );
+    // the booths themselves, with their roofs
+    for (const id of Object.keys(board)) {
+      const [x, z] = map.plan.at[id],
+        hx = x + (tall ? aside(x) : 0),
+        hz = z - setBack(id, tall),
+        half = id === "home" ? 1.6 : 2,
+        [l, t] = px(hx - half, 2.8, hz - 1),
+        [r, b] = px(hx + half, 0, hz + 1);
+      taken.push({ left: l, top: t, right: r, bottom: b });
+    }
+    const free = (x, y) =>
+      x - w / 2 > 6 &&
+      x + w / 2 < W - 6 &&
+      y < H - 6 &&
+      !taken.some((q) => x - w / 2 < q.right + 4 && q.left - 4 < x + w / 2 && y - h < q.bottom + 4 && q.top - 4 < y);
+    const beside = () => {
+      const spots = [];
+      // rows between the porch and the road's end, starting in the middle, each as wide as the field is there
+      const [x, z] = map.plan.at.home,
+        [porch, base] = px(x + 1.9, 0, z - setBack("home", tall) + 1),
+        [dot, level] = px(x + 0.95, 0, z),
+        middle = (base + level + h) / 2;
+      for (let k = 0; k < 14; k++) {
+        const y = middle + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 7,
+          from = y - h < base + 5 ? porch : dot,
+          to = y > clock.top - 6 ? clock.left : W - 10;
+        if (to - from < w + 8) continue;
+        spots.push([(from + to) / 2, y]);
+        spots.push([Math.min(porch + 8 + w / 2, to - w / 2 - 4), y]); // tight, but clear of the porch
+      }
+      return spots.find(([x, y]) => free(x, y));
+    };
+    let spot = !tall && beside();
+    if (!spot && !tall && W > 1100) {
+      // a narrow field: the sign leaves out the shortcut
+      n.classList.add("short");
+      w = n.offsetWidth;
+      spot = beside();
+      if (!spot) {
+        n.classList.remove("short");
+        w = n.offsetWidth;
+      }
+    }
+    const spots = [];
+    spots.push([clock.left - 22 - w / 2, clock.bottom - 34], [(clock.left + clock.right) / 2, clock.top - 26]);
+    for (let x = clock.left - 22 - w / 2; x > w / 2; x -= 16) spots.push([x, H - 14]);
+    spot ||= spots.find(([x, y]) => free(x, y));
+    n.classList.toggle("nowhere", !spot);
+    $("seek-pole").classList.toggle("nowhere", !spot);
+    map.seek.visible = !!spot;
+    if (!spot) return;
+    const [x, y] = spot;
+    // The point on the ground under the sign.
+    const ray = new THREE.Vector3((x / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
+      k = -camera.position.y / ray.y,
+      gx = camera.position.x + ray.x * k,
+      gz = camera.position.z + ray.z * k,
+      y0 = px(gx, 0, gz)[1],
+      tall1 = y0 - px(gx, 1, gz)[1],
+      up = Math.max(0.2, (y0 - y) / tall1), // the board's lower edge
+      top = (y0 - y + h / 2) / tall1; // out of sight behind it
+    // Near the edges of the picture a pole seems to lean outward, so it is tilted until it looks upright.
+    let lean = 0;
+    for (let i = 0; i < 5; i++) {
+      const off = px(gx - Math.sin(lean) * top, Math.cos(lean) * top, gz)[0] - x,
+        one = px(gx + 1, top, gz)[0] - px(gx, top, gz)[0];
+      lean += off / one / top;
+    }
+    map.seek.position.set(gx, 0, gz);
+    map.seek.rotation.z = lean;
+    map.seek.scale.y = top;
+    map.seek.userData.high = n.offsetHeight;
+    map.seek.userData.board = [gx - Math.sin(lean) * up, Math.cos(lean) * up, gz];
   }
   function resize() {
     // A window can be almost nothing for a moment while it is dragged or folded away. Drawing for that
@@ -1671,6 +1760,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           const [c] = px(map.boards.position.x, 0, map.boards.position.z),
             [, d] = px(map.boards.position.x, 1, map.boards.position.z + 0.1);
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
+        }
+        {
+          const [a, b] = px(...(map.seek.userData.board || [0, 0, 0]));
+          // not a transform, so that the board can swing around its own middle
+          $("seek").style.translate = `calc(${a}px - 50%) calc(${b + 2}px - 100%)`;
+          // the top of the pole stands still behind the board
+          $("seek-pole").style.translate = `calc(${a}px - 50%) ${b - 4 - (map.seek.userData.high || 0)}px`;
         }
         if (!$("mailbox").hidden) {
           // the button is the box itself; its words sit on the front

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { WorkCategory, WorkItem } from "@/lib/database";
 import BackToMap from "./BackToMap";
 import WorkCard from "./WorkCard";
+import WorkTools from "./WorkTools";
 
 type Line = "develop" | "design" | "leadership";
 
@@ -94,6 +95,7 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
             </span>
           ))}
         </div>
+        <WorkTools place="beam" />
       </div>
       <p className="work-count" role="status" ref={count}>
         {line ? `${shown.length} of ${items.length} pieces of work` : `${items.length} pieces of work`}

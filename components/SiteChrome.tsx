@@ -30,11 +30,16 @@ export default function SiteChrome({
       <div className="painted">
         <PaintedHeader />
         <main>{children}</main>
-        {/* Search and the light switch live down here, so the top matches the map. */}
-        <div className="painted-tools">
-          <CommandPalette />
-          <ThemeToggle />
-        </div>
+        {/* Search and the light switch live down here on the pages of single works, so the top matches the map. All
+            Work has them on its beam. About shows neither; the search shortcut still works there. */}
+        {/^\/(work|about)/.test(path) ? (
+          <CommandPalette sign={false} />
+        ) : (
+          <div className="painted-tools">
+            <CommandPalette />
+            <ThemeToggle />
+          </div>
+        )}
         {footer}
       </div>
     );

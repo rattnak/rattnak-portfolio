@@ -3,6 +3,7 @@
 // map: the same work as the booths, as paper cards standing on wooden shelves.
 import BlogSection from "@/components/BlogSection";
 import WorkGrid from "@/components/WorkGrid";
+import WorkTools from "@/components/WorkTools";
 
 export const revalidate = 60;
 
@@ -16,6 +17,7 @@ export default function WorkPage() {
     <>
       <div className="painted-in painted-title">
         <h1>All Work</h1>
+        <WorkTools place="title" />
       </div>
       <WorkGrid />
       <BlogSection />

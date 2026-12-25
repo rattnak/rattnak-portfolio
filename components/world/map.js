@@ -133,7 +133,8 @@ export const PLANS = {
 export const aside = (x) => (x < 0 ? 3.45 : 2.75);
 // How far behind its stop a booth stands. The house has a stair in front, so it stands further back.
 export const setBack = (id, tall) => (tall ? 0.35 : id === "home" ? 2.3 : 2.05);
-export const LINE_COLORS = { develop: "#2F6F86", design: "#D9982F", leadership: "#B5483F", story: "#6E5A48" };
+// the tracks, and the filter signs painted to match them
+export const LINE_COLORS = { develop: "#3F6F86", design: "#C9973F", leadership: "#A9503F", story: "#6E5A48" };
 const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
 function smooth(points, r = 1.3) {
@@ -559,8 +560,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   const post = new THREE.Group(),
     boards = new THREE.Group(),
-    mail = new THREE.Group();
-  scene.add(post, boards, mail);
+    mail = new THREE.Group(),
+    seek = new THREE.Group(); // the pole of the search sign; start.js finds its place
+  box(dark, 0.13, 1, 0.13, 0, 0.5, 0, seek);
+  scene.add(post, boards, mail, seek);
   {
     // The signpost; its words are real text laid over the board
     box(dark, 0.14, 1.9, 0.14, 0, 0.95, 0, post);
@@ -699,6 +702,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     boards,
     lantern,
     mail,
+    seek,
     choose(id, now) {
       chosen = id;
       if (!now) return;

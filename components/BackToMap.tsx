@@ -2,25 +2,27 @@
 // quite the same length, with the words burnt into them.
 import Link from "next/link";
 
+const ARROW = "M2 31 28 2H204V14.5H214V47.5H202V60H28Z";
 const GRAIN = [
-  "M30 9C80 6 120 12 198 8", "M24 15C90 18 150 12 204 16",
+  "M30 10C80 7 120 12 198 9",
   "M12 31C18 29 26 32 34 30", "M196 28C202 27 206 30 210 28",
-  "M22 46C90 42 140 50 200 45", "M30 53C80 56 150 50 196 54",
+  "M28 52C80 55 150 49 196 53",
 ];
 
 export default function BackToMap() {
   return (
     <Link href="/" className="back-sign">
       <svg viewBox="0 0 216 62" preserveAspectRatio="none" aria-hidden="true">
-        <path className="edge" d="M2 31 28 2H204V20H214V41H202V60H28Z" />
-        <path fill="#e2ab66" d="M27 5H201V21H12Z" />
-        <path fill="#cc8f4b" d="M10 23H211V39H10L4 31Z" />
-        <path fill="#d9a05b" d="M12 41H199V57H28Z" />
+        <path fill="#d0944f" d={ARROW} />
+        <path fill="#e2ab66" d="M28 2H204V14.5H17Z" />
+        <path fill="#dca35e" d="M17 47.5H202V60H28Z" />
         <g className="grain">
           {GRAIN.map((d) => (
             <path key={d} d={d} />
           ))}
         </g>
+        <path className="seam" d="M17 14.5H204M17 47.5H202" />
+        <path className="edge" d={ARROW} />
       </svg>
       <span>
         <i>Back to </i>

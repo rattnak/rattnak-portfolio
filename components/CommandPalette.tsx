@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import SearchSign, { OPEN_SEARCH } from "./SearchSign";
 import { useTheme } from "./ThemeProvider";
 import type { SearchItem } from "@/app/api/search-index/route";
 
@@ -14,7 +15,8 @@ type Action = {
   id: string;
   label: string;
   sublabel?: string;
-  shortcut?: string;
+  /** Other words that should find it. */
+  keywords?: string;
   run: () => void;
 };
 
@@ -37,7 +39,9 @@ function fuzzyScore(query: string, target: string): number | null {
   return qi === q.length ? score : null;
 }
 
-export default function CommandPalette() {
+/** On the map the sign stands in the scenery, so the palette brings no button of its own there.
+    All Work has its own sign too, on the beam. */
+export default function CommandPalette({ onMap = false, sign = !onMap }: { onMap?: boolean; sign?: boolean }) {
   const router = useRouter();
   const { toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -80,7 +84,11 @@ export default function CommandPalette() {
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_SEARCH, openPalette);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_SEARCH, openPalette);
+    };
   }, [openPalette]);
 
   useEffect(() => {
@@ -90,6 +98,11 @@ export default function CommandPalette() {
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
+
+  // Moving down a long list with the arrow keys keeps the chosen row in sight.
+  useEffect(() => {
+    if (open) dialogRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex]);
 
   const copyEmail = useCallback(async () => {
     try {
@@ -103,7 +116,8 @@ export default function CommandPalette() {
   }, []);
 
   const staticActions: Action[] = [
-    { id: "theme", label: "Toggle theme", run: toggleTheme },
+    // the map has its own clock for day and night
+    ...(onMap ? [] : [{ id: "theme", label: "Toggle theme", run: toggleTheme }]),
     { id: "email", label: "Copy email", run: copyEmail },
     {
       id: "github",
@@ -115,7 +129,21 @@ export default function CommandPalette() {
       label: "Open LinkedIn",
       run: () => window.open("https://linkedin.com/in/mongchanrattnak", "_blank", "noopener,noreferrer"),
     },
-    { id: "resume", label: "Download resume", run: () => window.open("/api/resume?src=palette", "_blank") },
+    // The resume is not a download: people ask for it, by email or on LinkedIn.
+    {
+      id: "resume-email",
+      label: "Resume: ask me by email",
+      sublabel: "Contact me",
+      keywords: "download resume cv",
+      run: () => router.push("/about#contact"),
+    },
+    {
+      id: "resume-linkedin",
+      label: "Resume: message me on LinkedIn",
+      sublabel: "LinkedIn",
+      keywords: "download resume cv",
+      run: () => window.open("https://linkedin.com/in/mongchanrattnak", "_blank", "noopener,noreferrer"),
+    },
     {
       id: "simplify",
       label: document.documentElement.hasAttribute("data-simplified")
@@ -140,7 +168,10 @@ export default function CommandPalette() {
 
   const filtered = query
     ? allActions
-        .map((action) => ({ action, score: fuzzyScore(query, action.label) }))
+        .map((action) => {
+          const scores = [action.label, action.keywords ?? ""].map((words) => fuzzyScore(query, words));
+          return { action, score: scores.some((n) => n !== null) ? Math.max(...scores.map((n) => n ?? 0)) : null };
+        })
         .filter((r): r is { action: Action; score: number } => r.score !== null)
         .sort((a, b) => b.score - a.score)
         .map((r) => r.action)
@@ -171,19 +202,7 @@ export default function CommandPalette() {
       {/* One small trigger design at every width: icon + "Search" always,
           the ⌘K hint hides itself below a breakpoint via CSS rather than
           swapping to a different, separately-styled mobile variant. */}
-      <button
-        type="button"
-        onClick={openPalette}
-        className="command-palette-search-trigger"
-        aria-label="Search pages, projects, and actions"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path strokeLinecap="round" d="M21 21l-4.35-4.35" />
-        </svg>
-        <span>Search</span>
-        <span className="command-palette-search-shortcut instrument">&#8984;K</span>
-      </button>
+      {sign && <SearchSign />}
 
       <dialog
         ref={dialogRef}
