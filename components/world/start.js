@@ -1309,15 +1309,15 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         b: H - 18,
       },
       from = high;
-    // The clock hangs at the top right, over the fields. Where the map would run into it, the map either
-    // moves down or keeps to its left, whichever leaves the booths bigger.
+    // On a wide window the clock lies in the open fields between Open source and the house. Elsewhere it
+    // hangs at the top right, and where the map would run into it, the map either moves down or keeps to its left, whichever leaves the booths bigger.
     const meets = () => {
       const booth = map.plan.at[tall ? "home" : "opensource"],
         [x, z] = booth;
       return px(x + (tall ? 4.75 : 2), 2.8, z - 2.6)[0] > dial.left - 8 && px(x, 3.4, z - (tall ? 1 : 3))[1] < dial.bottom + 6;
     };
     fitIn(box);
-    if (!meets()) return;
+    if (clockInFields(dial) || !meets()) return;
     const below = { ...box, t: dial.bottom + 4 },
       left = { ...box, r: Math.min(box.r, dial.left - 8) };
     high = from;
@@ -1329,6 +1329,24 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     if (high <= size) return;
     high = from;
     fitIn(below);
+  }
+  function clockInFields({ width: w, height: h }) {
+    if (tall || W <= 760 || low()) return false;
+    const [hx, hz] = map.plan.at.home,
+      sign = board.opensource,
+      [a, b] = px(...signAt("opensource")),
+      [cx, cy] = px(hx + 3.9, 0, 0.6),
+      right = a + sign.offsetWidth / 2 + 14,
+      x = Math.min(Math.max(cx - w / 2, right), W - 18 - w),
+      // the slope of the house's roof, from its ridge to its right edge
+      [ridge, top] = px(hx + 0.3, 3.7, hz - 2),
+      [edge, foot] = px(hx + 2.7, 2.2, hz - 1),
+      roof = x > edge ? H : top + (foot - top) * Math.max(0, (x - ridge) / (edge - ridge)),
+      y = Math.min(cy - h / 2, roof - 10 - h);
+    if (x < right && y < b + sign.offsetHeight + 8) return false;
+    if (y < b - h) return false; // no open field left between the two
+    Object.assign($("clock").style, { top: y + "px", right: W - x - w + "px" });
+    return true;
   }
   function fitIn(box) {
     const pole = map.plan.boards,
@@ -1439,6 +1457,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     board0.position.x = 4.7;
     camera.updateProjectionMatrix();
     boards = view === "map" && !low();
+    $("clock").style.top = $("clock").style.right = "";
     root.classList.toggle("boards", boards);
     map.boards.visible = boards;
     map.mail.visible = boards && (!tall || H >= 620);

@@ -5,42 +5,36 @@ import { HOURS, rnd, pick, cloudAt } from "./scenery.js";
 
 // Stations and tracks for a wide screen and for a tall one. Lines run side by side where they share stations.
 const G = 0.46;
-// The brown track flows like the river: one long curve from Projects down to the house, and another that
-// peels off to Work experience. A third number is how widely the track bends at that point.
+// The brown track runs down from Projects and parts at the bottom row with a small curve each way: left to
+// Work experience, right to the house. A third number is how widely the track bends at that point.
 const back = (points) => [...points].reverse(),
   TO_HOUSE = [
-    [4.3, 3.4, 9],
-    [4.6, 7.4, 9],
-    [6.3, 9.4, 9],
+    [4.5, 8.5, 2.3],
+    [7, 9.5, 3],
   ],
   TO_WORK = [
-    [4.3, 3.4, 9],
-    [3.5, 8.7, 9],
+    [4.5, 8.7, 2.3],
   ],
   WORK_TO_HOUSE = [
     // up to where the tracks part, then down the other one
-    [3.5, 8.7, 9],
-    [3.9, 6.05],
-    [4.25, 4.2],
-    [4.45, 5.4],
-    [4.6, 7.4, 9],
-    [6.3, 9.4, 9],
+    [4.5, 8.7, 2.3],
+    [4.49, 6.2, 0.1],
+    [4.5, 8.5, 2.3],
+    [7, 9.5, 3],
   ],
   // the same three, turned for the tall map
   TALL_TO_HOUSE = [
-    [0.1, -6.7, 9],
-    [1.9, -9.6, 9],
+    [1.5, -6.7, 2.3],
+    [2, -10, 5],
   ],
   TALL_TO_WORK = [
-    [0.1, -6.7, 9],
-    [1.3, -4.6, 9],
+    [1.3, -6.7, 2.3],
   ],
   TALL_WORK_TO_HOUSE = [
-    [1.3, -4.6, 9],
-    [0.7, -5.65],
-    [-0.8, -6.65],
-    [1, -8.15],
-    [1.9, -9.6, 9],
+    [1.3, -6.7, 2.3],
+    [-1.2, -6.69, 0.1],
+    [1.5, -6.7, 2.3],
+    [2, -10, 5],
   ];
 // The tall map is the wide one seen from its west side: north is on the left, so the open source booth is
 // at the top left and the house at the top right.
