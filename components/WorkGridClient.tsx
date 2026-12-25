@@ -5,6 +5,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { WorkCategory, WorkItem } from "@/lib/database";
+import BackToMap from "./BackToMap";
 import WorkCard from "./WorkCard";
 
 type Line = "develop" | "design" | "leadership";
@@ -30,6 +31,7 @@ function lineFromHash(): Line | null | undefined {
 export default function WorkGridClient({ items }: { items: WorkItem[] }) {
   const [line, setLine] = useState<Line | null>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLParagraphElement>(null);
 
   // On arrival, and on every later hashchange: a link to the page you are
   // already on changes the hash without loading it again.
@@ -47,6 +49,11 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
   const choose = (next: Line | null) => {
     setLine(next);
     window.history.replaceState(null, "", next ? `#work-${next}` : window.location.pathname);
+    // From far down the page, go back up to the first shelf of the new choice.
+    requestAnimationFrame(() => {
+      const top = count.current?.getBoundingClientRect().top ?? 0;
+      if (top < (bar.current?.getBoundingClientRect().bottom ?? 0)) count.current?.scrollIntoView({ behavior: "instant" });
+    });
   };
   const clear = () => {
     bar.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -68,6 +75,9 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
   return (
     <>
       <div className="work-beam">
+        <div className="work-back">
+          <BackToMap />
+        </div>
         <div className="work-lines" role="group" aria-label="Filter the work" ref={bar}>
           {LINES.map(({ key, label }) => (
             <span key={key} data-line={key}>
@@ -85,7 +95,7 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
           ))}
         </div>
       </div>
-      <p className="work-count" role="status">
+      <p className="work-count" role="status" ref={count}>
         {line ? `${shown.length} of ${items.length} pieces of work` : `${items.length} pieces of work`}
       </p>
 
