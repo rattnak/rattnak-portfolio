@@ -23,7 +23,8 @@ export default function SiteChrome({
   children: ReactNode;
 }) {
   const path = usePathname();
-  if (path === "/") return <main>{children}</main>;
+  // When Vercel rebuilds the homepage in the background, Next.js calls it "/index".
+  if (path === "/" || path === "/index") return <main>{children}</main>;
   if (PAINTED.test(path)) {
     return (
       <div className="painted">

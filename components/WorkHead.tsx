@@ -63,10 +63,12 @@ export default function WorkHead({ trail, title, links, meta, skills = [] }: Pro
   return (
     <>
       <div className="work-head painted-in">
-        <Breadcrumb trail={trail} />
+        <div className="work-top">
+          <Breadcrumb trail={trail} />
+          {stickers()}
+        </div>
         <h1>{title}</h1>
         <div className="work-meta">{meta}</div>
-        {stickers()}
         {skills.length > 0 && (
           <div className="work-gained">
             <h2>Skills I gained</h2>

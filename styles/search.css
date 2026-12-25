@@ -107,7 +107,8 @@
 }
 .world:not([data-view="map"]) :is(#world-seek, #world-seek-pole),
 .world.moving :is(#world-seek, #world-seek-pole) {
-  display: none;
+  /* not display: none, because the sign is also measured while it cannot be seen */
+  visibility: hidden;
 }
 
 /* it swings on its pole, like the filter boards */

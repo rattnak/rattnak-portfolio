@@ -10,8 +10,40 @@
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
+}
+/* where you are on the left, the ways to the thing itself on the right */
+.work-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 18px;
+  margin-bottom: 10px;
+  .breadcrumb-bar.breadcrumb-bar {
+    margin-bottom: 0;
+  }
   .stickers {
-    margin-top: 20px;
+    margin-left: auto;
+  }
+}
+/* too narrow for both: the links follow the line under the title, as before */
+@media (max-width: 960px) {
+  .work-head {
+    display: flex;
+    flex-direction: column;
+    .stickers {
+      order: 1;
+      margin: 20px 0 0;
+    }
+    .work-gained {
+      order: 2;
+    }
+    .breadcrumb-bar.breadcrumb-bar {
+      margin-bottom: 10px;
+    }
+  }
+  .work-top {
+    display: contents;
   }
 }
 .work-meta {

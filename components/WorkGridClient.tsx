@@ -3,7 +3,7 @@
 // booths, hung from a beam: click one to filter, click it again, its cross or
 // Escape to see everything.
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { WorkCategory, WorkItem } from "@/lib/database";
 import BackToMap from "./BackToMap";
 import WorkCard from "./WorkCard";
@@ -34,8 +34,9 @@ export default function WorkGridClient({ items }: { items: WorkItem[] }) {
   const count = useRef<HTMLParagraphElement>(null);
 
   // On arrival, and on every later hashchange: a link to the page you are
-  // already on changes the hash without loading it again.
-  useEffect(() => {
+  // already on changes the hash without loading it again. Before the first paint, so
+  // the shelves do not show everything for a moment.
+  useLayoutEffect(() => {
     const sync = () => {
       const next = lineFromHash();
       if (next !== undefined) setLine(next);

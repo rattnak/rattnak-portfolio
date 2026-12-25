@@ -241,6 +241,16 @@ export const CURATED: Station[] = [
         lines: ["develop", "design", "leadership"],
       },
       {
+        id: "wattwise",
+        title: "WattWise",
+        date: [2023, 11],
+        where: "1st place, FHSU EPIC Challenge",
+        text: "First place at the FHSU Entrepreneurial Challenge: an app that audits household electricity use by camera.",
+        url: "/projects/wattwise",
+        images: picturesFor("wattwise"),
+        lines: ["design", "leadership"],
+      },
+      {
         id: "medband",
         title: "MedBand",
         date: [2023, 11],
@@ -268,12 +278,19 @@ export const CURATED: Station[] = [
         lines: ["develop", "design"],
       },
       {
-        id: "wattwise",
-        title: "WattWise",
+        id: "epic",
+        title: "FHSU EPIC Challenge",
         date: [2023, 11],
-        where: "1st place, FHSU Entrepreneurial Challenge",
-        text: "First place at the FHSU Entrepreneurial Challenge: an app that audits household electricity use by camera.",
-        url: "/projects/wattwise",
+        where: "1st place, $2,500 prize",
+        text: "First place in the 2023 challenge, in a team of three from Phnom Penh. The task was a venture for sustainability, and ours was WattWise.",
+        links: [
+          {
+            label: "Press release",
+            url: "https://www.globenewswire.com/en/news-release/2023/11/30/2788908/0/en/Cambodia-based-team-wins-FHSU-Entrepreneurial-Challenge-Competition.html",
+          },
+          { label: "AUPP coverage", url: "https://www.aupp.edu.kh/aupp-itm-students-won-against-fhsu-students/" },
+        ],
+        projects: ["wattwise"],
         images: picturesFor("wattwise"),
         lines: ["design", "leadership"],
       },
@@ -628,6 +645,7 @@ export async function getStations(): Promise<Station[]> {
   const pulls = shelfPullRequests(groups);
   return CURATED.map((s) => {
     const live = s.id === "opensource" ? pulls : shelves.get(s.id);
-    return live?.length ? { ...s, books: live } : s;
+    // A book without a page of its own is only known here.
+    return live?.length ? { ...s, books: [...live, ...s.books.filter((b) => !b.url)] } : s;
   });
 }
