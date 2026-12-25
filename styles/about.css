@@ -7,7 +7,7 @@
   --tag: #f6edd6;
   --field: #fffdf6;
   background: #b98f68 var(--wall) 50% 0 / 1800px auto;
-  .painted-header {
+  .painted-sky {
     background: linear-gradient(#a9cdd1, #cfe0d6 45%, rgb(207 224 214 / 0));
   }
   .painted-tools {
@@ -29,7 +29,7 @@
   --field: #26232a;
   --border: #6c6474;
   background-color: #3e3330;
-  .painted-header {
+  .painted-sky {
     background: linear-gradient(#1f2850, #333f74 45%, rgb(51 63 116 / 0));
   }
   .room-frame,
