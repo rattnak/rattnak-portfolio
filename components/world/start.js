@@ -1037,6 +1037,7 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   }
   $("shade").onclick = () => close();
   on("keydown", (e) => {
+    if (e.target.closest?.("dialog")) return; // the search box has the keyboard
     if (e.key === "Escape" && !open && line) return choose(line);
     if (!open) return;
     if (e.key === "Escape") return close();
@@ -1463,6 +1464,56 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const size = Math.max(1.3, 60 / unit);
     mapBoxes[tall]?.scale.setScalar(size);
     $("mailbox").style.setProperty("--size", (size * unit * 0.172).toFixed(1) + "px");
+    fitSeek();
+  }
+  // The search sign looks over the mailbox from behind. Where the mailbox has no room above it, or is not
+  // there, the sign stands in the field beside the clock, or above it.
+  function fitSeek() {
+    const n = $("seek"),
+      w = n.offsetWidth,
+      h = n.offsetHeight,
+      clock = $("clock").getBoundingClientRect(),
+      taken = [...Object.values(board), $("lines"), $("post"), $("clock"), $("nav"), root.querySelector("header")].map((e) =>
+        e.getBoundingClientRect(),
+      );
+    // the booths themselves, with their roofs
+    for (const id of Object.keys(board)) {
+      const [x, z] = map.plan.at[id],
+        hx = x + (tall ? aside(x) : 0),
+        hz = z - setBack(id, tall),
+        half = id === "home" ? 1.6 : 2,
+        [l, t] = px(hx - half, 2.8, hz - 1),
+        [r, b] = px(hx + half, 0, hz + 1);
+      taken.push({ left: l, top: t, right: r, bottom: b });
+    }
+    const free = (x, y) =>
+      x - w / 2 > 6 &&
+      x + w / 2 < W - 6 &&
+      y < H - 6 &&
+      !taken.some((q) => x - w / 2 < q.right + 4 && q.left - 4 < x + w / 2 && y - h < q.bottom + 4 && q.top - 4 < y);
+    const spots = [];
+    if (map.mail.visible && !tall) {
+      const box = mapBoxes[tall],
+        [mx, my] = px(...box.localToWorld(new THREE.Vector3(0, 0.74, 0)).toArray());
+      // a step aside is fine when the house is close
+      for (const aside of [0, -10, 10, -20, 20, -30, -40])
+        spots.push([mx + aside, my - 5, [map.mail.position.x + aside / (H / (high * LENS)), map.mail.position.z - 0.5]]);
+    }
+    spots.push([clock.left - 22 - w / 2, clock.bottom - 34], [(clock.left + clock.right) / 2, clock.top - 26]);
+    for (let x = clock.left - 22 - w / 2; x > w / 2; x -= 16) spots.push([x, H - 14]);
+    const spot = spots.find(([x, y]) => free(x, y));
+    n.classList.toggle("nowhere", !spot);
+    map.seek.visible = !!spot;
+    if (!spot) return;
+    const [x, y, behind] = spot;
+    // the point on the ground under the sign
+    const ray = new THREE.Vector3((x / W) * 2 - 1, 1 - ((y + 20) / H) * 2, 0.5).unproject(camera).sub(camera.position),
+      k = -camera.position.y / ray.y,
+      [gx, gz] = behind ?? [camera.position.x + ray.x * k, camera.position.z + ray.z * k],
+      y0 = px(gx, 0, gz)[1],
+      y1 = px(gx, 1, gz)[1];
+    map.seek.position.set(gx, 0, gz);
+    map.seek.scale.y = Math.max(0.2, (y0 - y) / (y0 - y1));
   }
   function resize() {
     // A window can be almost nothing for a moment while it is dragged or folded away. Drawing for that
@@ -1671,6 +1722,10 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
           const [c] = px(map.boards.position.x, 0, map.boards.position.z),
             [, d] = px(map.boards.position.x, 1, map.boards.position.z + 0.1);
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
+        }
+        {
+          const [a, b] = px(map.seek.position.x, map.seek.scale.y, map.seek.position.z);
+          $("seek").style.transform = `translate(${a}px,${b + 2}px) translate(-50%,-100%)`;
         }
         if (!$("mailbox").hidden) {
           // the button is the box itself; its words sit on the front

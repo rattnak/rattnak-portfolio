@@ -559,8 +559,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   const post = new THREE.Group(),
     boards = new THREE.Group(),
-    mail = new THREE.Group();
-  scene.add(post, boards, mail);
+    mail = new THREE.Group(),
+    seek = new THREE.Group(); // the pole of the search sign; start.js finds its place
+  box(dark, 0.13, 1, 0.13, 0, 0.5, 0, seek);
+  scene.add(post, boards, mail, seek);
   {
     // The signpost; its words are real text laid over the board
     box(dark, 0.14, 1.9, 0.14, 0, 0.95, 0, post);
@@ -699,6 +701,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     boards,
     lantern,
     mail,
+    seek,
     choose(id, now) {
       chosen = id;
       if (!now) return;
