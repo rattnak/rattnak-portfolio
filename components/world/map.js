@@ -566,12 +566,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     post.rotation.z = 0.07; // an old sign that has started to lean
   }
   // The pole for the three boards, and the post of the mailbox
-  const pole = plan === PLANS.tall ? 0 : -0.5;
   if (plan.boards) {
     boards.position.set(plan.boards[0], 0, plan.boards[1]);
-    // a little off the middle on the wide map, so its bulb stands clear of the Projects sign
-    box(dark, 0.2, 3.2, 0.2, pole, 1.6, 0, boards);
-    box(wood, 0.6, 0.14, 0.5, pole, 0.07, 0, boards);
+    box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
+    box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
   }
   // A light bulb on top of that pole, switched on when night falls
   const lantern = new THREE.Group(),
@@ -592,7 +590,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       }),
     ),
     shine = new THREE.PointLight("#FFB45E", 0, 8, 1.4);
-  lantern.position.set(pole, 3.2, 0);
+  lantern.position.y = 3.2;
   boards.add(lantern);
   box(dark, 0.17, 0.16, 0.17, 0, 0.06, 0, lantern);
   add(new THREE.SphereGeometry(0.21, 16, 12), glass, 0, 0.31, 0, lantern).castShadow = false;

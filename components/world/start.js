@@ -1410,6 +1410,13 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         x1 = x + ((px(2.2, 0, z)[0] + W - 10) / 2 - a) / (px(x + 1, 1, z)[0] - a);
       plan.boards = [x1, z];
       plan.post = [x1 - 0.4, plan.post[1]];
+    } else {
+      // on small windows the whole signpost steps aside, so its bulb is not hidden by the Projects sign
+      const [x, z] = plan.boards,
+        over = px(x, 1, z)[0] + Math.max(14, unit * 0.3) + 6 - (px(...signAt("projects"))[0] - board.projects.offsetWidth / 2),
+        step = Math.max(0, over) / unit;
+      plan.boards = [x - step, z];
+      plan.post = [plan.post[0] - step, plan.post[1]];
     }
     const [, foot] = lower(map.boards, plan.boards, $("lines"), top + board[over].offsetHeight + (tall ? 18 : 5), 7.4);
     lower(map.post, plan.post, $("post"), foot - 4, tall ? 0.6 : 8.3);
@@ -1417,6 +1424,12 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
     const short = foot - 2 + $("post").offsetHeight - px(plan.post[0], 1, map.post.position.z + 0.1)[1];
     map.post.scale.y = Math.min(1, Math.max(0.35, 1 - Math.max(0, short) / (unit * Math.cos(PITCH))));
     map.boards.scale.y = Math.max(0.6, (0.75 + $("lines").offsetHeight / (unit * Math.cos(PITCH))) / 3.2);
+    // Seen from above, a pole beside the middle of the map leans outward. This one stands straight, so it
+    // runs down the middle of its boards.
+    const { x: bx, z: bz } = map.boards.position,
+      [topX, topY] = px(bx, 3.2 * map.boards.scale.y, bz),
+      [footX, footY] = px(bx, 0, bz);
+    map.boards.rotation.z = Math.atan(((topX - footX) / (footY - topY)) * Math.cos(PITCH));
     const lamp = Math.max(1, 34 / unit); // the bulb stays round, and big enough to see on a phone
     map.lantern.scale.set(lamp, lamp / map.boards.scale.y, lamp);
     const size = Math.max(1.3, 60 / unit);
@@ -1600,7 +1613,8 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
         const [a, b] = px(map.post.position.x, map.post.scale.y, map.post.position.z + 0.1);
         $("post").style.transform = `translate(${a}px,${b}px) translate(-50%,-100%) rotate(-4deg)`;
         if (boards) {
-          const [c, d] = px(map.boards.position.x, 1, map.boards.position.z + 0.1);
+          const [c] = px(map.boards.position.x, 0, map.boards.position.z),
+            [, d] = px(map.boards.position.x, 1, map.boards.position.z + 0.1);
           $("lines").style.transform = `translate(${c}px,${d}px) translate(-50%,-100%)`;
         }
         if (!$("mailbox").hidden) {
