@@ -265,7 +265,7 @@
     width: min(640px, 100%);
     margin-top: 28px;
   }
-  .story[hidden] {
+  .story[data-open="false"] {
     display: none;
   }
   .story h2 {
@@ -314,7 +314,7 @@
 }
 /* Without JavaScript nothing can be opened, so everything is. */
 @media (scripting: none) {
-  .room-shelf .story[hidden] {
+  .room-shelf .story[data-open="false"] {
     display: block;
     grid-row: auto;
   }

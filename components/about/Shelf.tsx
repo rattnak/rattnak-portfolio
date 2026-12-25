@@ -37,7 +37,7 @@ export default function Shelf({ things, first }: { things: Thing[]; first: strin
             <img src={picture} alt="" width={width} height={height} />
             <span className="room-tag">{name}</span>
           </button>
-          <article id={`story-${id}`} className="room-paper story" hidden={open !== id}>
+          <article id={`story-${id}`} className="room-paper story" data-open={open === id}>
             <button type="button" className="shut" aria-label={`Close ${name}`} onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
