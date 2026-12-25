@@ -167,20 +167,32 @@ export default function AboutPage() {
         <Gallery photos={PHOTOS} />
       </section>
 
-      {/* /contact and the mailbox on the map both lead here. */}
+      {/* /contact, the laptop on the shelf and the mailbox on the map all lead here. */}
       <section id="contact" className="room-contact">
         <Laptop />
-        <div className="room-paper">
-          <h2>Think we&apos;d work well together?</h2>
-          <p>
-            I&apos;m open to software engineering roles, and always happy to talk about a project or an idea. Message me
-            on LinkedIn, or send me an email with the form here.
-          </p>
-          <ContactForm />
-          <RevealEmail />
-          <p className="contact-signoff">
-            Thanks for stopping by. If something here is broken, I&apos;d genuinely like to know.
-          </p>
+        {/* The form is the letter in an open envelope. */}
+        <div className="envelope">
+          <svg className="envelope-flap" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
+            <path className="outside" d="M1 70 188 6Q200 1 212 6L399 70Z" />
+            <path className="lining" d="M34 70 190 15Q200 11 210 15L366 70Z" />
+          </svg>
+          <span className="envelope-seal" aria-hidden="true" />
+          <div className="room-paper">
+            <h2>Think we&apos;d work well together?</h2>
+            <p>
+              I&apos;m open to software engineering roles, and always happy to talk about a project or an idea. Message me
+              on LinkedIn, or send me an email with the form here.
+            </p>
+            <ContactForm />
+            <RevealEmail />
+            <p className="contact-signoff">
+              Thanks for stopping by. If something here is broken, I&apos;d genuinely like to know.
+            </p>
+          </div>
+          <svg className="envelope-pocket" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 0 190 62Q200 66 210 62L399 0V99H1Z" />
+            <path className="fold" d="M1 99 184 57M399 99 216 57" />
+          </svg>
         </div>
       </section>
     </div>

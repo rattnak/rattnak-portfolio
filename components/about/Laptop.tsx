@@ -1,7 +1,6 @@
 // The desk beside the contact form. The laptop on it is open on my GitHub and
 // LinkedIn: the screen is real text and real links, the rest is a drawing.
 import { GITHUB, LINKEDIN } from "@/lib/social";
-import Mailbox from "./Mailbox";
 
 const PAGES = [
   {
@@ -26,7 +25,6 @@ const KEYS = [0, 1, 2, 3].flatMap((row) => {
 export default function Laptop() {
   return (
     <div className="room-desk">
-      <Mailbox hung />
       <div className="laptop">
         <div className="laptop-lid">
           <div className="laptop-screen">
