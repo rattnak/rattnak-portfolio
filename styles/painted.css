@@ -388,7 +388,8 @@ html:has(.work-beam) {
     font-weight: 600;
     white-space: nowrap;
     color: #3f362c;
-    background: repeating-linear-gradient(1deg, #efe4c6 0 7px, #e9ddbc 7px 10px, #f2e8cd 10px 17px);
+    /* the solid color keeps the posts hidden while the hover color fades in */
+    background: repeating-linear-gradient(1deg, #efe4c6 0 7px, #e9ddbc 7px 10px, #f2e8cd 10px 17px) #f2e8cd;
     border: 2.5px solid var(--edge);
     border-radius: 3px 7px 4px 8px / 6px 3px 7px 4px;
     box-shadow: 0 3px 5px -1px var(--shade);
