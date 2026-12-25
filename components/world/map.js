@@ -5,6 +5,39 @@ import { HOURS, rnd, pick, cloudAt } from "./scenery.js";
 
 // Stations and tracks for a wide screen and for a tall one. Lines run side by side where they share stations.
 const G = 0.46;
+// The brown track runs down from Projects and parts at the bottom row with a small curve each way: left to
+// Work experience, right to the house. A third number is how widely the track bends at that point.
+const back = (points) => [...points].reverse(),
+  TO_HOUSE = [
+    [4.5, 8.5, 2.3],
+    [7, 9.5, 3],
+  ],
+  TO_WORK = [
+    [4.5, 8.7, 2.3],
+  ],
+  WORK_TO_HOUSE = [
+    // up to where the tracks part, then down the other one
+    [4.5, 8.7, 2.3],
+    [4.49, 6.2, 0.1],
+    [4.5, 8.5, 2.3],
+    [7, 9.5, 3],
+  ],
+  // the same three, turned for the tall map
+  TALL_TO_HOUSE = [
+    [1.5, -6.7, 2.3],
+    [2, -10, 5],
+  ],
+  TALL_TO_WORK = [
+    [1.3, -6.7, 2.3],
+  ],
+  TALL_WORK_TO_HOUSE = [
+    [1.3, -6.7, 2.3],
+    [-1.2, -6.69, 0.1],
+    [1.5, -6.7, 2.3],
+    [2, -10, 5],
+  ];
+// The tall map is the wide one seen from its west side: north is on the left, so the open source booth is
+// at the top left and the house at the top right.
 export const PLANS = {
   wide: {
     size: [27.5, 14.6],
@@ -14,22 +47,23 @@ export const PLANS = {
       competitions: [-2.6, -1.4],
       projects: [4.4, -1.4],
       opensource: [10.5, -3.6],
-      home: [-9.2, 8.7],
-      education: [-3.7, 8.7],
-      internships: [1.7, 8.7],
+      home: [9.1, 9.4],
+      education: [-9.6, 8.7],
+      internships: [-2.6, 8.7],
     },
-    post: [7.6, 8.6],
+    // around the split: the book sign, the boards that filter, and the mailbox by the house
+    post: [1.15, 8.1],
+    boards: [2.3, 6.2],
+    mail: [5.75, 7.3],
     start: [[0.9, -1.4], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
       "projects-opensource": [[7.2, -1.4]],
-      "home-education": [],
-      "education-internships": [],
-      "internships-projects": [
-        [2.9, 8.7],
-        [4.4, 7],
-      ],
+      "projects-home": TO_HOUSE,
+      "projects-internships": TO_WORK,
+      "internships-home": WORK_TO_HOUSE,
+      "internships-education": [],
     },
     lines: {
       develop: [
@@ -45,73 +79,62 @@ export const PLANS = {
         [-9.6, -1.4 + G],
         [4.4, -1.4 + G],
       ],
-      story: [
-        [-9.2, 8.7],
-        [2.9, 8.7],
-        [4.4, 7],
-        [4.4, -1.4 + G],
-      ],
+      story: [[-9.6, 8.7], ...back(TO_WORK), [4.4, -1.4 + G]],
+      house: [[9.1, 9.4], ...back(TO_HOUSE), [4.4, -1.4 + G]],
     },
   },
   tall: {
     size: [13.4, 31],
-    look: [0, 1.6],
+    look: [0, -3],
     at: {
-      programs: [-5.5, -13.9],
-      competitions: [-5.5, -5.5],
-      projects: [-5.5, 2],
-      opensource: [1.3, -4.4],
-      home: [1.3, 17],
-      education: [1.3, 9.4],
-      internships: [-5.5, 9.4],
+      programs: [-6.2, 11.3],
+      competitions: [-6.2, 3.7],
+      projects: [-6.2, -6.7],
+      opensource: [-6.2, -17],
+      home: [1.3, -17],
+      education: [1.3, 11.3],
+      internships: [1.3, 3.7],
     },
-    post: [3.7, -12],
-    start: [
-      [1.3, 2.4],
-      {
-        projects: [
-          [1.3, 5],
-          [-5.5 + G, 5],
-        ],
-        opensource: [],
-      },
-    ],
+    post: [3.6, -2.8],
+    boards: [4.3, -5.6],
+    mail: [0.2, -9.3],
+    start: [[-6.2, -1.9], { projects: [], competitions: [] }],
     roads: {
       "programs-competitions": [],
       "competitions-projects": [],
-      "projects-opensource": [
-        [-5.5 + G, 5],
-        [1.3, 5],
-      ],
-      "home-education": [],
-      "education-internships": [],
-      "internships-projects": [],
+      "projects-opensource": [],
+      "projects-home": TALL_TO_HOUSE,
+      "projects-internships": TALL_TO_WORK,
+      "internships-home": TALL_WORK_TO_HOUSE,
+      "internships-education": [],
     },
     lines: {
       develop: [
-        [-5.5 + G, -13.9],
-        [-5.5 + G, 5],
-        [1.3, 5],
-        [1.3, -4.4],
+        [-6.2 - G, 11.3],
+        [-6.2 - G, -8.4],
+        [-6.2, -11],
+        [-6.2, -17],
       ],
       design: [
-        [-5.5, -13.9],
-        [-5.5, 2],
+        [-6.2, 11.3],
+        [-6.2, -6.7],
       ],
       leadership: [
-        [-5.5 - G, -13.9],
-        [-5.5 - G, 2],
+        [-6.2 + G, 11.3],
+        [-6.2 + G, -6.7],
       ],
-      story: [
-        [1.3, 17],
-        [1.3, 9.4],
-        [-5.5, 9.4],
-        [-5.5, 2],
-      ],
+      story: [[1.3, 11.3], ...back(TALL_TO_WORK), [-6.2 + G, -6.7]],
+      house: [[1.3, -17], ...back(TALL_TO_HOUSE), [-6.2 + G, -6.7]],
     },
   },
 };
+// On the tall map each booth stands to the right of its stop. The left tracks are three wide and lean in
+// toward the booths near the bottom, so theirs stand further off.
+export const aside = (x) => (x < 0 ? 3.45 : 2.75);
+// How far behind its stop a booth stands. The house has a stair in front, so it stands further back.
+export const setBack = (id, tall) => (tall ? 0.35 : id === "home" ? 2.3 : 2.05);
 export const LINE_COLORS = { develop: "#2F6F86", design: "#D9982F", leadership: "#B5483F", story: "#6E5A48" };
+const trackColor = (k) => LINE_COLORS[k] ?? LINE_COLORS.story; // the branches of the brown track share its color
 
 function smooth(points, r = 1.3) {
   // round the corners
@@ -120,7 +143,7 @@ function smooth(points, r = 1.3) {
   for (let i = 1; i < P.length - 1; i++) {
     const a = P[i].clone().sub(P[i - 1]),
       b = P[i + 1].clone().sub(P[i]),
-      q = Math.min(r, a.length() / 2, b.length() / 2),
+      q = Math.min(points[i][2] ?? r, a.length() / 2, b.length() / 2),
       s = P[i].clone().sub(a.setLength(q)),
       e = P[i].clone().add(b.setLength(q));
     for (let k = 0; k <= 8; k++) {
@@ -159,22 +182,25 @@ function ribbon(points, width, y) {
   g.computeVertexNormals();
   return g;
 }
-// The way from one station to another. The tracks form a tree, so there is only ever one.
+// The way from one station to another with the fewest stops between.
 export function route(plan, from, to) {
   const next = {};
   for (const [k, via] of Object.entries(plan.roads)) {
     const [a, b] = k.split("-");
     (next[a] ??= []).push([b, via]);
-    (next[b] ??= []).push([a, [...via].reverse()]);
+    (next[b] ??= []).push([a, back(via)]);
   }
-  const walk = (at, prev) => {
-    if (at === to) return [];
-    for (const [n, via] of next[at] ?? [])
-      if (n !== prev) {
-        const rest = walk(n, at);
-        if (rest) return [...via, plan.at[n], ...rest];
-      }
-    return null;
+  const walk = (start) => {
+    const seen = new Set([start]),
+      queue = [[start, []]];
+    for (const [at, path] of queue) {
+      if (at === to) return path;
+      for (const [n, via] of next[at] ?? [])
+        if (!seen.has(n)) {
+          seen.add(n);
+          queue.push([n, [...path, ...via, plan.at[n]]]);
+        }
+    }
   };
   if (from) return smooth([plan.at[from], ...walk(from)], 1.1);
   const ways = Object.entries(plan.start[1]).map(([id, via]) =>
@@ -263,19 +289,20 @@ function paintLand(plan, w, h, W, H) {
             [-6, 1.7],
             [-1, 2.5],
             [3, 1.4],
-            [8, 2.3],
-            [11, 5.4],
-            [W / 2 + 2, 7.4],
+            [9.8, 2],
+            [13.4, 5.4],
+            [W / 2 + 2, 7.6],
           ]
         : [
-            [-W / 2 - 2, -14.5],
-            [-2, -13.4],
-            [0.3, -9],
-            [-0.2, -4],
-            [-0.1, 1],
-            [2.2, 4.6],
-            [8, 5.4],
-            [W / 2 + 2, 4],
+            [-0.4, H / 2 + 2],
+            [-0.7, 14],
+            [0.1, 8],
+            [-0.5, 2],
+            [-0.6, -3],
+            [-1, -9.5],
+            [1.5, -14],
+            [7, -14.6],
+            [W / 2 + 2, -17],
           ];
     const pts = new THREE.CatmullRomCurve3(river.map(([x, z]) => new THREE.Vector3(X(x), Y(z), 0))).getPoints(
         80,
@@ -368,13 +395,13 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   let i = 0;
   for (const [k, pts] of Object.entries(curves)) {
     const edge = add(
-        ribbon(pts, 0.5, 0.05 + i * 0.004),
+        ribbon(pts, 0.5, 0.03 + i * 0.002),
         new THREE.MeshBasicMaterial({ color: "#F6EDD4", side: THREE.DoubleSide }),
       ),
-      m = new THREE.MeshBasicMaterial({ color: LINE_COLORS[k], side: THREE.DoubleSide }),
+      m = new THREE.MeshBasicMaterial({ color: trackColor(k), side: THREE.DoubleSide }),
       band = add(ribbon(pts, 0.34, 0.08 + i * 0.004), m);
     edge.castShadow = band.castShadow = false;
-    lines[k] = { m, edge: edge.material, base: new THREE.Color(LINE_COLORS[k]) };
+    lines[k] = { m, edge: edge.material, base: new THREE.Color(trackColor(k)) };
     i++;
   }
   // Little stations, each with its own roof
@@ -411,13 +438,11 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       1,
     );
     for (const k of [-1, 1]) box(tile, 2.35, 0.12, 2.2, k * 0.83, 2.78, -0.15, hut).rotation.z = -k * 0.62;
-    for (let i = 0; i < 4; i++) box(wood, 0.6, 0.07, 0.24, -0.55, 0.7 - i * 0.2, 1.12 + i * 0.2, hut);
+    for (let i = 0; i < 4; i++) box(wood, 0.6, 0.07, 0.24, -0.55, 0.7 - i * 0.2, 1.1 + i * 0.13, hut);
     for (const px of [-1.35, 1.3]) {
       add(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), pot, px, 1.04, 0.8, hut);
       add(new THREE.IcosahedronGeometry(0.24, 1), leaf, px, 1.32, 0.8, hut);
     }
-    box(dark, 0.08, 0.8, 0.08, 1.9, 0.4, 1.35, hut);
-    box(wash("#B5483F", "#90362F"), 0.42, 0.3, 0.3, 1.9, 0.9, 1.35, hut);
     const lamp = new THREE.PointLight("#FFB45E", 0, 6.5, 1.5);
     lamp.position.set(0.55, 1.7, 1.2);
     hut.add(lamp);
@@ -425,7 +450,7 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
   }
   for (const [id, [x, z]] of Object.entries(plan.at)) {
     const hut = new THREE.Group();
-    hut.position.set(x + (tall ? 2.75 : 0), 0, z - (tall ? 0.35 : 2.05));
+    hut.position.set(x + (tall ? aside(x) : 0), 0, z - setBack(id, tall));
     if (tall) hut.scale.setScalar(0.92);
     scene.add(hut);
     huts[id] = { group: hut, base: hut.scale.x, on: 0 };
@@ -532,11 +557,57 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       s.visible = h.on > 0.05;
     });
   }
+  const post = new THREE.Group(),
+    boards = new THREE.Group(),
+    mail = new THREE.Group();
+  scene.add(post, boards, mail);
   {
     // The signpost; its words are real text laid over the board
-    const [x, z] = plan.post;
-    box(dark, 0.16, 1.5, 0.16, x, 0.75, z);
-    box(wood, 0.5, 0.12, 0.4, x, 0.06, z);
+    box(dark, 0.14, 1.9, 0.14, 0, 0.95, 0, post);
+    post.position.set(plan.post[0], 0, plan.post[1]);
+    post.rotation.z = 0.07; // an old sign that has started to lean
+  }
+  // The pole for the three boards, and the post of the mailbox
+  if (plan.boards) {
+    boards.position.set(plan.boards[0], 0, plan.boards[1]);
+    box(dark, 0.2, 3.2, 0.2, 0, 1.6, 0, boards);
+    box(wood, 0.6, 0.14, 0.5, 0, 0.07, 0, boards);
+  }
+  // A light bulb on top of that pole, switched on in the evening
+  const lantern = new THREE.Group(),
+    glass = new THREE.MeshBasicMaterial({ color: "#EFE8D2" }),
+    halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: canvasTexture(128, 128, (g) => {
+          const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+          r.addColorStop(0, "rgb(255 226 150 / 1)");
+          r.addColorStop(0.35, "rgb(255 205 115 / 0.5)");
+          r.addColorStop(1, "rgb(255 180 80 / 0)");
+          g.fillStyle = r;
+          g.fillRect(0, 0, 128, 128);
+        }),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    ),
+    shine = new THREE.PointLight("#FFC67A", 0, 11, 1.2);
+  lantern.position.y = 3.2;
+  boards.add(lantern);
+  box(dark, 0.17, 0.16, 0.17, 0, 0.06, 0, lantern);
+  add(new THREE.SphereGeometry(0.21, 16, 12), glass, 0, 0.31, 0, lantern).castShadow = false;
+  halo.position.set(0, 0.31, 0.3);
+  halo.scale.setScalar(6.4);
+  shine.position.set(0, 0.3, 1.1);
+  lantern.add(halo, shine);
+  const lantern0 = new THREE.Color("#EFE8D2"),
+    lantern1 = new THREE.Color("#FFE3A0").multiplyScalar(2.1);
+  {
+    const [x, z] = plan.mail;
+    mail.position.set(x, 0, z);
+    mail.rotation.x = -0.35; // leaning back like the trees, so its front shows from above
+    box(dark, 0.16, 1.05, 0.16, 0, 0.52, 0, mail);
+    box(wood, 0.5, 0.1, 0.4, 0, 0.05, 0, mail);
   }
   // Trees, kept clear of the stations, the lines and the river
   const cut = (map, x, z, w, h) => {
@@ -562,11 +633,15 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
       ...plan.riverPoints.map(([x, z]) => [x, z, 1.35]),
       [plan.post[0], plan.post[1] - 0.6, 2.6],
       [plan.post[0], plan.post[1] + 1.6, 2.2],
+      ...[plan.boards, plan.mail].filter(Boolean).flatMap(([x, z]) => [
+        [x, z - 1.2, 2.4],
+        [x, z + 1.4, 2.2],
+      ]),
       ...Object.values(plan.at).flatMap(([x, z]) =>
         tall
           ? [
-              [x + 2.7, z - 0.4, 2.6],
-              [x + 2.7, z + 1.8, 2.3],
+              [x + aside(x), z - 0.4, 2.6],
+              [x + aside(x), z + 1.8, 2.3],
             ]
           : [
               [x, z - 2, 2.7],
@@ -620,6 +695,10 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
     lines,
     bank,
     clouds,
+    post,
+    boards,
+    lantern,
+    mail,
     choose(id, now) {
       chosen = id;
       if (!now) return;
@@ -638,6 +717,11 @@ export function buildMap({ palmMaps, leafMaps, small }, plan) {
         m.material.color.setRGB(1 - 0.62 * l.night, 1 - 0.58 * l.night, 1 - 0.42 * l.night),
       );
       night = l.glow;
+      const lit = Math.min(1, l.glow / 10); // with the other lamps, from the evening on
+      glass.color.lerpColors(lantern0, lantern1, lit);
+      halo.material.opacity = lit;
+      halo.visible = lit > 0.01;
+      shine.intensity = lit * 30;
       chalk.color.set("#FFFDF4").multiplyScalar(1 + l.night * 0.9); // still white after dark
       glowing();
     },

@@ -27,6 +27,8 @@ export type Book = {
   where?: string;
   text: string;
   url?: string;
+  /** Ways straight to the thing itself: the code, the live site, a pitch deck. */
+  links?: { label: string; url: string }[];
   images: Picture[];
   lines: LineId[];
 };
@@ -501,6 +503,7 @@ function fromWork(item: WorkItem, known?: Book): Book {
     where: known?.where ?? item.outcome ?? undefined,
     text: item.pitch || known?.text || "",
     url: item.href ?? known?.url,
+    links: item.links,
     images: item.pictures,
     lines: LINE_IDS.filter((l) => item.categories.includes(l)),
   };

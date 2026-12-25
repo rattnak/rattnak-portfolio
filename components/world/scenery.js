@@ -533,23 +533,27 @@ export function buildScenery({ small }) {
       ).castShadow = false;
     }
 
-  // Track
+  // Track. On an upright phone it runs through the field in front, where the norry has room.
+  const track = new THREE.Group();
+  scene.add(track);
   const gravel = add(
     new THREE.PlaneGeometry(90, 3.7),
     wash("#A59A82", "#857E6C", { scale: 2.6 }),
     0,
-    GROUND + 0.035,
+    0.035,
     0,
+    track,
   );
   gravel.rotation.x = -Math.PI / 2;
   gravel.castShadow = false;
   const old = wash("#7A5E49", "#5F4A3D", { scale: 1.4, grain: [0.6, 3, 4] }),
     iron = wash("#77675C", "#96705A", { scale: 1.8, grain: [0.5, 1, 1] });
   for (let x = -20; x < 24; x += 0.86) {
-    const t = cube(old, 0.3, 0.12, 2.7, x, GROUND + 0.07, 0);
+    const t = cube(old, 0.3, 0.12, 2.7, x, 0.07, 0, track);
     t.rotation.y = rnd() * 0.06 - 0.03;
   }
-  for (const z of [-0.95, 0.95]) cube(iron, 90, 0.1, 0.09, 0, GROUND + 0.17, z);
+  for (const z of [-0.95, 0.95]) cube(iron, 90, 0.1, 0.09, 0, 0.17, z, track);
+  track.position.y = GROUND;
 
   // The station
   const station = (into = new THREE.Group());
@@ -586,8 +590,63 @@ export function buildScenery({ small }) {
   // Shelf
   cube(panel, 7.3, 4.62, 0.1, 4.7, 1.96, -4.5);
   for (const x of [1.0, 8.4]) cube(plank, 0.18, 4.7, 1.15, x, 2, -4.05);
-  for (const y of [-0.1, 1.98, 4.3]) cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02);
+  const stock = []; // what stands on the bottom shelf, one group for each booth
+  const shelves = [-0.1, 1.98, 4.3].map((y) => cube(plank, 7.5, 0.16, 1.2, 4.7, y, -4.02));
   into = scene;
+  // The way back to the map: a wooden arrow on a pole, behind the rails and everything that waits there.
+  const planks = canvasTexture(1024, 256, (g, w, h) => {
+      const tones = ["#E9B26C", "#CC8F4B", "#DEA45E"],
+        rand = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+      tones.forEach((tone, i) => {
+        const y0 = (i * h) / 3,
+          ph = h / 3,
+          kx = [0.77, 0.3, 0.9][i] * w, // a knot, which the grain bends around
+          ky = y0 + ph * [0.45, 0.6, 0.5][i];
+        g.fillStyle = tone;
+        g.fillRect(0, y0, w, ph);
+        for (let j = 0; j < 11; j++) {
+          const gy = y0 + ((j + rand(j + i * 31)) / 11) * ph,
+            push = (gy < ky ? -1 : 1) * 11 * Math.max(0, 1 - Math.abs(gy - ky) / 30);
+          g.strokeStyle = j % 4 === 1 ? "rgb(255 226 170 / 0.5)" : `rgb(92 52 20 / ${0.35 + 0.45 * rand(j * 3 + i)})`;
+          g.lineWidth = 2 + 4 * rand(j * 7 + i);
+          g.beginPath();
+          for (let x = 0; x <= w; x += 16) {
+            const y = gy + Math.sin(x / 95 + j * 0.5 + i * 2) * 2.5 + push * Math.exp(-(((x - kx) / 48) ** 2));
+            x ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+        g.fillStyle = "#6B3F1C";
+        g.beginPath();
+        g.ellipse(kx, ky, 15, 8, 0.1, 0, 7);
+        g.fill();
+        // the gap between two planks, with light on the edge below it
+        g.fillStyle = "#4E2F17";
+        if (i) g.fillRect(0, y0 - 6, w, 11);
+        g.fillStyle = "rgb(255 232 184 / 0.55)";
+        g.fillRect(0, y0 + 5, w, 5);
+        // the nails into the pole
+        g.fillStyle = "#3D2A1C";
+        for (const x of i === 1 ? [] : [0.5, 0.55]) {
+          g.beginPath();
+          g.arc(x * w, y0 + ph * 0.24, 5, 0, 7);
+          g.fill();
+        }
+      });
+    }),
+    back = new THREE.Group(),
+    arrow = new THREE.Shape(
+      // three planks, none sawn to quite the same length
+      [[-1.25, 0], [-0.95, 0.31], [1.12, 0.3], [1.13, 0.1], [1.18, 0.1], [1.17, -0.1], [1.1, -0.1], [1.12, -0.31], [-0.95, -0.31]].map((q) => new THREE.Vector2(...q)),
+    ),
+    aged = new THREE.MeshLambertMaterial({ map: planks }),
+    backBoard = add(new THREE.ExtrudeGeometry(arrow, { depth: 0.09, bevelEnabled: false }), aged, 0, 0, 0, back);
+  // the drawing covers the board once, from its point to its tail
+  planks.repeat.set(1 / 2.43, 1 / 0.62);
+  planks.offset.set(1.25 / 2.43, 0.5);
+  scene.add(back);
+  add(new THREE.ExtrudeGeometry(arrow, { depth: 0.05, bevelEnabled: false }), wash("#5E4A38", "#4E3D2F"), 0, 0, -0.03, backBoard).scale.set(1.045, 1.17, 1);
+  cube(wash("#8A6F50", "#6F573F", { scale: 1.6 }), 0.17, 7, 0.17, 0.05, -3.4, -0.14, back);
   // Lived-in things: a water jar, a lamp, a stool, flowers in tins
   // What waits beside the platform, and what hangs from the roof, is different at every station
   const beside = new THREE.Group(),
@@ -1045,7 +1104,15 @@ export function buildScenery({ small }) {
             p,
           ).rotation.y = ((i % 3) - 1) * 0.07;
         });
-    let p = sets.competitions.roof;
+    // everything on the bottom shelf of a booth, so it can move and shrink with the shelf
+    const goods = (id) => {
+      const g = new THREE.Group();
+      g.userData.base = [Y, Z];
+      sets[id].roof.add(g);
+      stock.push(g);
+      return g;
+    };
+    let p = goods("competitions");
     [
       ["#E8B64C", "#C48A2E", 1.3, 4.7],
       ["#C9CBC6", "#9DA3A3", 1.15, 3.3],
@@ -1062,7 +1129,7 @@ export function buildScenery({ small }) {
       cone(wash("#E8B64C", "#C48A2E", { scale: 3 }), 0.24, 0.24, 0.06, x, 1.05, Z + 0.12, p, 26).rotation.x =
         Math.PI / 2;
     }
-    p = sets.programs.roof;
+    p = goods("programs");
     globe(3, 0.98, p);
     const card = (x, c1, c2, c3, t) => {
       const g = new THREE.Group();
@@ -1083,7 +1150,7 @@ export function buildScenery({ small }) {
     };
     card(4.9, "#E9B87E", "#C98B57", "#FFF3D0", 0.03);
     card(6.5, "#8FBAC8", "#6F9150", "#FFF3D0", -0.04);
-    p = sets.education.roof;
+    p = goods("education");
     pile(2.4, ["#5C7A90", "#D3A65E", "#B25B4A", "#6F8F80"], p);
     globe(4.7, 1.25, p);
     pile(7, ["#8B7190", "#C28A66", "#4C6B71"], p);
@@ -1094,7 +1161,7 @@ export function buildScenery({ small }) {
       [0.1, "#F1E6CC"],
     ])
       cone(wash(c, c), 0.025, 0.025, 0.5, 5.9 + q, Y + 0.5, Z, p).rotation.z = -q * 2;
-    p = sets.internships.roof;
+    p = goods("internships");
     cube(iron, 1.5, 0.06, 0.9, 4.7, Y + 0.03, Z + 0.1, p);
     const lid = cube(iron, 1.5, 1, 0.05, 4.7, Y + 0.55, Z - 0.3, p);
     lid.rotation.x = -0.16;
@@ -1127,12 +1194,12 @@ export function buildScenery({ small }) {
       cone(clay, 0.24, 0.18, 0.36, x, Y + 0.18, Z, p);
       p.add(cutout(leafMaps[0], x, Y + 0.26, Z + 0.05, 1, 0.95, 0.3));
     };
-    p = sets.projects.roof;
+    p = goods("projects");
     pile(2.3, ["#6F8F80", "#D3A65E", "#5C7A90"], p);
     globe(4.4, 0.95, p);
     plant(6, p);
     pile(7.4, ["#B25B4A", "#D9C08D"], p, 1.05);
-    p = sets.opensource.roof;
+    p = goods("opensource");
     plant(2, p);
     pile(3.7, ["#4C6B71", "#C28A66", "#748B5C", "#D9C08D"], p);
     cone(wash("#6F8F80", "#54746A"), 0.2, 0.17, 0.38, 5.5, Y + 0.19, Z + 0.1, p);
@@ -1229,6 +1296,7 @@ export function buildScenery({ small }) {
   into = scene;
   // Grass, in the field and along the track
   const away = { value: 0 },
+    bare = { value: new THREE.Vector2(0, 1.85) }, // no grass on the track: where it is, and half its width
     blades = new THREE.InstancedBufferGeometry(),
     n = small ? 9000 : 20000,
     at = new Float32Array(n * 4),
@@ -1268,10 +1336,10 @@ export function buildScenery({ small }) {
     blades,
     new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
-      uniforms: { t: time, away },
-      vertexShader: `attribute vec4 at; attribute float tone; uniform float t, away; varying float h, k, far, sh;
-    void main(){ h = position.y; k = tone; float gust = sin(t*.9 - at.x*.28 + at.y*.2); float w = gust*.15 + sin(t*2.1 + at.w)*.05 + sin(at.w)*.12; vec3 p = vec3(at.x + position.x*.034*(1. + max(0., -at.y)*.03) + w*h*h, ${GROUND.toFixed(2)} + h*at.z, at.y);
-      sh = smoothstep(-.25, .35, sin(at.x*.33 - t*.10 + sin(at.y*.3))) ; vec4 v = viewMatrix*vec4(p, 1.); far = -v.z - away; k += gust*.12*h; gl_Position = projectionMatrix*v; }`,
+      uniforms: { t: time, away, bare },
+      vertexShader: `attribute vec4 at; attribute float tone; uniform float t, away; uniform vec2 bare; varying float h, k, far, sh;
+    void main(){ h = position.y; k = tone; float gust = sin(t*.9 - at.x*.28 + at.y*.2); float w = gust*.15 + sin(t*2.1 + at.w)*.05 + sin(at.w)*.12; vec3 p = vec3(at.x + position.x*.034*(1. + max(0., -at.y)*.03) + w*h*h, ${GROUND.toFixed(2)} + h*at.z*step(bare.y, abs(at.y - bare.x)), at.y);
+      sh = smoothstep(-.25, .35, sin(at.x*.33 - t*.10 + sin(at.y*.3))) ; vec4 v = modelViewMatrix*vec4(p, 1.); far = -v.z - away; k += gust*.12*h; gl_Position = projectionMatrix*v; }`,
       fragmentShader: `varying float h, k, far, sh;
     void main(){ vec3 lo = vec3(.10,.17,.075), mid = mix(vec3(.22,.33,.11), vec3(.33,.40,.13), k), hi = mix(vec3(.42,.49,.17), vec3(.74,.64,.27), k*k); vec3 c = h < .5 ? mix(lo, mid, h*2.) : mix(mid, hi, h*2. - 1.); c *= mix(vec3(.66,.72,.84), vec3(1.06,1.02,.95), sh); c = mix(c, vec3(.64,.72,.60), smoothstep(26., 80., far)*.85); gl_FragColor = vec4(c, 1.);
       #include <colorspace_fragment>
@@ -1306,6 +1374,39 @@ export function buildScenery({ small }) {
     petal.setColorAt(i, new THREE.Color(g % 3 === 0 ? "#F3EBD6" : g % 3 === 1 ? "#E3B25A" : "#D98E8A"));
   }
   scene.add(petal);
+  // A clump of the same grass with a few flowers, to stand in front of the foot of a post
+  const clump = () => {
+    const g = new THREE.Group(),
+      leaves = blades.clone(),
+      count = 130,
+      spots = new Float32Array(count * 4),
+      tones = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const x = (rnd() + rnd() - 1) * 0.75;
+      spots.set([x, 0.12 + rnd() * 0.4, (0.62 - Math.abs(x) * 0.4) * (0.65 + rnd() * 0.45), rnd() * 6.28], i * 4);
+      tones[i] = rnd();
+    }
+    leaves.setAttribute("at", new THREE.InstancedBufferAttribute(spots, 4));
+    leaves.setAttribute("tone", new THREE.InstancedBufferAttribute(tones, 1));
+    leaves.instanceCount = count;
+    const look = grass.material.clone();
+    look.uniforms = { t: time, away, bare: { value: new THREE.Vector2(0, -1) } };
+    const tuft = new THREE.Mesh(leaves, look);
+    tuft.frustumCulled = false;
+    g.add(tuft);
+    const heads = new THREE.InstancedMesh(petal.geometry, petal.material, 16);
+    for (let i = 0; i < 16; i++) {
+      const x = (i / 15 - 0.5) * 1.1 + (rnd() - 0.5) * 0.12;
+      o.position.set(x, GROUND + 0.2 + rnd() * 0.34 * (1 - Math.abs(x)), 0.54 + rnd() * 0.06);
+      o.scale.setScalar(0.6 + rnd() * 0.5);
+      o.updateMatrix();
+      heads.setMatrixAt(i, o.matrix);
+      heads.setColorAt(i, new THREE.Color(i % 3 ? "#D98E8A" : "#F3EBD6"));
+    }
+    heads.frustumCulled = false;
+    g.add(heads);
+    return g;
+  };
 
   // The norry, parked
   const bamboo = wash("#F0D395", "#D9B470", { scale: 1.8, grain: [2, 2, 0.4] }),
@@ -1342,6 +1443,26 @@ export function buildScenery({ small }) {
   return {
     scene,
     cart,
+    back,
+    backBoard,
+    GROUND,
+    clump,
+    // raise the shelf the books stand on, lower the bottom one, and shrink what stands there to fit under the filters
+    part(up, down, size) {
+      shelves[0].position.y = -0.1 - down;
+      shelves[1].position.y = 1.98 + up;
+      for (const g of stock) {
+        const [y, z] = g.userData.base;
+        g.scale.setScalar(size);
+        g.position.set(4.7 * (1 - size), y * (1 - size) - down, z * (1 - size));
+      }
+    },
+    // move the track toward the viewer, at the size of the norry on it
+    lay(z, size) {
+      track.position.z = z;
+      track.scale.setScalar(size);
+      bare.value.set(z, 1.85 * size);
+    },
     palmMaps,
     leafMaps,
     visit(id) {
