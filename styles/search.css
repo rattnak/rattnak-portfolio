@@ -166,13 +166,50 @@
       linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
   }
 }
-/* in the footer, beside the links to her other pages */
-.work-tools-foot {
+/* in the footer they are as quiet as the links to her other pages beside them */
+.work-tools-foot.work-tools-foot {
+  gap: 2px;
   margin-left: auto;
+  margin-right: -1.5rem;
+  .search-sign,
+  .btn-icon {
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: none;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .search-sign {
+    padding: 0 10px;
+    font-weight: 400;
+    font-size: 16px;
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      stroke-width: 2.2;
+    }
+  }
+  .btn-icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .search-sign:hover,
+  .btn-icon:hover {
+    filter: none;
+    color: var(--accent-primary);
+    background: var(--background-secondary);
+  }
 }
-@media (max-width: 640px) {
-  .work-tools-foot {
-    margin-left: 0;
+/* too narrow for one line: her name first, then everything else in one row */
+@media (max-width: 900px) {
+  .footer-signature:has(.work-tools-foot) .footer-signature-main {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .work-tools-foot.work-tools-foot {
+    margin-left: -10px;
+    margin-right: 0;
   }
 }
 @media (min-width: 761px) {
