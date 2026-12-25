@@ -1,5 +1,5 @@
 // The top of the pages that belong to the painted world: her name and the menu
-// sit where they do on the map, on a sky with a bank of clouds under them. The
+// sit where they do on the map, on a clear sky. The
 // sky scrolls away; the name and the menu stay, on a slim strip of it.
 "use client";
 import Link from "next/link";
