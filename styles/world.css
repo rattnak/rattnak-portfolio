@@ -997,7 +997,7 @@
       background: #ffe7a3;
     }
     button[aria-pressed="true"] {
-      filter: brightness(max(1, var(--shade, 1))) drop-shadow(0 0 5px rgb(255 226 130 / 0.9));
+      filter: brightness(max(1, var(--shade, 1)));
     }
     &:has([aria-pressed="true"]) button[aria-pressed="false"] {
       filter: brightness(var(--shade, 1)) saturate(0.3);
@@ -1066,12 +1066,15 @@
     gap: 10px;
     [data-line="develop"] {
       --edge: #4b7488;
+      --bright: #35a7dc;
     }
     [data-line="design"] {
       --edge: #bd9148;
+      --bright: #f7b322;
     }
     [data-line="leadership"] {
       --edge: #a35546;
+      --bright: #ea5a42;
     }
     button:not(.clear) {
       padding: 0 13px;
@@ -1093,13 +1096,11 @@
     button[aria-pressed="false"]:hover::before {
       background: #f5ebd0;
     }
-    /* the chosen one keeps its bright paper, day and night, and its border lights up */
+    /* the chosen one keeps its bright paper, day and night, and its border turns a brighter shade of its color */
     button[aria-pressed="true"]::before {
+      inset: 5px -1px;
       background: #fff8e2;
-      border-color: #ffe08a;
-      box-shadow:
-        0 0 0 2.5px var(--edge),
-        0 0 16px 7px rgb(255 226 130 / 0.85);
+      border: 3.5px solid var(--bright);
     }
     button[aria-pressed="true"] {
       color: #2f271d;
