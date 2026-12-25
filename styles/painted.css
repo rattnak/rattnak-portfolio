@@ -28,7 +28,6 @@
   --design: #9a6d20;
   --leadership: #a35546;
   --shade: rgb(58 36 20 / 0.32);
-  --wood-light: 1;
 
   --background: var(--paper);
   --background-secondary: #efe4c8;
@@ -85,7 +84,6 @@
   --design: #ecc173;
   --leadership: #f0ab9c;
   --shade: rgb(8 10 28 / 0.55);
-  --wood-light: 0.62;
 
   --background-secondary: #2d3659;
   --background-tertiary: #3d4871;
@@ -247,26 +245,32 @@ html:has(.work-beam) {
   width: 176px;
   height: 52px;
   flex: none;
-  color: #35200f;
+  color: #281808;
+  text-shadow: 0 1px 0 rgb(255 236 200 / 0.28);
   text-decoration: none;
   svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    filter: brightness(var(--wood-light)) drop-shadow(0 3px 3px var(--shade));
+    filter: drop-shadow(0 2px 2px rgb(50 35 25 / 0.45));
+  }
+  svg path {
+    vector-effect: non-scaling-stroke;
   }
   .edge {
-    fill: #5e3d20;
-    stroke: #5e3d20;
-    stroke-width: 3;
+    fill: none;
+    stroke: #6d5138;
+    stroke-width: 1.5;
     stroke-linejoin: round;
   }
   .grain path {
     fill: none;
-    stroke: #6b3f1c;
-    stroke-opacity: 0.38;
-    stroke-width: 1.4;
+    stroke: rgb(74 48 26 / 0.22);
+    stroke-width: 1;
+  }
+  .grain .seam {
+    stroke: rgb(60 38 20 / 0.35);
   }
   span {
     position: relative;
@@ -283,9 +287,6 @@ html:has(.work-beam) {
   &:focus-visible {
     animation: painted-sway 1.2s ease-in-out infinite;
   }
-}
-.dark .back-sign {
-  color: #fff3da;
 }
 @keyframes painted-sway {
   0%,
