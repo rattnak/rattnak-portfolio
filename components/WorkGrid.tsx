@@ -1,7 +1,7 @@
 // components/WorkGrid.tsx
 // The one list on the site: projects, curated open source, and
-// achievements merged into a featured-first card grid, with the
-// GitHub activity strip as its instrument footer.
+// achievements merged into featured-first shelves of cards, with recent
+// GitHub activity on a sheet of paper below them.
 import { getWorkItems } from "@/lib/database";
 import { getRecentActivity } from "@/lib/github";
 import WorkGridClient from "./WorkGridClient";
@@ -22,29 +22,24 @@ export default async function WorkGrid() {
   if (items.length === 0) return null;
 
   return (
-    // No top padding: the hero above fills exactly one viewport, so this
-    // section's ledger-rule line sits right at the fold, visible at the
-    // bottom edge of the first screen as a cue that there's more below.
-    <section id="work" className="section" style={{ paddingTop: 0 }}>
-      <div className="container">
-        <WorkGridClient items={items} />
+    <section id="work" className="painted-in">
+      <WorkGridClient items={items} />
 
-        {activity.length > 0 && (
-          <div className="oss-activity-strip">
-            <p className="instrument-label oss-activity-title">recent activity</p>
-            <ul className="instrument oss-activity-list">
-              {activity.map((item, i) => (
-                <li key={i}>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="link-text">
-                    {item.kind === "pr" ? "PR" : "push"} &middot; {item.repo} &middot; {item.title}
-                  </a>
-                  <span className="oss-activity-date">{relativeTime(item.date)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {activity.length > 0 && (
+        <div className="work-recent">
+          <h2>Recent activity on GitHub</h2>
+          <ul>
+            {activity.map((item, i) => (
+              <li key={i}>
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  {item.kind === "pr" ? "Pull request" : "Push"}, {item.repo}: {item.title}
+                </a>
+                <span>{relativeTime(item.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

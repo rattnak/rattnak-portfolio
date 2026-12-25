@@ -1,129 +1,111 @@
 // components/WorkGridClient.tsx
-// The work section header, its category filter, and the filtered card
-// grid. The filter is a mono instrument rail (revised 2026-08-11 from
-// the old underlined tab row): each chip carries the category's own
-// accent dot and a live count, so the control reads as part of the
-// instrumented system and tells you what is behind it before you click.
-// Categories with no items never render a dead chip.
+// The filters and the shelves. The filters are the paper banners from the
+// booths, hung from a beam: click one to filter, click it again, its cross or
+// Escape to see everything.
 "use client";
-import { useEffect, useState } from "react";
-import { WORK_CATEGORY_META, type WorkCategory, type WorkItem } from "@/lib/database";
+import { useEffect, useRef, useState } from "react";
+import type { WorkCategory, WorkItem } from "@/lib/database";
+import BackToMap from "./BackToMap";
 import WorkCard from "./WorkCard";
 
-type Filter = WorkCategory | "ALL";
+type Line = "develop" | "design" | "leadership";
 
-const TABS: { key: Filter; label: string }[] = [
-  { key: "ALL", label: "all" },
-  { key: "develop", label: "development" },
-  { key: "design", label: "design" },
-  { key: "opensource", label: "open source" },
-  { key: "leadership", label: "leadership" },
+const LINES: { key: Line; label: string }[] = [
+  { key: "develop", label: "Development" },
+  { key: "design", label: "Design" },
+  { key: "leadership", label: "Leadership" },
 ];
 
-const CATEGORY_KEYS = Object.keys(WORK_CATEGORY_META) as WorkCategory[];
+// Open source is development too, as it is on the map.
+const lineOf = (category: WorkCategory): Line => (category === "opensource" ? "develop" : category);
 
-// Detail pages' breadcrumbs link back to /work#work-<category>, so arriving
-// with that hash should land on the grid with that filter applied.
-// #work-all is included so the unfiltered view is just as linkable as
-// the others; anything else yields null and leaves the filter untouched.
-function filterFromHash(): Filter | null {
-  const hash = window.location.hash.replace(/^#/, "");
-  if (hash === "work-all") return "ALL";
-  return CATEGORY_KEYS.find((key) => hash === `work-${key}`) ?? null;
+// Breadcrumbs and older links end in #work-develop, #work-opensource and so
+// on. Undefined means the address says nothing about a filter.
+function lineFromHash(): Line | null | undefined {
+  const name = window.location.hash.replace(/^#work-/, "");
+  if (name === "all") return null;
+  if (name === "opensource") return "develop";
+  return LINES.find((l) => l.key === name)?.key;
 }
 
 export default function WorkGridClient({ items }: { items: WorkItem[] }) {
-  const [filter, setFilter] = useState<Filter>("ALL");
+  const [line, setLine] = useState<Line | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLParagraphElement>(null);
 
-  // Runs on mount and on every later hashchange: following a breadcrumb
-  // to the page you are already on changes the hash without remounting,
-  // so mount alone would miss it.
+  // On arrival, and on every later hashchange: a link to the page you are
+  // already on changes the hash without loading it again.
   useEffect(() => {
     const sync = () => {
-      // Only adopt a hash that names a filter. An unrelated hash (or none)
-      // leaves the current selection alone rather than resetting it.
-      const fromHash = filterFromHash();
-      if (fromHash) setFilter(fromHash);
+      const next = lineFromHash();
+      if (next !== undefined) setLine(next);
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  // Clicking a chip records the choice in the URL so a refresh or a shared
-  // link reopens the same filter, "all" included.
-  const selectFilter = (key: Filter) => {
-    setFilter(key);
-    const url = new URL(window.location.href);
-    url.hash = key === "ALL" ? "work-all" : `work-${key}`;
-    window.history.replaceState(null, "", url);
+  // The choice goes in the address, so a refresh or a shared link keeps it.
+  const choose = (next: Line | null) => {
+    setLine(next);
+    window.history.replaceState(null, "", next ? `#work-${next}` : window.location.pathname);
+    // From far down the page, go back up to the first shelf of the new choice.
+    requestAnimationFrame(() => {
+      const top = count.current?.getBoundingClientRect().top ?? 0;
+      if (top < (bar.current?.getBoundingClientRect().bottom ?? 0)) count.current?.scrollIntoView({ behavior: "instant" });
+    });
+  };
+  const clear = () => {
+    bar.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    choose(null);
   };
 
-  const countFor = (key: Filter) =>
-    key === "ALL" ? items.length : items.filter((item) => item.categories.includes(key)).length;
+  useEffect(() => {
+    if (!line) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]")) choose(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [line]);
 
-  const tabs = TABS.filter((tab) => countFor(tab.key) > 0);
-  const visible =
-    filter === "ALL" ? items : items.filter((item) => item.categories.includes(filter));
+  const on = (item: WorkItem, key: Line) => item.categories.some((c) => lineOf(c) === key);
+  const shown = line ? items.filter((item) => on(item, line)) : items;
 
   return (
     <>
-      {/* Scroll targets for the breadcrumb's category links. Empty and
-          zero-height: they exist only so /work#work-develop lands in
-          the same place /work does, while the hash tells the grid above
-          which chip to select. */}
-      {CATEGORY_KEYS.map((key) => (
-        <span key={key} id={`work-${key}`} className="work-anchor" aria-hidden="true" />
-      ))}
-
-      <div className="ledger-rule">
-        <span className="instrument-label ledger-rule-label">work</span>
-        {/* Right side of the rule doubles as the readout for the
-            current filter, so the count is not duplicated below. */}
-        <span className="instrument ledger-rule-readout">
-          {visible.length} {visible.length === 1 ? "item" : "items"}
-        </span>
-      </div>
-
-      {/* The rail and the grid share one wrapper so `position: sticky`
-          on the rail is scoped to it: the rail pins under the navbar
-          while the grid scrolls, then releases at the end of the grid
-          instead of floating on over the next section. */}
-      <div className="work-sticky-scope">
-        <div className="work-filter-bar">
-          <div className="work-filter" role="group" aria-label="Filter work by category">
-            {tabs.map((tab) => {
-              const active = filter === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => selectFilter(tab.key)}
-                  className={`work-filter-chip ${active ? "active" : ""}`}
-                  data-category={tab.key}
-                  aria-pressed={active}
-                >
-                  <span className="work-filter-dot" aria-hidden="true" />
-                  <span className="work-filter-label">{tab.label}</span>
-                  <span className="work-filter-count">{countFor(tab.key)}</span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="work-beam">
+        <div className="work-back">
+          <BackToMap />
         </div>
-
-        {/* Work Grid */}
-        {visible.length === 0 ? (
-          <div className="empty-state">
-            <p>No work found in this category.</p>
-          </div>
-        ) : (
-          <div className="grid-3">
-            {visible.map((item) => (
-              <WorkCard key={item.key} item={item} />
-            ))}
-          </div>
-        )}
+        <div className="work-lines" role="group" aria-label="Filter the work" ref={bar}>
+          {LINES.map(({ key, label }) => (
+            <span key={key} data-line={key}>
+              <button type="button" aria-pressed={line === key} onClick={() => choose(line === key ? null : key)}>
+                {label} <small>{items.filter((item) => on(item, key)).length}</small>
+              </button>
+              {line === key && (
+                <button type="button" className="clear" aria-label="Clear the filter" onClick={clear}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
       </div>
+      <p className="work-count" role="status" ref={count}>
+        {line ? `${shown.length} of ${items.length} pieces of work` : `${items.length} pieces of work`}
+      </p>
+
+      <ul className="work-shelves">
+        {shown.map((item) => (
+          <li key={item.key}>
+            <WorkCard item={item} lines={LINES.filter((l) => on(item, l.key))} />
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

@@ -1,0 +1,803 @@
+/* styles/painted.css
+   The pages that belong to the painted world without being drawn in 3D.
+   Everything lives under .painted, and the site's own color names are given
+   new values there, so the footer, the search box and the forms follow along. */
+@font-face {
+  font-family: "Klee One";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/klee-one/KleeOne-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Klee One";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/klee-one/KleeOne-SemiBold.woff2") format("woff2");
+}
+
+.painted {
+  --page: #f3ead3;
+  --sky: linear-gradient(#a9cdd1, #cfe0d6 55%, #f3ead3);
+  --strip: linear-gradient(#b4d3d4, #cfe0d6);
+  --paper: #fdf8ea;
+  --ink: #3a3530;
+  --soft: #5f564a;
+  --red: #9e4238;
+  --line: #5e6f6a;
+  --develop: #4b7488;
+  --design: #9a6d20;
+  --leadership: #a35546;
+  --shade: rgb(58 36 20 / 0.32);
+  --wood-light: 1;
+
+  --background: var(--paper);
+  --background-secondary: #efe4c8;
+  --background-tertiary: #e7dab9;
+  --foreground: var(--ink);
+  --text-primary: var(--ink);
+  --text-secondary: var(--soft);
+  --text-muted: #6a6053;
+  --accent-primary: var(--red);
+  --accent-primary-hover: #7f3229;
+  --accent-glow: rgb(158 66 56 / 0.1);
+  --border: #cdbf9f;
+  --border-secondary: #b8a884;
+  --success: #3f6b4c;
+  --error: #9e2f26;
+
+  background: var(--page);
+  color: var(--ink);
+  font:
+    400 17px/1.55 "Klee One",
+    "Comic Neue",
+    cursive;
+  min-height: 100vh;
+  .instrument,
+  .instrument-label {
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  h1,
+  h2,
+  h3 {
+    color: inherit;
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+  :focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+/* After dark the page takes the night colors of the map. */
+.dark .painted {
+  --page: #28325a;
+  --sky: linear-gradient(#1f2850, #333f74 60%, #28325a);
+  --strip: linear-gradient(#232c55, #2f3a69);
+  --paper: #343e63;
+  --ink: #f4ecd8;
+  --soft: #d3cdc4;
+  --red: #f3ab99;
+  --line: #8e9cc6;
+  --develop: #a2cbe0;
+  --design: #ecc173;
+  --leadership: #f0ab9c;
+  --shade: rgb(8 10 28 / 0.55);
+  --wood-light: 0.62;
+
+  --background-secondary: #2d3659;
+  --background-tertiary: #3d4871;
+  --text-muted: #c0bcbb;
+  --accent-primary-hover: #ffd0c4;
+  --accent-glow: rgb(243 171 153 / 0.14);
+  --border: #56618d;
+  --border-secondary: #6b77a5;
+  --success: #a5d6ae;
+  --error: #ffb3a6;
+}
+
+/* The strip that stays at the top: its height, and room for it when a link or the keyboard moves the page. */
+html:has(.painted) {
+  --bar: 64px;
+  scroll-padding-top: calc(var(--bar) + 14px);
+}
+html:has(.work-beam) {
+  scroll-padding-top: calc(var(--bar) + 94px);
+}
+@media (max-width: 760px), (max-height: 480px) {
+  html:has(.painted) {
+    --bar: 52px;
+  }
+}
+
+.painted-in {
+  width: min(1200px, 100% - 8.4vw);
+  margin-inline: auto;
+}
+
+/* ---------- The sky, her name and the menu, placed as on the map ---------- */
+.painted-sky {
+  position: relative;
+  height: clamp(150px, 15vw, 190px);
+  background: var(--sky);
+  overflow: hidden;
+}
+/* It takes no height of its own, so nothing below moves when it changes. */
+.painted-header {
+  --head-side: max(4.2vw, calc((100vw - 1200px) / 2));
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  height: 0;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--bar);
+    background: var(--strip);
+    box-shadow: 0 2px 8px -2px var(--shade);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .painted-name,
+  .painted-name a,
+  .painted-name p,
+  nav {
+    transition: top 0.2s, font-size 0.2s, opacity 0.15s;
+  }
+  .painted-name {
+    position: absolute;
+    z-index: 1;
+    left: max(4.2vw, calc(var(--head-side) - 48px));
+    top: 12px;
+    font-weight: 600;
+    a {
+      display: block;
+      font-size: clamp(28px, 3.3vw, 48px);
+      line-height: 1.1;
+      text-decoration: none;
+      color: inherit;
+    }
+    p {
+      margin: 6px 0 0;
+      font-size: clamp(16px, 1.35vw, 20px);
+      line-height: 1.5;
+      color: inherit;
+    }
+  }
+  nav {
+    position: absolute;
+    z-index: 1;
+    right: var(--head-side);
+    top: 16px;
+    display: flex;
+    gap: 4px 30px;
+    font-weight: 600;
+  }
+  nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 6px;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .painted-sky {
+    height: 138px;
+  }
+  .painted-header {
+    .painted-name a {
+      font-size: clamp(16px, 5vw, 28px);
+      white-space: nowrap;
+    }
+    .painted-name p {
+      font-size: clamp(12px, 3.5vw, 16px);
+      margin-top: 2px;
+    }
+    .painted-name {
+      left: 16px;
+      top: 24px;
+    }
+    nav {
+      right: 14px;
+      top: 13px;
+      gap: 0 clamp(8px, 3vw, 20px);
+      font-size: clamp(13px, 3.7vw, 16px);
+      letter-spacing: -0.2px;
+    }
+  }
+}
+
+/* Scrolled: only the name and the menu, on one line */
+.painted .painted-header[data-stuck="true"] {
+  &::before {
+    opacity: 1;
+  }
+  .painted-name {
+    top: calc(var(--bar) / 2 - 0.55em);
+    font-size: clamp(16px, 5vw, 28px);
+    a {
+      font-size: inherit;
+    }
+    p {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  nav {
+    top: calc(var(--bar) / 2 - 22px);
+  }
+}
+
+/* ---------- The wooden arrow back to the map ---------- */
+.back-sign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 176px;
+  height: 52px;
+  flex: none;
+  color: #35200f;
+  text-decoration: none;
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: brightness(var(--wood-light)) drop-shadow(0 3px 3px var(--shade));
+  }
+  .edge {
+    fill: #5e3d20;
+    stroke: #5e3d20;
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .grain path {
+    fill: none;
+    stroke: #6b3f1c;
+    stroke-opacity: 0.38;
+    stroke-width: 1.4;
+  }
+  span {
+    position: relative;
+    padding-left: 14px;
+    font-weight: 600;
+    font-size: 19px;
+  }
+  i,
+  b {
+    font: inherit;
+    color: inherit;
+  }
+  &:hover,
+  &:focus-visible {
+    animation: painted-sway 1.2s ease-in-out infinite;
+  }
+}
+.dark .back-sign {
+  color: #fff3da;
+}
+@keyframes painted-sway {
+  0%,
+  100% {
+    rotate: -1.5deg;
+  }
+  50% {
+    rotate: 1.8deg;
+  }
+}
+
+/* ---------- All Work ---------- */
+.painted-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block: 18px 26px;
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 40px);
+  }
+}
+.work-beam {
+  position: sticky;
+  z-index: 10;
+  top: calc(var(--bar) + 10px);
+  height: 20px;
+  margin-bottom: 62px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  /* the wall behind it, so the shelves pass out of sight under the filters */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -11px calc(50% - 50vw) -62px;
+    background: linear-gradient(var(--page) calc(100% - 12px), transparent);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 3px;
+    background: url("/world/shelf.webp") 0 50% / 1200px 100%;
+    box-shadow: 0 5px 8px -2px var(--shade);
+  }
+}
+.work-back {
+  position: relative;
+  width: 150px;
+  height: 44px;
+  margin-top: 26px;
+  .back-sign {
+    width: 100%;
+    height: 100%;
+    span {
+      font-size: 17px;
+    }
+  }
+}
+.dark .work-beam::after {
+  box-shadow: 0 5px 8px -2px var(--shade), inset 0 0 0 100px rgb(20 20 50 / 0.35);
+}
+/* The filters and the way back hang from the beam on two sticks each, as they do at the booths. */
+.work-back::before,
+.work-lines > span::before {
+  content: "";
+  position: absolute;
+  inset: -6px 16% auto;
+  height: 14px;
+  background:
+    linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 0 0 / 5px 100% no-repeat,
+    linear-gradient(90deg, #b98a55 45%, #7d5733 45%) 100% 0 / 5px 100% no-repeat;
+}
+.work-lines {
+  display: flex;
+  gap: clamp(6px, 2vw, 22px);
+  margin-top: 26px;
+  height: 44px;
+  > span {
+    position: relative;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+  button:not(.clear) {
+    position: relative;
+    height: 44px;
+    padding: 0 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #3f362c;
+    background: repeating-linear-gradient(1deg, #efe4c6 0 7px, #e9ddbc 7px 10px, #f2e8cd 10px 17px);
+    border: 2.5px solid var(--edge);
+    border-radius: 3px 7px 4px 8px / 6px 3px 7px 4px;
+    box-shadow: 0 3px 5px -1px var(--shade);
+  }
+  small {
+    color: inherit;
+    font-size: 0.85em;
+    font-weight: 400;
+    margin-left: 3px;
+  }
+  button[aria-pressed="false"]:hover {
+    background: #fbf2da;
+  }
+  button[aria-pressed="true"] {
+    color: #2b2319;
+    background: #fff8e2;
+    border-color: var(--bright);
+    box-shadow:
+      0 0 0 1px var(--bright),
+      0 3px 5px -1px var(--shade);
+  }
+  .clear {
+    position: absolute;
+    top: -19px;
+    right: -20px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    svg {
+      width: 22px;
+      height: 22px;
+      padding: 4px;
+      border-radius: 50%;
+      background: #f6edd4;
+      border: 1.5px solid #5a4636;
+      fill: none;
+      stroke: #9e4238;
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+  }
+  [data-line="develop"] {
+    --edge: #4b7488;
+    --bright: #35a7dc;
+  }
+  [data-line="design"] {
+    --edge: #bd9148;
+    --bright: #f7b322;
+  }
+  [data-line="leadership"] {
+    --edge: #a35546;
+    --bright: #ea5a42;
+  }
+}
+.dark .work-lines button[aria-pressed="false"] {
+  filter: brightness(0.9);
+}
+.painted .work-lines:has([aria-pressed="true"]) button[aria-pressed="false"] {
+  color: #2b241b;
+  filter: brightness(0.82);
+}
+.work-count {
+  margin: 0 0 22px;
+  text-align: center;
+  font-size: 15.5px;
+  color: var(--soft);
+}
+
+/* Each row of cards stands on one plank, which runs on to the end of a row that is not full. */
+.work-shelves {
+  --gap: clamp(16px, 2.4vw, 32px);
+  list-style: none;
+  margin: 0 0 64px;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px var(--gap);
+  overflow-x: clip;
+  li {
+    position: relative;
+    display: flex;
+    padding-bottom: 20px;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto calc(var(--gap) / -2 - 14px) 0;
+      height: 22px;
+      background: url("/world/shelf.webp") 0 50% / 1200px 100%;
+      box-shadow: 0 9px 10px -4px var(--shade);
+    }
+    &:last-child::before {
+      right: -100vw;
+    }
+  }
+}
+.dark .work-shelves li::before {
+  filter: brightness(0.62);
+}
+@media (max-width: 1020px) {
+  .work-shelves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .work-shelves {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+}
+
+.work-paper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 12px;
+  background: var(--paper);
+  border-radius: 3px 5px 0 0;
+  box-shadow:
+    0 0 0 1px rgb(90 70 54 / 0.18),
+    3px -2px 9px -3px var(--shade);
+  transition: translate 0.2s;
+  &:hover,
+  &:focus-within {
+    translate: 0 -5px;
+  }
+  h2 {
+    margin: 12px 0 4px;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  h2 a:focus-visible::after {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+  &:hover h2 a {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+  p {
+    margin: 0;
+  }
+  .work-pitch {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .work-skills {
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .work-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 10px;
+    font-size: 14px;
+  }
+}
+/* Cloth bookmarks in the colors of the tracks */
+.work-ribbons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    &::before {
+      content: "";
+      width: 9px;
+      height: 15px;
+      background: var(--ribbon);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+    }
+  }
+  [data-line="develop"] {
+    --ribbon: var(--develop);
+  }
+  [data-line="design"] {
+    --ribbon: var(--design);
+  }
+  [data-line="leadership"] {
+    --ribbon: var(--leadership);
+  }
+}
+.work-date {
+  flex: none;
+  color: var(--soft);
+}
+.work-featured {
+  position: absolute;
+  z-index: 3;
+  top: -5px;
+  left: 24px;
+  padding: 7px 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff6e2;
+  background: #93483b;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  pointer-events: none;
+}
+
+.card-pictures {
+  position: relative;
+  z-index: 2;
+  aspect-ratio: 16 / 10;
+  background: #efe5cc;
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+    transition: opacity 0.25s;
+  }
+  img[data-shown="false"] {
+    opacity: 0;
+  }
+  button {
+    position: absolute;
+    top: calc(50% - 22px);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  button svg {
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+    border-radius: 50%;
+    background: #f6edd4;
+    border: 1.5px solid #5e6f6a;
+    fill: none;
+    stroke: #3a3530;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .prev {
+    left: 0;
+  }
+  .next {
+    right: 0;
+  }
+  button:focus-visible {
+    outline-offset: -4px;
+  }
+  .where {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: #3a3530;
+    background: rgb(246 237 212 / 0.94);
+  }
+  .where i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #a99a7c;
+  }
+  .where i[data-on="true"] {
+    background: #9e4238;
+  }
+}
+.dark .card-pictures {
+  background: #d9d0bb;
+}
+/* With a mouse the arrows wait until the card is pointed at; on touch they are always there. */
+@media (hover: hover) {
+  .work-paper:not(:hover, :focus-within) .card-pictures button {
+    opacity: 0;
+  }
+}
+
+.work-recent {
+  margin-bottom: 64px;
+  padding: 22px 28px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 3px 9px -3px var(--shade);
+  h2 {
+    font-size: 21px;
+    margin: 0 0 8px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    font-size: 15.5px;
+  }
+  a {
+    padding: 6px 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-underline-offset: 3px;
+  }
+  li span {
+    flex: none;
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--soft);
+  }
+}
+.painted-tools {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 28px;
+}
+.painted .site-footer {
+  background: none;
+}
+
+@media (max-width: 480px) {
+  .painted-title h1 {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 700px) {
+  /* four signs on one beam: the counts go, and "Back to map" is shown as "Map" */
+  .work-beam {
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .work-back {
+    width: clamp(52px, 17vw, 78px);
+    .back-sign span {
+      padding-left: 8px;
+      font-size: clamp(12.5px, 3.9vw, 16px);
+    }
+    i {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    b {
+      display: inline-block;
+    }
+    b::first-letter {
+      text-transform: uppercase;
+    }
+  }
+  .work-lines {
+    justify-content: flex-end;
+    small {
+      display: none;
+    }
+  }
+  .work-lines {
+    gap: 4px;
+    font-size: clamp(12.2px, 3.85vw, 16px);
+    button:not(.clear) {
+      padding: 0 clamp(3px, 1.5vw, 11px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-simplified] .painted .work-paper:hover {
+  translate: none;
+}
