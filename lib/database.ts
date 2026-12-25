@@ -685,6 +685,7 @@ export type WorkItem = {
   // not here, so the detail page can use the same field in full.
   skills: string[];
   sortDate: string; // the date shown
+  links: WorkLink[]; // the code first, then every labeled link
 };
 
 // Cover fallback: a short result ("Top 3") works as a typographic cover;
@@ -761,6 +762,7 @@ type WorkRow = {
   content: string | null;
   outcome: string | null;
   imageUrl: string | null;
+  githubUrl: string | null;
   links: WorkLink[] | null;
   featured: boolean;
   startDate: string;
@@ -772,7 +774,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
   const [workRes, ossGroups] = await Promise.all([
     supabase
       .from('Work')
-      .select('slug,name,categories,skills,cardBlurb,tldr,content,outcome,imageUrl,links,featured,startDate,endDate,legacy_project_id')
+      .select('slug,name,categories,skills,cardBlurb,tldr,content,outcome,imageUrl,githubUrl,links,featured,startDate,endDate,legacy_project_id')
       .order('featured', { ascending: false })
       .order('startDate', { ascending: false }),
     getOpenSourceContributionsGroupedByProject(),
@@ -815,6 +817,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
       ongoing: date.ongoing,
       skills: w.skills ?? [],
       sortDate: date.iso,
+      links: [...(w.githubUrl ? [{ label: 'GitHub', url: w.githubUrl }] : []), ...(w.links ?? [])],
     };
   });
 
@@ -841,6 +844,7 @@ export async function getWorkItems(): Promise<WorkItem[]> {
       ongoing: false,
       skills: g.skills,
       sortDate: g.latestDate,
+      links: g.githubUrl ? [{ label: 'GitHub', url: g.githubUrl }] : [],
     }));
 
   return [...workItems, ...ossItems].sort((a, b) => {

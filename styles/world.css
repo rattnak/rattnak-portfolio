@@ -676,6 +676,63 @@
     transform-origin: 100% 50%;
     animation: world-open 0.4s 0.36s ease-out backwards;
   }
+  /* cut out with a white edge and stuck on by hand */
+  .stickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 18px;
+    a {
+      --tint: #a35546;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px 0 11px;
+      font-size: 16px;
+      line-height: 1.15;
+      color: #fff8e8;
+      text-decoration: none;
+      background: linear-gradient(168deg, rgb(255 255 255/0.16), transparent 46%), var(--tint);
+      border: 3px solid #fffdf6;
+      border-radius: 14px 11px 15px 10px;
+      box-shadow: 0 2px 5px rgb(50 40 30/0.42);
+      rotate: -1.6deg;
+      transition: translate 0.18s, rotate 0.18s, box-shadow 0.18s;
+    }
+    a:nth-child(even) {
+      rotate: 1.4deg;
+    }
+    a:hover,
+    a:focus-visible {
+      translate: 0 -3px;
+      rotate: 0deg;
+      box-shadow: 0 7px 11px -2px rgb(50 40 30/0.45);
+    }
+    .code {
+      --tint: #39342f;
+    }
+    .site {
+      --tint: #41697c;
+    }
+    .deck {
+      --tint: #85601f;
+    }
+    svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .code svg {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
   .links {
     display: flex;
     gap: 4px 26px;
@@ -778,7 +835,7 @@
     }
     /* one page at a time: the other half of the book is folded behind */
     #world-page {
-      --tall: min(430px, 62vh);
+      --tall: min(440px, 66vh);
       left: 14px;
       right: 14px;
       width: auto;
@@ -809,8 +866,25 @@
     .leaf.left .taped img {
       max-height: calc((var(--tall) - 112px) / var(--n) - 26px);
     }
+    .stickers {
+      gap: 7px 8px;
+      margin-top: 12px;
+      a {
+        gap: 6px;
+        padding: 0 9px 0 7px;
+        font-size: 14.5px;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+    .leaf.right {
+      padding-top: 26px;
+    }
     #world-page h2 {
       font-size: 24px;
+      padding-right: 34px;
     }
     #world-page .text {
       font-size: 16px;
@@ -837,6 +911,15 @@
   @media (max-width: 760px) and (max-height: 480px) {
     header {
       left: 4.2vw;
+    }
+    .leaf.right {
+      padding-top: 16px;
+    }
+    .stickers {
+      margin-top: 6px;
+    }
+    .links {
+      margin-top: 4px;
     }
   }
   /* On phones each sign is one line, so it clears the roof below it. The booth above it is part of its button. */

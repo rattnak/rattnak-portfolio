@@ -892,6 +892,36 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
   // The opened book: pictures taped on the left page, words on the right.
   // A phone shows one page at a time, words first, and a button turns the page.
   const PER_PAGE = 3;
+  // Stickers on the page: straight to the code, the live site, a deck or an article.
+  const STICKERS = {
+    code: "M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.3 1.3-3.2-.2-.3-.6-1.5.1-3.1 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0c2.3-1.6 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.1.8.9 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z",
+    site: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
+    deck: "M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3",
+    link: "M8 16L17 7M9 7h8v8",
+  };
+  function stickers(b) {
+    const list = [...(b.links ?? [])];
+    if (/^https?:/.test(b.url ?? "") && !list.some((l) => l.url === b.url)) {
+      const [repo, pull] = b.url.split("/pull/");
+      if (pull) list.push({ label: "Pull request", url: b.url }, { label: "Project on GitHub", url: repo });
+      else list.push({ label: "Link", url: b.url });
+    }
+    if (!list.length) return null;
+    return el(
+      "div",
+      { className: "stickers" },
+      ...list.map(({ label, url }) => {
+        const host = new URL(url, location.href).hostname.replace(/^www\./, ""),
+          kind =
+            host === "github.com" ? "code" : /deck|slides/i.test(label) ? "deck" : /site|website|live|demo/i.test(label) ? "site" : "link",
+          words = /^link$/i.test(label) ? host : label,
+          a = el("a", { href: url, target: "_blank", rel: "noopener noreferrer", className: kind, ariaLabel: `${words}, opens in a new tab` });
+        a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STICKERS[kind]}"/></svg>`;
+        a.append(words);
+        return a;
+      }),
+    );
+  }
   const FLIGHT = 0.36; // seconds from the shelf to the paws; .opening in world.css waits as long
   function leftPage(b) {
     const leaf = el("div", { className: "leaf left" }),
@@ -971,15 +1001,11 @@ export async function start(root, { stations: STATIONS, signal, visit }) {
               return el("span", {}, i, LINES[k]);
             }),
           ),
+          stickers(b),
           el(
             "div",
             { className: "links" },
-            b.url
-              ? el("a", {
-                  href: b.url,
-                  textContent: b.url.includes("github") ? "see the pull request" : "read more",
-                })
-              : null,
+            b.url?.startsWith("/") ? el("a", { href: b.url, textContent: "read more" }) : null,
             l.length > 1
               ? el("button", {
                   type: "button",
